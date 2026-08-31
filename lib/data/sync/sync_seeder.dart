@@ -46,6 +46,21 @@ class SyncSeeder {
                 .write(CongregationsCompanion(hlc: Value(hlc))),
       );
 
+      final groups = await (_db.select(
+        _db.groups,
+      )..where((t) => t.congregationId.equals(congregationId))).get();
+      for (final g in groups) {
+        await stampAndEnqueue(
+          SyncEntity.group,
+          g.id,
+          g.hlc,
+          (hlc) => (_db.update(_db.groups)..where((t) => t.id.equals(g.id)))
+              .write(GroupsCompanion(hlc: Value(hlc))),
+        );
+      }
+
+      // Groups are seeded first so a pulled person never lands before the
+      // group it points at.
       final people = await (_db.select(
         _db.people,
       )..where((t) => t.congregationId.equals(congregationId))).get();

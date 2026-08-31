@@ -27,7 +27,12 @@ void main() {
         ),
       );
 
-  Future<void> insertPerson(String id, String cid, {String? hlc}) => db
+  Future<void> insertPerson(
+    String id,
+    String cid, {
+    String? hlc,
+    String? groupId,
+  }) => db
       .into(db.people)
       .insert(
         PeopleCompanion.insert(
@@ -36,6 +41,20 @@ void main() {
           displayName: 'P',
           gender: Gender.male,
           privilege: Role.publisher,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          hlc: Value(hlc),
+          groupId: Value(groupId),
+        ),
+      );
+
+  Future<void> insertGroup(String id, String cid, {String? hlc}) => db
+      .into(db.groups)
+      .insert(
+        GroupsCompanion.insert(
+          id: id,
+          congregationId: cid,
+          name: 'G',
           createdAt: DateTime.utc(2026),
           updatedAt: DateTime.utc(2026),
           hlc: Value(hlc),
@@ -76,6 +95,23 @@ void main() {
     await seeder().seedCongregation('c1');
     final outbox = await db.select(db.outbox).get();
     expect(outbox.map((e) => e.entityId).toSet(), {'c1', 'p1'});
+  });
+
+  test('seeds a group before the person that points at it', () async {
+    await insertCongregation('c1');
+    await insertGroup('g1', 'c1');
+    await insertPerson('p1', 'c1', groupId: 'g1');
+
+    final count = await seeder().seedCongregation('c1');
+    expect(count, 3); // congregation + group + person
+
+    final outbox = await (db.select(
+      db.outbox,
+    )..orderBy([(t) => OrderingTerm(expression: t.id)])).get();
+    expect(outbox.map((e) => e.entityId).toSet(), {'c1', 'g1', 'p1'});
+    final groupIndex = outbox.indexWhere((e) => e.entityId == 'g1');
+    final personIndex = outbox.indexWhere((e) => e.entityId == 'p1');
+    expect(groupIndex, lessThan(personIndex));
   });
 
   test('missing congregation seeds nothing', () async {

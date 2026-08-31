@@ -41,7 +41,7 @@ class MemberCapabilities {
   /// single rejected doc fails the whole push batch and would otherwise wedge
   /// the outbox behind it forever.
   bool canPush(String entity, String? programTypeId) => switch (entity) {
-    'person' || 'personAbsence' => admin || people,
+    'person' || 'personAbsence' || 'group' => admin || people,
     // The rule also demands `programTypeId is string`, so admin alone is
     // not enough without one.
     'program' || 'assignment' =>

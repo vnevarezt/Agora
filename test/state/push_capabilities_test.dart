@@ -119,4 +119,14 @@ void main() {
     addTearDown(revoked.dispose);
     expect(revoked.read(rightsProvider(cid)).canEditAnything, isFalse);
   });
+
+  test('group pushes under the people capability, like a person', () {
+    const peopleOnly = MemberCapabilities(people: true);
+    const adminOnly = MemberCapabilities(admin: true);
+    const editorOnly = MemberCapabilities(editTypes: ['mwb-s140']);
+
+    expect(peopleOnly.canPush('group', null), isTrue);
+    expect(adminOnly.canPush('group', null), isTrue);
+    expect(editorOnly.canPush('group', null), isFalse);
+  });
 }

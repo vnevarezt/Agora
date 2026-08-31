@@ -198,7 +198,7 @@ service cloud.firestore {
                   && request.resource.data.programTypeId == resource.data.programTypeId))
           && (
             (
-              request.resource.data.entity in ['person', 'personAbsence']
+              request.resource.data.entity in ['person', 'personAbsence', 'group']
               && (caps(cid).admin == true || caps(cid).people == true)
             ) || (
               request.resource.data.entity in ['program', 'assignment']

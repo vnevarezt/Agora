@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/sync/entity_codec.dart';
 import 'package:agora/data/sync/sync_scribe.dart';
+import 'package:agora/models/group.dart';
 
 void main() {
   late AppDatabase db;
@@ -98,5 +99,45 @@ void main() {
     // A peer still on v5 reads by name and ignores what it does not know, so
     // the guarantee that matters is that nothing it needs went missing.
     expect(encoded!.keys, containsAll(v5Payload().keys));
+  });
+
+  test('group round-trips through encode and apply', () async {
+    await db
+        .into(db.congregations)
+        .insert(
+          CongregationsCompanion.insert(
+            id: 'c1',
+            name: 'Norte',
+            color: 1,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+    await db
+        .into(db.groups)
+        .insert(
+          Group(
+            id: 'g1',
+            congregationId: 'c1',
+            name: 'Grupo 1',
+            sortIndex: 2,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 2),
+          ).toInsertable(),
+        );
+
+    final payload = await codec.encode(SyncEntity.group, 'g1');
+    expect(payload, isNotNull);
+
+    await db.delete(db.groups).go();
+    await codec.apply(SyncEntity.group, 'g1', payload!, 'hlc-1');
+
+    final restored = await db.select(db.groups).getSingle();
+    expect(restored.name, 'Grupo 1');
+    expect(restored.sortIndex, 2);
+    expect(restored.hlc, 'hlc-1');
+    expect(await codec.congregationOf(SyncEntity.group, 'g1'), 'c1');
+    expect(await codec.programTypeOf(SyncEntity.group, 'g1'), isNull);
+    expect(await codec.scopeOf(SyncEntity.group, 'g1'), 'people');
   });
 }
