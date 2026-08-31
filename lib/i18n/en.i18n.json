@@ -628,5 +628,10 @@
     "sectionTreasures": "TREASURES FROM GOD'S WORD",
     "sectionMinistry": "APPLY YOURSELF TO THE FIELD MINISTRY",
     "sectionChristianLife": "LIVING AS CHRISTIANS"
+  },
+  "groups": {
+    "roleMember": "Publisher",
+    "roleOverseer": "Overseer",
+    "roleAssistant": "Assistant"
   }
 }

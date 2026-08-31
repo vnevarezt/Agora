@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../models/group.dart';
 import '../../models/person.dart';
 import '../../models/week_type.dart';
 import '../../models/hall.dart';
@@ -8,6 +9,7 @@ import 'converters.dart';
 import 'people_dao.dart';
 import 'tables/assignments.dart';
 import 'tables/congregations.dart';
+import 'tables/groups.dart';
 import 'tables/outbox.dart';
 import 'tables/people.dart';
 import 'tables/person_absences.dart';
@@ -38,9 +40,13 @@ part 'app_database.g.dart';
 ///       reconciler rather than by SQL, because resolving a localized week
 ///       label into a date needs the cached workbook, which a migration
 ///       cannot reach.
+///   v7: field service groups (design doc §4) — new `groups` table and the
+///       membership columns on `people`. Additive: existing people keep a
+///       null `group_id`, which the UI shows as "no group".
 @DriftDatabase(
   tables: [
     Congregations,
+    Groups,
     People,
     PersonAbsences,
     Projects,
@@ -64,7 +70,7 @@ class AppDatabase extends _$AppDatabase {
   final String defaultCongregationName;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +97,7 @@ class AppDatabase extends _$AppDatabase {
       // by _migrateV2ToV3's predecessor, and the from<2 path returned
       // early with the current shape already in place.
       if (from < 6) await _migrateV5ToV6(m);
+      if (from < 7) await _migrateV6ToV7(m);
     },
     beforeOpen: (details) async {
       // Runs after migrations: soft deletes make FK violations rare, but
@@ -109,6 +116,7 @@ class AppDatabase extends _$AppDatabase {
   /// strings (plan §"Migration v1→v2").
   Future<void> _migrateV1ToV2(Migrator m) async {
     await m.createTable(congregations);
+    await m.createTable(groups);
     await m.createTable(people);
     await m.createTable(personAbsences);
     await m.createTable(projects);
@@ -116,6 +124,7 @@ class AppDatabase extends _$AppDatabase {
     await m.createTable(assignmentRows);
     await m.createTable(outbox);
     await m.createTable(syncState);
+    await m.createIndex(groupsCongregationIdx);
     await m.createIndex(peopleCongregationIdx);
     await m.createIndex(personAbsencesPersonIdx);
     await m.createIndex(projectsCongregationIdx);
@@ -231,5 +240,16 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _migrateV5ToV6(Migrator m) async {
     await m.addColumn(programs, programs.weekStart);
     await m.addColumn(programs, programs.contentLang);
+  }
+
+  /// v6 → v7 (design doc §4): field service groups. New `groups` table plus
+  /// the membership columns on `people`, both additive — existing people
+  /// keep a null `group_id`.
+  Future<void> _migrateV6ToV7(Migrator m) async {
+    await m.createTable(groups);
+    await m.createIndex(groupsCongregationIdx);
+    await m.addColumn(people, people.groupId);
+    await m.addColumn(people, people.groupRole);
+    await m.addColumn(people, people.groupSortIndex);
   }
 }

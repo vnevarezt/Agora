@@ -72,6 +72,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$workspace$en workspace = _Translations$workspace$en._(_root);
 	@override late final _Translations$relativeTime$en relativeTime = _Translations$relativeTime$en._(_root);
 	@override late final _Translations$program$en program = _Translations$program$en._(_root);
+	@override late final _Translations$groups$en groups = _Translations$groups$en._(_root);
 }
 
 // Path: app
@@ -832,6 +833,18 @@ class _Translations$program$en extends Translations$program$es {
 	@override String get sectionChristianLife => 'LIVING AS CHRISTIANS';
 }
 
+// Path: groups
+class _Translations$groups$en extends Translations$groups$es {
+	_Translations$groups$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get roleMember => 'Publisher';
+	@override String get roleOverseer => 'Overseer';
+	@override String get roleAssistant => 'Assistant';
+}
+
 // Path: auth.local
 class _Translations$auth$local$en extends Translations$auth$local$es {
 	_Translations$auth$local$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1548,6 +1561,9 @@ extension on TranslationsEn {
 			'program.sectionTreasures' => 'TREASURES FROM GOD\'S WORD',
 			'program.sectionMinistry' => 'APPLY YOURSELF TO THE FIELD MINISTRY',
 			'program.sectionChristianLife' => 'LIVING AS CHRISTIANS',
+			'groups.roleMember' => 'Publisher',
+			'groups.roleOverseer' => 'Overseer',
+			'groups.roleAssistant' => 'Assistant',
 			_ => null,
 		};
 	}

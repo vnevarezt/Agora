@@ -7,6 +7,7 @@
 // (FormModel.main) — this directory is NOT a foreign key until phase 2.
 
 import '../i18n/strings.g.dart';
+import 'group.dart';
 
 enum Gender { male, female, unspecified }
 
@@ -58,6 +59,15 @@ class Person {
   /// picker, alongside [privilege]). Empty = not restricted yet.
   final List<String> qualifications;
 
+  /// Field service group this person belongs to; null = not placed yet.
+  final String? groupId;
+
+  /// Standing inside [groupId]. Meaningless while [groupId] is null.
+  final GroupRole groupRole;
+
+  /// Order within the group, as the group's own list shows it.
+  final int groupSortIndex;
+
   /// Free-text home congregation for visitors (e.g. an outside speaker).
   /// NOT the tenant: that is [congregationId]. Empty for local members.
   final String originCongregation;
@@ -96,6 +106,9 @@ class Person {
     this.lastUsed,
     this.deletedAt,
     this.hlc,
+    this.groupId,
+    this.groupRole = GroupRole.member,
+    this.groupSortIndex = 0,
   });
 
   /// Minimal entry created from the picker: stays marked as incomplete.
@@ -115,6 +128,9 @@ class Person {
     DateTime? updatedAt,
     DateTime? lastUsed,
     String? hlc,
+    String? groupId,
+    GroupRole? groupRole,
+    int? groupSortIndex,
   }) {
     return Person(
       id: id,
@@ -133,6 +149,11 @@ class Person {
       lastUsed: lastUsed ?? this.lastUsed,
       deletedAt: deletedAt,
       hlc: hlc ?? this.hlc,
+      // NOTE: `??` cannot express "clear the group". Removing someone from a
+      // group goes through PeopleDao.setGroup, which writes Value(null).
+      groupId: groupId ?? this.groupId,
+      groupRole: groupRole ?? this.groupRole,
+      groupSortIndex: groupSortIndex ?? this.groupSortIndex,
     );
   }
 

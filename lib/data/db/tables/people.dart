@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../../../models/group.dart';
 import '../../../models/person.dart';
 import '../converters.dart';
 import 'congregations.dart';
+import 'groups.dart';
 import 'sync_columns.dart';
 
 /// Person directory table. Maps to the pure model [Person]; enums are
@@ -32,4 +34,12 @@ class People extends Table with SyncColumns {
   BoolColumn get active => boolean().withDefault(const Constant(true))();
   TextColumn get notes => text().withDefault(const Constant(''))();
   DateTimeColumn get lastUsed => dateTime().nullable()();
+
+  /// Field service group; null = not placed in one yet.
+  TextColumn get groupId => text().nullable().references(Groups, #id)();
+
+  TextColumn get groupRole =>
+      textEnum<GroupRole>().withDefault(const Constant('member'))();
+
+  IntColumn get groupSortIndex => integer().withDefault(const Constant(0))();
 }

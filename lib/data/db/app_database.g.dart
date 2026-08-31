@@ -576,6 +576,390 @@ class CongregationsCompanion extends UpdateCompanion<CongregationRecord> {
   }
 }
 
+class $GroupsTable extends Groups with TableInfo<$GroupsTable, Group> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _congregationIdMeta = const VerificationMeta(
+    'congregationId',
+  );
+  @override
+  late final GeneratedColumn<String> congregationId = GeneratedColumn<String>(
+    'congregation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES congregations (id)',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortIndexMeta = const VerificationMeta(
+    'sortIndex',
+  );
+  @override
+  late final GeneratedColumn<int> sortIndex = GeneratedColumn<int>(
+    'sort_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    congregationId,
+    name,
+    sortIndex,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'groups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Group> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    }
+    if (data.containsKey('congregation_id')) {
+      context.handle(
+        _congregationIdMeta,
+        congregationId.isAcceptableOrUnknown(
+          data['congregation_id']!,
+          _congregationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_congregationIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort_index')) {
+      context.handle(
+        _sortIndexMeta,
+        sortIndex.isAcceptableOrUnknown(data['sort_index']!, _sortIndexMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Group map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Group(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      congregationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}congregation_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      sortIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_index'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      ),
+    );
+  }
+
+  @override
+  $GroupsTable createAlias(String alias) {
+    return $GroupsTable(attachedDatabase, alias);
+  }
+}
+
+class GroupsCompanion extends UpdateCompanion<Group> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> hlc;
+  final Value<String> congregationId;
+  final Value<String> name;
+  final Value<int> sortIndex;
+  final Value<int> rowid;
+  const GroupsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.congregationId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sortIndex = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GroupsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    required String congregationId,
+    required String name,
+    this.sortIndex = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       congregationId = Value(congregationId),
+       name = Value(name);
+  static Insertable<Group> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? hlc,
+    Expression<String>? congregationId,
+    Expression<String>? name,
+    Expression<int>? sortIndex,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (congregationId != null) 'congregation_id': congregationId,
+      if (name != null) 'name': name,
+      if (sortIndex != null) 'sort_index': sortIndex,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GroupsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String?>? hlc,
+    Value<String>? congregationId,
+    Value<String>? name,
+    Value<int>? sortIndex,
+    Value<int>? rowid,
+  }) {
+    return GroupsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      hlc: hlc ?? this.hlc,
+      congregationId: congregationId ?? this.congregationId,
+      name: name ?? this.name,
+      sortIndex: sortIndex ?? this.sortIndex,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (congregationId.present) {
+      map['congregation_id'] = Variable<String>(congregationId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sortIndex.present) {
+      map['sort_index'] = Variable<int>(sortIndex.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('congregationId: $congregationId, ')
+          ..write('name: $name, ')
+          ..write('sortIndex: $sortIndex, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class _$GroupInsertable implements Insertable<Group> {
+  Group _object;
+  _$GroupInsertable(this._object);
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    return GroupsCompanion(
+      id: Value(_object.id),
+      createdAt: Value(_object.createdAt),
+      updatedAt: Value(_object.updatedAt),
+      deletedAt: Value(_object.deletedAt),
+      hlc: Value(_object.hlc),
+      congregationId: Value(_object.congregationId),
+      name: Value(_object.name),
+      sortIndex: Value(_object.sortIndex),
+    ).toColumns(false);
+  }
+}
+
+extension GroupToInsertable on Group {
+  _$GroupInsertable toInsertable() {
+    return _$GroupInsertable(this);
+  }
+}
+
 class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -759,6 +1143,42 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES "groups" (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<GroupRole, String> groupRole =
+      GeneratedColumn<String>(
+        'group_role',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('member'),
+      ).withConverter<GroupRole>($PeopleTable.$convertergroupRole);
+  static const VerificationMeta _groupSortIndexMeta = const VerificationMeta(
+    'groupSortIndex',
+  );
+  @override
+  late final GeneratedColumn<int> groupSortIndex = GeneratedColumn<int>(
+    'group_sort_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -777,6 +1197,9 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
     active,
     notes,
     lastUsed,
+    groupId,
+    groupRole,
+    groupSortIndex,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -884,6 +1307,21 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
         lastUsed.isAcceptableOrUnknown(data['last_used']!, _lastUsedMeta),
       );
     }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    }
+    if (data.containsKey('group_sort_index')) {
+      context.handle(
+        _groupSortIndexMeta,
+        groupSortIndex.isAcceptableOrUnknown(
+          data['group_sort_index']!,
+          _groupSortIndexMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -963,6 +1401,20 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
         DriftSqlType.string,
         data['${effectivePrefix}hlc'],
       ),
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      ),
+      groupRole: $PeopleTable.$convertergroupRole.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}group_role'],
+        )!,
+      ),
+      groupSortIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}group_sort_index'],
+      )!,
     );
   }
 
@@ -977,6 +1429,8 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
       const EnumNameConverter<Role>(Role.values);
   static TypeConverter<List<String>, String> $converterqualifications =
       const StringListConverter();
+  static JsonTypeConverter2<GroupRole, String, String> $convertergroupRole =
+      const EnumNameConverter<GroupRole>(GroupRole.values);
 }
 
 class PeopleCompanion extends UpdateCompanion<Person> {
@@ -996,6 +1450,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
   final Value<bool> active;
   final Value<String> notes;
   final Value<DateTime?> lastUsed;
+  final Value<String?> groupId;
+  final Value<GroupRole> groupRole;
+  final Value<int> groupSortIndex;
   final Value<int> rowid;
   const PeopleCompanion({
     this.id = const Value.absent(),
@@ -1014,6 +1471,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
     this.active = const Value.absent(),
     this.notes = const Value.absent(),
     this.lastUsed = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.groupRole = const Value.absent(),
+    this.groupSortIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PeopleCompanion.insert({
@@ -1033,6 +1493,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
     this.active = const Value.absent(),
     this.notes = const Value.absent(),
     this.lastUsed = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.groupRole = const Value.absent(),
+    this.groupSortIndex = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -1058,6 +1521,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
     Expression<bool>? active,
     Expression<String>? notes,
     Expression<DateTime>? lastUsed,
+    Expression<String>? groupId,
+    Expression<String>? groupRole,
+    Expression<int>? groupSortIndex,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1077,6 +1543,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
       if (active != null) 'active': active,
       if (notes != null) 'notes': notes,
       if (lastUsed != null) 'last_used': lastUsed,
+      if (groupId != null) 'group_id': groupId,
+      if (groupRole != null) 'group_role': groupRole,
+      if (groupSortIndex != null) 'group_sort_index': groupSortIndex,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1098,6 +1567,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
     Value<bool>? active,
     Value<String>? notes,
     Value<DateTime?>? lastUsed,
+    Value<String?>? groupId,
+    Value<GroupRole>? groupRole,
+    Value<int>? groupSortIndex,
     Value<int>? rowid,
   }) {
     return PeopleCompanion(
@@ -1117,6 +1589,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
       active: active ?? this.active,
       notes: notes ?? this.notes,
       lastUsed: lastUsed ?? this.lastUsed,
+      groupId: groupId ?? this.groupId,
+      groupRole: groupRole ?? this.groupRole,
+      groupSortIndex: groupSortIndex ?? this.groupSortIndex,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1178,6 +1653,17 @@ class PeopleCompanion extends UpdateCompanion<Person> {
     if (lastUsed.present) {
       map['last_used'] = Variable<DateTime>(lastUsed.value);
     }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (groupRole.present) {
+      map['group_role'] = Variable<String>(
+        $PeopleTable.$convertergroupRole.toSql(groupRole.value),
+      );
+    }
+    if (groupSortIndex.present) {
+      map['group_sort_index'] = Variable<int>(groupSortIndex.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1203,6 +1689,9 @@ class PeopleCompanion extends UpdateCompanion<Person> {
           ..write('active: $active, ')
           ..write('notes: $notes, ')
           ..write('lastUsed: $lastUsed, ')
+          ..write('groupId: $groupId, ')
+          ..write('groupRole: $groupRole, ')
+          ..write('groupSortIndex: $groupSortIndex, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1231,6 +1720,9 @@ class _$PersonInsertable implements Insertable<Person> {
       active: Value(_object.active),
       notes: Value(_object.notes),
       lastUsed: Value(_object.lastUsed),
+      groupId: Value(_object.groupId),
+      groupRole: Value(_object.groupRole),
+      groupSortIndex: Value(_object.groupSortIndex),
     ).toColumns(false);
   }
 }
@@ -4888,6 +5380,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CongregationsTable congregations = $CongregationsTable(this);
+  late final $GroupsTable groups = $GroupsTable(this);
   late final $PeopleTable people = $PeopleTable(this);
   late final $PersonAbsencesTable personAbsences = $PersonAbsencesTable(this);
   late final $ProjectsTable projects = $ProjectsTable(this);
@@ -4895,6 +5388,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AssignmentRowsTable assignmentRows = $AssignmentRowsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
+  late final Index groupsCongregationIdx = Index(
+    'groups_congregation_idx',
+    'CREATE INDEX groups_congregation_idx ON "groups" (congregation_id)',
+  );
   late final Index peopleCongregationIdx = Index(
     'people_congregation_idx',
     'CREATE INDEX people_congregation_idx ON people (congregation_id)',
@@ -4922,6 +5419,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     congregations,
+    groups,
     people,
     personAbsences,
     projects,
@@ -4929,6 +5427,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     assignmentRows,
     outbox,
     syncState,
+    groupsCongregationIdx,
     peopleCongregationIdx,
     personAbsencesPersonIdx,
     projectsCongregationIdx,
@@ -4975,6 +5474,25 @@ final class $$CongregationsTableReferences
     super.$_table,
     super.$_typedResult,
   );
+
+  static MultiTypedResultKey<$GroupsTable, List<Group>> _groupsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.groups,
+    aliasName: 'congregations__id__groups__congregation_id',
+  );
+
+  $$GroupsTableProcessedTableManager get groupsRefs {
+    final manager = $$GroupsTableTableManager(
+      $_db,
+      $_db.groups,
+    ).filter((f) => f.congregationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_groupsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 
   static MultiTypedResultKey<$PeopleTable, List<Person>> _peopleRefsTable(
     _$AppDatabase db,
@@ -5067,6 +5585,31 @@ class $$CongregationsTableFilterComposer
     column: $table.settingsJson,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> groupsRefs(
+    Expression<bool> Function($$GroupsTableFilterComposer f) f,
+  ) {
+    final $$GroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.groups,
+      getReferencedColumn: (t) => t.congregationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.groups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 
   Expression<bool> peopleRefs(
     Expression<bool> Function($$PeopleTableFilterComposer f) f,
@@ -5212,6 +5755,31 @@ class $$CongregationsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  Expression<T> groupsRefs<T extends Object>(
+    Expression<T> Function($$GroupsTableAnnotationComposer a) f,
+  ) {
+    final $$GroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.groups,
+      getReferencedColumn: (t) => t.congregationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.groups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> peopleRefs<T extends Object>(
     Expression<T> Function($$PeopleTableAnnotationComposer a) f,
   ) {
@@ -5276,7 +5844,11 @@ class $$CongregationsTableTableManager
           $$CongregationsTableUpdateCompanionBuilder,
           (CongregationRecord, $$CongregationsTableReferences),
           CongregationRecord,
-          PrefetchHooks Function({bool peopleRefs, bool projectsRefs})
+          PrefetchHooks Function({
+            bool groupsRefs,
+            bool peopleRefs,
+            bool projectsRefs,
+          })
         > {
   $$CongregationsTableTableManager(_$AppDatabase db, $CongregationsTable table)
     : super(
@@ -5345,62 +5917,85 @@ class $$CongregationsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({peopleRefs = false, projectsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (peopleRefs) db.people,
-                if (projectsRefs) db.projects,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (peopleRefs)
-                    await $_getPrefetchedData<
-                      CongregationRecord,
-                      $CongregationsTable,
-                      Person
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CongregationsTableReferences
-                          ._peopleRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CongregationsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).peopleRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.congregationId == item.id,
-                          ),
-                      typedResults: items,
-                    ),
-                  if (projectsRefs)
-                    await $_getPrefetchedData<
-                      CongregationRecord,
-                      $CongregationsTable,
-                      ProjectRecord
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CongregationsTableReferences
-                          ._projectsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CongregationsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).projectsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.congregationId == item.id,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({groupsRefs = false, peopleRefs = false, projectsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (groupsRefs) db.groups,
+                    if (peopleRefs) db.people,
+                    if (projectsRefs) db.projects,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (groupsRefs)
+                        await $_getPrefetchedData<
+                          CongregationRecord,
+                          $CongregationsTable,
+                          Group
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CongregationsTableReferences
+                              ._groupsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CongregationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).groupsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.congregationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (peopleRefs)
+                        await $_getPrefetchedData<
+                          CongregationRecord,
+                          $CongregationsTable,
+                          Person
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CongregationsTableReferences
+                              ._peopleRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CongregationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).peopleRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.congregationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (projectsRefs)
+                        await $_getPrefetchedData<
+                          CongregationRecord,
+                          $CongregationsTable,
+                          ProjectRecord
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CongregationsTableReferences
+                              ._projectsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CongregationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).projectsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.congregationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -5417,7 +6012,468 @@ typedef $$CongregationsTableProcessedTableManager =
       $$CongregationsTableUpdateCompanionBuilder,
       (CongregationRecord, $$CongregationsTableReferences),
       CongregationRecord,
-      PrefetchHooks Function({bool peopleRefs, bool projectsRefs})
+      PrefetchHooks Function({
+        bool groupsRefs,
+        bool peopleRefs,
+        bool projectsRefs,
+      })
+    >;
+typedef $$GroupsTableCreateCompanionBuilder =
+    GroupsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> hlc,
+      required String congregationId,
+      required String name,
+      Value<int> sortIndex,
+      Value<int> rowid,
+    });
+typedef $$GroupsTableUpdateCompanionBuilder =
+    GroupsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> hlc,
+      Value<String> congregationId,
+      Value<String> name,
+      Value<int> sortIndex,
+      Value<int> rowid,
+    });
+
+final class $$GroupsTableReferences
+    extends BaseReferences<_$AppDatabase, $GroupsTable, Group> {
+  $$GroupsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CongregationsTable _congregationIdTable(_$AppDatabase db) => db
+      .congregations
+      .createAlias('groups__congregation_id__congregations__id');
+
+  $$CongregationsTableProcessedTableManager get congregationId {
+    final $_column = $_itemColumn<String>('congregation_id')!;
+
+    final manager = $$CongregationsTableTableManager(
+      $_db,
+      $_db.congregations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_congregationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$PeopleTable, List<Person>> _peopleRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.people,
+    aliasName: 'groups__id__people__group_id',
+  );
+
+  $$PeopleTableProcessedTableManager get peopleRefs {
+    final manager = $$PeopleTableTableManager(
+      $_db,
+      $_db.people,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_peopleRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$GroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $GroupsTable> {
+  $$GroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortIndex => $composableBuilder(
+    column: $table.sortIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CongregationsTableFilterComposer get congregationId {
+    final $$CongregationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableFilterComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> peopleRefs(
+    Expression<bool> Function($$PeopleTableFilterComposer f) f,
+  ) {
+    final $$PeopleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableFilterComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $GroupsTable> {
+  $$GroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortIndex => $composableBuilder(
+    column: $table.sortIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CongregationsTableOrderingComposer get congregationId {
+    final $$CongregationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$GroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GroupsTable> {
+  $$GroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sortIndex =>
+      $composableBuilder(column: $table.sortIndex, builder: (column) => column);
+
+  $$CongregationsTableAnnotationComposer get congregationId {
+    final $$CongregationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> peopleRefs<T extends Object>(
+    Expression<T> Function($$PeopleTableAnnotationComposer a) f,
+  ) {
+    final $$PeopleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.people,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PeopleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.people,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$GroupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GroupsTable,
+          Group,
+          $$GroupsTableFilterComposer,
+          $$GroupsTableOrderingComposer,
+          $$GroupsTableAnnotationComposer,
+          $$GroupsTableCreateCompanionBuilder,
+          $$GroupsTableUpdateCompanionBuilder,
+          (Group, $$GroupsTableReferences),
+          Group,
+          PrefetchHooks Function({bool congregationId, bool peopleRefs})
+        > {
+  $$GroupsTableTableManager(_$AppDatabase db, $GroupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GroupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GroupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> hlc = const Value.absent(),
+                Value<String> congregationId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> sortIndex = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GroupsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                congregationId: congregationId,
+                name: name,
+                sortIndex: sortIndex,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> hlc = const Value.absent(),
+                required String congregationId,
+                required String name,
+                Value<int> sortIndex = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GroupsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                congregationId: congregationId,
+                name: name,
+                sortIndex: sortIndex,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$GroupsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({congregationId = false, peopleRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (peopleRefs) db.people],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (congregationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.congregationId,
+                                    referencedTable: $$GroupsTableReferences
+                                        ._congregationIdTable(db),
+                                    referencedColumn: $$GroupsTableReferences
+                                        ._congregationIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (peopleRefs)
+                        await $_getPrefetchedData<Group, $GroupsTable, Person>(
+                          currentTable: table,
+                          referencedTable: $$GroupsTableReferences
+                              ._peopleRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$GroupsTableReferences(db, table, p0).peopleRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.groupId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$GroupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GroupsTable,
+      Group,
+      $$GroupsTableFilterComposer,
+      $$GroupsTableOrderingComposer,
+      $$GroupsTableAnnotationComposer,
+      $$GroupsTableCreateCompanionBuilder,
+      $$GroupsTableUpdateCompanionBuilder,
+      (Group, $$GroupsTableReferences),
+      Group,
+      PrefetchHooks Function({bool congregationId, bool peopleRefs})
     >;
 typedef $$PeopleTableCreateCompanionBuilder =
     PeopleCompanion Function({
@@ -5437,6 +6493,9 @@ typedef $$PeopleTableCreateCompanionBuilder =
       Value<bool> active,
       Value<String> notes,
       Value<DateTime?> lastUsed,
+      Value<String?> groupId,
+      Value<GroupRole> groupRole,
+      Value<int> groupSortIndex,
       Value<int> rowid,
     });
 typedef $$PeopleTableUpdateCompanionBuilder =
@@ -5457,6 +6516,9 @@ typedef $$PeopleTableUpdateCompanionBuilder =
       Value<bool> active,
       Value<String> notes,
       Value<DateTime?> lastUsed,
+      Value<String?> groupId,
+      Value<GroupRole> groupRole,
+      Value<int> groupSortIndex,
       Value<int> rowid,
     });
 
@@ -5476,6 +6538,23 @@ final class $$PeopleTableReferences
       $_db.congregations,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_congregationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $GroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.groups.createAlias('people__group_id__groups__id');
+
+  $$GroupsTableProcessedTableManager? get groupId {
+    final $_column = $_itemColumn<String>('group_id');
+    if ($_column == null) return null;
+    final manager = $$GroupsTableTableManager(
+      $_db,
+      $_db.groups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -5606,6 +6685,17 @@ class $$PeopleTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnWithTypeConverterFilters<GroupRole, GroupRole, String> get groupRole =>
+      $composableBuilder(
+        column: $table.groupRole,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get groupSortIndex => $composableBuilder(
+    column: $table.groupSortIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CongregationsTableFilterComposer get congregationId {
     final $$CongregationsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -5620,6 +6710,29 @@ class $$PeopleTableFilterComposer
           }) => $$CongregationsTableFilterComposer(
             $db: $db,
             $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GroupsTableFilterComposer get groupId {
+    final $$GroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.groups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.groups,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5764,6 +6877,16 @@ class $$PeopleTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get groupRole => $composableBuilder(
+    column: $table.groupRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get groupSortIndex => $composableBuilder(
+    column: $table.groupSortIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CongregationsTableOrderingComposer get congregationId {
     final $$CongregationsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5778,6 +6901,29 @@ class $$PeopleTableOrderingComposer
           }) => $$CongregationsTableOrderingComposer(
             $db: $db,
             $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GroupsTableOrderingComposer get groupId {
+    final $$GroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.groups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.groups,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5849,6 +6995,14 @@ class $$PeopleTableAnnotationComposer
   GeneratedColumn<DateTime> get lastUsed =>
       $composableBuilder(column: $table.lastUsed, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<GroupRole, String> get groupRole =>
+      $composableBuilder(column: $table.groupRole, builder: (column) => column);
+
+  GeneratedColumn<int> get groupSortIndex => $composableBuilder(
+    column: $table.groupSortIndex,
+    builder: (column) => column,
+  );
+
   $$CongregationsTableAnnotationComposer get congregationId {
     final $$CongregationsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -5863,6 +7017,29 @@ class $$PeopleTableAnnotationComposer
           }) => $$CongregationsTableAnnotationComposer(
             $db: $db,
             $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$GroupsTableAnnotationComposer get groupId {
+    final $$GroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.groups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$GroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.groups,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5938,6 +7115,7 @@ class $$PeopleTableTableManager
           Person,
           PrefetchHooks Function({
             bool congregationId,
+            bool groupId,
             bool personAbsencesRefs,
             bool assignmentRowsRefs,
           })
@@ -5971,6 +7149,9 @@ class $$PeopleTableTableManager
                 Value<bool> active = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<DateTime?> lastUsed = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                Value<GroupRole> groupRole = const Value.absent(),
+                Value<int> groupSortIndex = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PeopleCompanion(
                 id: id,
@@ -5989,6 +7170,9 @@ class $$PeopleTableTableManager
                 active: active,
                 notes: notes,
                 lastUsed: lastUsed,
+                groupId: groupId,
+                groupRole: groupRole,
+                groupSortIndex: groupSortIndex,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6009,6 +7193,9 @@ class $$PeopleTableTableManager
                 Value<bool> active = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<DateTime?> lastUsed = const Value.absent(),
+                Value<String?> groupId = const Value.absent(),
+                Value<GroupRole> groupRole = const Value.absent(),
+                Value<int> groupSortIndex = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PeopleCompanion.insert(
                 id: id,
@@ -6027,6 +7214,9 @@ class $$PeopleTableTableManager
                 active: active,
                 notes: notes,
                 lastUsed: lastUsed,
+                groupId: groupId,
+                groupRole: groupRole,
+                groupSortIndex: groupSortIndex,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6038,6 +7228,7 @@ class $$PeopleTableTableManager
           prefetchHooksCallback:
               ({
                 congregationId = false,
+                groupId = false,
                 personAbsencesRefs = false,
                 assignmentRowsRefs = false,
               }) {
@@ -6072,6 +7263,19 @@ class $$PeopleTableTableManager
                                         ._congregationIdTable(db),
                                     referencedColumn: $$PeopleTableReferences
                                         ._congregationIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+                        if (groupId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.groupId,
+                                    referencedTable: $$PeopleTableReferences
+                                        ._groupIdTable(db),
+                                    referencedColumn: $$PeopleTableReferences
+                                        ._groupIdTable(db)
                                         .id,
                                   )
                                   as T;
@@ -6145,6 +7349,7 @@ typedef $$PeopleTableProcessedTableManager =
       Person,
       PrefetchHooks Function({
         bool congregationId,
+        bool groupId,
         bool personAbsencesRefs,
         bool assignmentRowsRefs,
       })
@@ -8643,6 +9848,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$CongregationsTableTableManager get congregations =>
       $$CongregationsTableTableManager(_db, _db.congregations);
+  $$GroupsTableTableManager get groups =>
+      $$GroupsTableTableManager(_db, _db.groups);
   $$PeopleTableTableManager get people =>
       $$PeopleTableTableManager(_db, _db.people);
   $$PersonAbsencesTableTableManager get personAbsences =>

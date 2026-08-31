@@ -10,6 +10,7 @@
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
+import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
 
 import 'generated/schema.dart';
@@ -24,7 +25,7 @@ void main() {
   test('empty v1 migrates to a valid current schema', () async {
     final connection = await verifier.startAt(1);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
 
     // No participants → no auto-created congregation.
     expect(await db.select(db.congregations).get(), isEmpty);
@@ -50,7 +51,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
 
     // The skeleton program survives with NULL content (the snapshot
     // service fills it on first open) and the defaults in place.
@@ -93,7 +94,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
 
     // One congregation, named after the dominant spelling of the top group.
     final congs = await db.select(db.congregations).get();
@@ -151,7 +152,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
 
     // The cursor is untouched and the new column reads as "nothing was ever
     // skipped here" without any backfill.
@@ -179,7 +180,7 @@ void main() {
         schema.newConnection(),
         defaultCongregationName: 'Mi congregación',
       );
-      await verifier.migrateAndValidate(db, 6);
+      await verifier.migrateAndValidate(db, 7);
 
       final congs = await db.select(db.congregations).get();
       expect(congs.single.name, 'Mi congregación');
@@ -207,7 +208,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 6);
+    await verifier.migrateAndValidate(db, 7);
 
     final program = await db.select(db.programs).getSingle();
     // The localized label stays: it is still what the PDF prints, and it is
@@ -220,4 +221,37 @@ void main() {
     expect(program.contentLang, isNull);
     await db.close();
   });
+
+  test(
+    'v6 gains groups and the membership columns without losing people',
+    () async {
+      final schema = await verifier.schemaAt(6);
+      schema.rawDatabase.execute('''
+      INSERT INTO congregations (id, name, number, color, settings_json,
+        created_at, updated_at)
+      VALUES ('c1', 'Norte', '', 1, '{}',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+      INSERT INTO people (id, congregation_id, first_name, last_name,
+        display_name, gender, privilege, qualifications, origin_congregation,
+        active, notes, created_at, updated_at)
+      VALUES ('p1', 'c1', 'Hugo', 'Iglesias', 'Hugo I.', 'male', 'publisher',
+        '[]', '', 1, '',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+    ''');
+
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 7);
+
+      // The person survives, unassigned: "no group" is null, not a sentinel.
+      final person = await db.select(db.people).getSingle();
+      expect(person.id, 'p1');
+      expect(person.groupId, isNull);
+      expect(person.groupRole, GroupRole.member);
+      expect(person.groupSortIndex, 0);
+
+      // The new table exists and is queryable.
+      expect(await db.select(db.groups).get(), isEmpty);
+      await db.close();
+    },
+  );
 }

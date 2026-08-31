@@ -628,5 +628,10 @@
     "sectionTreasures": "TESOROS DE LA BIBLIA",
     "sectionMinistry": "SEAMOS MEJORES MAESTROS",
     "sectionChristianLife": "NUESTRA VIDA CRISTIANA"
+  },
+  "groups": {
+    "roleMember": "Publicador",
+    "roleOverseer": "Superintendente",
+    "roleAssistant": "Auxiliar"
   }
 }

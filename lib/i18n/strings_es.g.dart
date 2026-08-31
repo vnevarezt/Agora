@@ -73,6 +73,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$workspace$es workspace = Translations$workspace$es.internal(_root);
 	late final Translations$relativeTime$es relativeTime = Translations$relativeTime$es.internal(_root);
 	late final Translations$program$es program = Translations$program$es.internal(_root);
+	late final Translations$groups$es groups = Translations$groups$es.internal(_root);
 }
 
 // Path: app
@@ -1724,6 +1725,24 @@ class Translations$program$es {
 	String get sectionChristianLife => 'NUESTRA VIDA CRISTIANA';
 }
 
+// Path: groups
+class Translations$groups$es {
+	Translations$groups$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Publicador'
+	String get roleMember => 'Publicador';
+
+	/// es: 'Superintendente'
+	String get roleOverseer => 'Superintendente';
+
+	/// es: 'Auxiliar'
+	String get roleAssistant => 'Auxiliar';
+}
+
 // Path: auth.local
 class Translations$auth$local$es {
 	Translations$auth$local$es.internal(this._root);
@@ -2630,6 +2649,9 @@ extension on Translations {
 			'program.sectionTreasures' => 'TESOROS DE LA BIBLIA',
 			'program.sectionMinistry' => 'SEAMOS MEJORES MAESTROS',
 			'program.sectionChristianLife' => 'NUESTRA VIDA CRISTIANA',
+			'groups.roleMember' => 'Publicador',
+			'groups.roleOverseer' => 'Superintendente',
+			'groups.roleAssistant' => 'Auxiliar',
 			_ => null,
 		};
 	}
