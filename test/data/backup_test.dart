@@ -10,9 +10,12 @@ import 'package:agora/data/backup/backup_crypto.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/models/congregation_settings.dart';
 import 'package:agora/models/hall.dart';
+import 'package:agora/models/person.dart';
 import 'package:agora/state/backup_provider.dart';
 import 'package:agora/state/dashboard_provider.dart';
 import 'package:agora/state/db_provider.dart';
+import 'package:agora/state/groups_provider.dart';
+import 'package:agora/state/people_provider.dart';
 import 'package:agora/state/program_reconciler.dart';
 
 ProviderContainer containerFor(AppDatabase db) {
@@ -86,6 +89,52 @@ void main() {
       greaterThanOrEqualTo(4),
     );
   });
+
+  test(
+    'a group and its member survive a round-trip with the FK intact',
+    () async {
+      final a = containerFor(AppDatabase(NativeDatabase.memory()));
+      final cong = await a
+          .read(congregationsRepositoryProvider)
+          .create(name: 'Sur', number: '3');
+      final group = await a.read(groupsRepositoryProvider).create('Grupo 1');
+      await a
+          .read(peopleRepositoryProvider)
+          .save(
+            Person(
+              id: 'p1',
+              congregationId: cong.id,
+              firstName: '',
+              lastName: '',
+              displayName: 'Hugo',
+              gender: Gender.male,
+              privilege: Role.publisher,
+              qualifications: const [],
+              originCongregation: '',
+              active: true,
+              notes: '',
+              createdAt: DateTime.utc(2026, 1, 1),
+              updatedAt: DateTime.utc(2026, 1, 1),
+            ),
+          );
+      await a.read(peopleRepositoryProvider).setGroup('p1', groupId: group.id);
+
+      final bytes = await a.read(backupServiceProvider).export('clave');
+
+      final b = containerFor(AppDatabase(NativeDatabase.memory()));
+      // Would throw on a foreign key violation (PRAGMA foreign_keys = ON)
+      // if the group were not restored before the person pointing at it.
+      final applied = await b
+          .read(backupServiceProvider)
+          .import(bytes, 'clave');
+      expect(applied, 3); // congregation + group + person
+
+      final groups = await b.read(groupsRepositoryProvider).all();
+      expect(groups.single.name, 'Grupo 1');
+      final person = (await b.read(peopleRepositoryProvider).all()).single;
+      expect(person.groupId, groups.single.id);
+    },
+  );
 
   test('LWW merge: an old backup never clobbers newer local edits', () async {
     final a = containerFor(AppDatabase(NativeDatabase.memory()));

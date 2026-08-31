@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../models/group.dart';
 import '../../models/hall.dart';
 import '../../models/person.dart';
 import '../../models/week_type.dart';
@@ -58,6 +59,12 @@ class EntityCodec {
           'originCongregation': r.originCongregation,
           'active': r.active,
           'notes': r.notes,
+          // Nullable/defaulted and read by name (same convention as
+          // programs.weekStart in v6): a peer still on v6 sends a payload
+          // without them and they resolve to "no group" on the reader.
+          'groupId': r.groupId,
+          'groupRole': r.groupRole.name,
+          'groupSortIndex': r.groupSortIndex,
           'createdAt': _date(r.createdAt),
           'updatedAt': _date(r.updatedAt),
           'lastUsed': _date(r.lastUsed),
@@ -79,7 +86,19 @@ class EntityCodec {
           'deletedAt': _date(r.deletedAt),
         };
       case SyncEntity.group:
-        throw UnimplementedError('Task 3');
+        final r = await (_db.select(
+          _db.groups,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (r == null) return null;
+        return {
+          'v': 1,
+          'congregationId': r.congregationId,
+          'name': r.name,
+          'sortIndex': r.sortIndex,
+          'createdAt': _date(r.createdAt),
+          'updatedAt': _date(r.updatedAt),
+          'deletedAt': _date(r.deletedAt),
+        };
       case SyncEntity.project:
         final r = await (_db.select(
           _db.projects,
@@ -180,6 +199,11 @@ class EntityCodec {
                 originCongregation: payload['originCongregation'] as String,
                 active: payload['active'] as bool,
                 notes: payload['notes'] as String,
+                groupId: payload['groupId'] as String?,
+                groupRole: payload['groupRole'] == null
+                    ? GroupRole.member
+                    : GroupRole.values.byName(payload['groupRole'] as String),
+                groupSortIndex: payload['groupSortIndex'] as int? ?? 0,
                 createdAt: _parseDate(payload['createdAt'])!,
                 updatedAt: _parseDate(payload['updatedAt'])!,
                 lastUsed: _parseDate(payload['lastUsed']),
@@ -204,7 +228,20 @@ class EntityCodec {
               ),
             );
       case SyncEntity.group:
-        throw UnimplementedError('Task 3');
+        await _db
+            .into(_db.groups)
+            .insertOnConflictUpdate(
+              Group(
+                id: id,
+                congregationId: payload['congregationId'] as String,
+                name: payload['name'] as String,
+                sortIndex: payload['sortIndex'] as int,
+                createdAt: _parseDate(payload['createdAt'])!,
+                updatedAt: _parseDate(payload['updatedAt'])!,
+                deletedAt: _parseDate(payload['deletedAt']),
+                hlc: hlc,
+              ).toInsertable(),
+            );
       case SyncEntity.project:
         await _db
             .into(_db.projects)
@@ -287,7 +324,10 @@ class EntityCodec {
         )..where((t) => t.id.equals(id))).getSingleOrNull();
         return r == null ? null : congregationOf(SyncEntity.person, r.personId);
       case SyncEntity.group:
-        throw UnimplementedError('Task 3');
+        final r = await (_db.select(
+          _db.groups,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        return r?.congregationId;
       case SyncEntity.project:
         final r = await (_db.select(
           _db.projects,
@@ -330,10 +370,9 @@ class EntityCodec {
       case SyncEntity.congregation:
       case SyncEntity.person:
       case SyncEntity.personAbsence:
+      case SyncEntity.group:
       case SyncEntity.project:
         return null;
-      case SyncEntity.group:
-        throw UnimplementedError('Task 3');
     }
   }
 
@@ -348,9 +387,8 @@ class EntityCodec {
         return 'congregation';
       case SyncEntity.person:
       case SyncEntity.personAbsence:
-        return 'people';
       case SyncEntity.group:
-        throw UnimplementedError('Task 3');
+        return 'people';
       case SyncEntity.project:
         return id;
       case SyncEntity.program:
@@ -374,7 +412,7 @@ class EntityCodec {
               SyncEntity.congregation => _db.congregations,
               SyncEntity.person => _db.people,
               SyncEntity.personAbsence => _db.personAbsences,
-              SyncEntity.group => throw UnimplementedError('Task 3'),
+              SyncEntity.group => _db.groups,
               SyncEntity.project => _db.projects,
               SyncEntity.program => _db.programs,
               SyncEntity.assignment => _db.assignmentRows,

@@ -20,6 +20,7 @@ class BackupService {
   /// FK-dependency order (same as the sync engine's apply order).
   static const _order = [
     SyncEntity.congregation,
+    SyncEntity.group,
     SyncEntity.person,
     SyncEntity.personAbsence,
     SyncEntity.project,
