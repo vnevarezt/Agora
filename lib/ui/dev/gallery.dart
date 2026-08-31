@@ -1,7 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/group.dart';
+import '../../models/person.dart';
 import '../../models/week.dart';
+import '../../state/groups_provider.dart' show GroupWarning;
+import '../groups/group_card.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
 import '../theme/tokens.dart';
@@ -155,6 +159,29 @@ List<GallerySection> galleryMarkers(AppTokens t) => [
   ),
 ];
 
+Person _galleryPerson(
+  String id,
+  String name, {
+  String? groupId,
+  GroupRole role = GroupRole.member,
+}) => Person(
+  id: id,
+  congregationId: 'gallery',
+  firstName: '',
+  lastName: '',
+  displayName: name,
+  gender: Gender.male,
+  privilege: Role.elder,
+  qualifications: const [],
+  originCongregation: '',
+  active: true,
+  notes: '',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  groupId: groupId,
+  groupRole: role,
+);
+
 List<GallerySection> galleryStructure() => [
   (
     label: 'SectionHeader',
@@ -204,6 +231,77 @@ List<GallerySection> galleryStructure() => [
               'Todo se archiva bajo una congregación. Crea o únete a una '
               'para empezar.',
           action: AppButton(icon: Icons.add, label: 'Crear', onPressed: () {}),
+        ),
+      ),
+    ],
+  ),
+  (
+    label: 'GroupCard',
+    children: [
+      SizedBox(
+        width: 320,
+        child: GroupCard(
+          data: (
+            group: Group(
+              id: 'g1',
+              congregationId: 'gallery',
+              name: 'Grupo 1',
+              sortIndex: 0,
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+            members: [
+              _galleryPerson(
+                'p1',
+                'Fabián González',
+                groupId: 'g1',
+                role: GroupRole.overseer,
+              ),
+              _galleryPerson(
+                'p2',
+                'Renata Ibáñez',
+                groupId: 'g1',
+                role: GroupRole.assistant,
+              ),
+              _galleryPerson('p3', 'Hugo Iturriaga', groupId: 'g1'),
+            ],
+            overseer: _galleryPerson(
+              'p1',
+              'Fabián González',
+              groupId: 'g1',
+              role: GroupRole.overseer,
+            ),
+            assistant: _galleryPerson(
+              'p2',
+              'Renata Ibáñez',
+              groupId: 'g1',
+              role: GroupRole.assistant,
+            ),
+          ),
+          warnings: const [],
+          onRename: () {},
+          onDelete: () {},
+        ),
+      ),
+      SizedBox(
+        width: 320,
+        child: GroupCard(
+          data: (
+            group: Group(
+              id: 'g2',
+              congregationId: 'gallery',
+              name: 'Grupo 2',
+              sortIndex: 1,
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+            members: [_galleryPerson('p4', 'Ana Letelier', groupId: 'g2')],
+            overseer: null,
+            assistant: null,
+          ),
+          warnings: const [GroupWarning.noOverseer],
+          onRename: () {},
+          onDelete: () {},
         ),
       ),
     ],

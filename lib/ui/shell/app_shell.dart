@@ -4,14 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../state/ui_state.dart';
 import '../config/settings_view.dart';
 import '../dashboard/dashboard_view.dart';
+import '../groups/groups_view.dart';
 import '../participants/participants_view.dart';
 import '../responsive.dart';
 import '../widgets/motion.dart';
 import 'sidebar_nav.dart';
 
 /// App root shell: side navigation + content area that switches between
-/// Home (dashboard), Participants and Settings. On mobile the side bar is
-/// replaced by a bottom bar.
+/// Home (dashboard), Participants, Groups and Settings. On mobile the side
+/// bar is replaced by a bottom bar.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
@@ -28,6 +29,7 @@ class AppShell extends ConsumerWidget {
         child: switch (section) {
           AppSection.home => const DashboardView(),
           AppSection.participants => const ParticipantsView(),
+          AppSection.groups => const GroupsView(),
           AppSection.settings => const SettingsView(),
         },
       ),

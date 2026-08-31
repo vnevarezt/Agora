@@ -25,8 +25,9 @@ class LocaleController extends Notifier<AppLocale> {
   }
 }
 
-/// Active shell section (sidebar): dashboard, participants or settings.
-enum AppSection { home, participants, settings }
+/// Active shell section (sidebar): dashboard, participants, groups or
+/// settings.
+enum AppSection { home, participants, groups, settings }
 
 final appSectionProvider = NotifierProvider<AppSectionController, AppSection>(
   AppSectionController.new,

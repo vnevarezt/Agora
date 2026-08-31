@@ -372,6 +372,9 @@ class Translations$nav$es {
 	/// es: 'Participantes'
 	String get participants => 'Participantes';
 
+	/// es: 'Grupos'
+	String get groups => 'Grupos';
+
 	/// es: 'Configuración'
 	String get settings => 'Configuración';
 }
@@ -1741,6 +1744,57 @@ class Translations$groups$es {
 
 	/// es: 'Auxiliar'
 	String get roleAssistant => 'Auxiliar';
+
+	/// es: 'Grupos de servicio'
+	String get title => 'Grupos de servicio';
+
+	/// es: 'Cómo está organizada la congregación para predicar'
+	String get subtitle => 'Cómo está organizada la congregación para predicar';
+
+	/// es: 'Añadir grupo'
+	String get add => 'Añadir grupo';
+
+	/// es: 'Grupo {n}'
+	String defaultName({required Object n}) => 'Grupo ${n}';
+
+	/// es: 'Cambiar el nombre'
+	String get rename => 'Cambiar el nombre';
+
+	/// es: 'Eliminar grupo'
+	String get delete => 'Eliminar grupo';
+
+	/// es: 'Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.'
+	String deleteConfirm({required Object name, required Object n}) => 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.';
+
+	/// es: '{n} publicadores'
+	String members({required Object n}) => '${n} publicadores';
+
+	/// es: '1 publicador'
+	String get membersOne => '1 publicador';
+
+	/// es: 'Sin grupo'
+	String get ungrouped => 'Sin grupo';
+
+	/// es: 'Publicadores que todavía no están en ningún grupo.'
+	String get ungroupedDesc => 'Publicadores que todavía no están en ningún grupo.';
+
+	/// es: 'Poner en un grupo'
+	String get place => 'Poner en un grupo';
+
+	/// es: 'Aún no hay grupos. Añade el primero con "Añadir grupo".'
+	String get emptyNoData => 'Aún no hay grupos.\nAñade el primero con "Añadir grupo".';
+
+	/// es: 'Este grupo todavía no tiene publicadores.'
+	String get emptyGroup => 'Este grupo todavía no tiene publicadores.';
+
+	/// es: 'Sin superintendente asignado.'
+	String get warnNoOverseer => 'Sin superintendente asignado.';
+
+	/// es: 'El superintendente no es anciano. Es posible donde faltan ancianos, pero conviene revisarlo.'
+	String get warnOverseerNotElder => 'El superintendente no es anciano. Es posible donde faltan ancianos, pero conviene revisarlo.';
+
+	/// es: 'Hay más de un superintendente en el grupo.'
+	String get warnSeveralOverseers => 'Hay más de un superintendente en el grupo.';
 }
 
 // Path: auth.local
@@ -2270,6 +2324,7 @@ extension on Translations {
 			'account.errors.unknown' => 'No se pudo completar la operación. Inténtalo de nuevo.',
 			'nav.home' => 'Inicio',
 			'nav.participants' => 'Participantes',
+			'nav.groups' => 'Grupos',
 			'nav.settings' => 'Configuración',
 			'userMenu.localProfile' => 'Perfil local',
 			'userMenu.cloudAccount' => 'Cuenta en la nube',
@@ -2619,9 +2674,9 @@ extension on Translations {
 			'workspace.slotStudent' => 'Estudiante',
 			'workspace.slotAssistant' => 'Ayudante',
 			'workspace.slotInCharge' => 'Encargado',
-			'workspace.slotSpeaker' => 'Orador',
 			_ => null,
 		} ?? switch (path) {
+			'workspace.slotSpeaker' => 'Orador',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Editar título',
 			'workspace.editTitleHint' => 'Título de la asignación',
@@ -2652,6 +2707,23 @@ extension on Translations {
 			'groups.roleMember' => 'Publicador',
 			'groups.roleOverseer' => 'Superintendente',
 			'groups.roleAssistant' => 'Auxiliar',
+			'groups.title' => 'Grupos de servicio',
+			'groups.subtitle' => 'Cómo está organizada la congregación para predicar',
+			'groups.add' => 'Añadir grupo',
+			'groups.defaultName' => ({required Object n}) => 'Grupo ${n}',
+			'groups.rename' => 'Cambiar el nombre',
+			'groups.delete' => 'Eliminar grupo',
+			'groups.deleteConfirm' => ({required Object name, required Object n}) => 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.',
+			'groups.members' => ({required Object n}) => '${n} publicadores',
+			'groups.membersOne' => '1 publicador',
+			'groups.ungrouped' => 'Sin grupo',
+			'groups.ungroupedDesc' => 'Publicadores que todavía no están en ningún grupo.',
+			'groups.place' => 'Poner en un grupo',
+			'groups.emptyNoData' => 'Aún no hay grupos.\nAñade el primero con "Añadir grupo".',
+			'groups.emptyGroup' => 'Este grupo todavía no tiene publicadores.',
+			'groups.warnNoOverseer' => 'Sin superintendente asignado.',
+			'groups.warnOverseerNotElder' => 'El superintendente no es anciano. Es posible donde faltan ancianos, pero conviene revisarlo.',
+			'groups.warnSeveralOverseers' => 'Hay más de un superintendente en el grupo.',
 			_ => null,
 		};
 	}

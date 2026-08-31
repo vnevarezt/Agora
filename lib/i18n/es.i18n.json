@@ -188,6 +188,7 @@
   "nav": {
     "home": "Inicio",
     "participants": "Participantes",
+    "groups": "Grupos",
     "settings": "Configuración"
   },
   "userMenu": {
@@ -632,6 +633,23 @@
   "groups": {
     "roleMember": "Publicador",
     "roleOverseer": "Superintendente",
-    "roleAssistant": "Auxiliar"
+    "roleAssistant": "Auxiliar",
+    "title": "Grupos de servicio",
+    "subtitle": "Cómo está organizada la congregación para predicar",
+    "add": "Añadir grupo",
+    "defaultName": "Grupo {n}",
+    "rename": "Cambiar el nombre",
+    "delete": "Eliminar grupo",
+    "deleteConfirm": "Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.",
+    "members": "{n} publicadores",
+    "membersOne": "1 publicador",
+    "ungrouped": "Sin grupo",
+    "ungroupedDesc": "Publicadores que todavía no están en ningún grupo.",
+    "place": "Poner en un grupo",
+    "emptyNoData": "Aún no hay grupos.\nAñade el primero con \"Añadir grupo\".",
+    "emptyGroup": "Este grupo todavía no tiene publicadores.",
+    "warnNoOverseer": "Sin superintendente asignado.",
+    "warnOverseerNotElder": "El superintendente no es anciano. Es posible donde faltan ancianos, pero conviene revisarlo.",
+    "warnSeveralOverseers": "Hay más de un superintendente en el grupo."
   }
 }

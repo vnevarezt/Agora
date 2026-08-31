@@ -188,6 +188,7 @@
   "nav": {
     "home": "Home",
     "participants": "Participants",
+    "groups": "Groups",
     "settings": "Settings"
   },
   "userMenu": {
@@ -632,6 +633,23 @@
   "groups": {
     "roleMember": "Publisher",
     "roleOverseer": "Overseer",
-    "roleAssistant": "Assistant"
+    "roleAssistant": "Assistant",
+    "title": "Field service groups",
+    "subtitle": "How the congregation is organised for the ministry",
+    "add": "Add group",
+    "defaultName": "Group {n}",
+    "rename": "Rename",
+    "delete": "Delete group",
+    "deleteConfirm": "{name} will be deleted. Its {n} publishers are left with no group; nobody is removed from the directory.",
+    "members": "{n} publishers",
+    "membersOne": "1 publisher",
+    "ungrouped": "No group",
+    "ungroupedDesc": "Publishers not in a group yet.",
+    "place": "Place in a group",
+    "emptyNoData": "No groups yet.\nAdd the first one with \"Add group\".",
+    "emptyGroup": "This group has no publishers yet.",
+    "warnNoOverseer": "No overseer assigned.",
+    "warnOverseerNotElder": "The overseer is not an elder. That is possible where elders are few, but it is worth checking.",
+    "warnSeveralOverseers": "There is more than one overseer in this group."
   }
 }

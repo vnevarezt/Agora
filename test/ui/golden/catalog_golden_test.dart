@@ -64,7 +64,10 @@ void main() {
           children: rows(galleryStructure()),
         ),
         'structure_${mode.name}',
-        size: const Size(760, 520),
+        // Taller than the other catalogue pages: GroupCard is the tallest
+        // section here, and the old 520 cut it off the bottom of the frame
+        // entirely — a golden that never repaints is not coverage.
+        size: const Size(760, 840),
       );
     });
   }

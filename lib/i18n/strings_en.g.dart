@@ -218,6 +218,7 @@ class _Translations$nav$en extends Translations$nav$es {
 	// Translations
 	@override String get home => 'Home';
 	@override String get participants => 'Participants';
+	@override String get groups => 'Groups';
 	@override String get settings => 'Settings';
 }
 
@@ -843,6 +844,23 @@ class _Translations$groups$en extends Translations$groups$es {
 	@override String get roleMember => 'Publisher';
 	@override String get roleOverseer => 'Overseer';
 	@override String get roleAssistant => 'Assistant';
+	@override String get title => 'Field service groups';
+	@override String get subtitle => 'How the congregation is organised for the ministry';
+	@override String get add => 'Add group';
+	@override String defaultName({required Object n}) => 'Group ${n}';
+	@override String get rename => 'Rename';
+	@override String get delete => 'Delete group';
+	@override String deleteConfirm({required Object name, required Object n}) => '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.';
+	@override String members({required Object n}) => '${n} publishers';
+	@override String get membersOne => '1 publisher';
+	@override String get ungrouped => 'No group';
+	@override String get ungroupedDesc => 'Publishers not in a group yet.';
+	@override String get place => 'Place in a group';
+	@override String get emptyNoData => 'No groups yet.\nAdd the first one with "Add group".';
+	@override String get emptyGroup => 'This group has no publishers yet.';
+	@override String get warnNoOverseer => 'No overseer assigned.';
+	@override String get warnOverseerNotElder => 'The overseer is not an elder. That is possible where elders are few, but it is worth checking.';
+	@override String get warnSeveralOverseers => 'There is more than one overseer in this group.';
 }
 
 // Path: auth.local
@@ -1182,6 +1200,7 @@ extension on TranslationsEn {
 			'account.errors.unknown' => 'The operation could not be completed. Try again.',
 			'nav.home' => 'Home',
 			'nav.participants' => 'Participants',
+			'nav.groups' => 'Groups',
 			'nav.settings' => 'Settings',
 			'userMenu.localProfile' => 'Local profile',
 			'userMenu.cloudAccount' => 'Cloud account',
@@ -1531,9 +1550,9 @@ extension on TranslationsEn {
 			'workspace.slotStudent' => 'Student',
 			'workspace.slotAssistant' => 'Assistant',
 			'workspace.slotInCharge' => 'In charge',
-			'workspace.slotSpeaker' => 'Speaker',
 			_ => null,
 		} ?? switch (path) {
+			'workspace.slotSpeaker' => 'Speaker',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Edit title',
 			'workspace.editTitleHint' => 'Assignment title',
@@ -1564,6 +1583,23 @@ extension on TranslationsEn {
 			'groups.roleMember' => 'Publisher',
 			'groups.roleOverseer' => 'Overseer',
 			'groups.roleAssistant' => 'Assistant',
+			'groups.title' => 'Field service groups',
+			'groups.subtitle' => 'How the congregation is organised for the ministry',
+			'groups.add' => 'Add group',
+			'groups.defaultName' => ({required Object n}) => 'Group ${n}',
+			'groups.rename' => 'Rename',
+			'groups.delete' => 'Delete group',
+			'groups.deleteConfirm' => ({required Object name, required Object n}) => '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.',
+			'groups.members' => ({required Object n}) => '${n} publishers',
+			'groups.membersOne' => '1 publisher',
+			'groups.ungrouped' => 'No group',
+			'groups.ungroupedDesc' => 'Publishers not in a group yet.',
+			'groups.place' => 'Place in a group',
+			'groups.emptyNoData' => 'No groups yet.\nAdd the first one with "Add group".',
+			'groups.emptyGroup' => 'This group has no publishers yet.',
+			'groups.warnNoOverseer' => 'No overseer assigned.',
+			'groups.warnOverseerNotElder' => 'The overseer is not an elder. That is possible where elders are few, but it is worth checking.',
+			'groups.warnSeveralOverseers' => 'There is more than one overseer in this group.',
 			_ => null,
 		};
 	}

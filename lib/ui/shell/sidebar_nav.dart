@@ -33,6 +33,12 @@ _items(Translations tr) => [
     label: tr.nav.participants,
   ),
   (
+    section: AppSection.groups,
+    icon: Icons.groups_outlined,
+    activeIcon: Icons.groups_rounded,
+    label: tr.nav.groups,
+  ),
+  (
     section: AppSection.settings,
     icon: Icons.settings_outlined,
     activeIcon: Icons.settings_rounded,
