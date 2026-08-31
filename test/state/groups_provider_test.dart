@@ -1,10 +1,17 @@
-// Pure grouping and the advisory warnings. No database: these are the
-// functions the screen and the picker both read through.
+// Pure grouping and the advisory warnings, mostly without a database: these
+// are the functions the screen and the picker both read through. One test
+// exercises GroupActions.delete against a real in-memory db, because that
+// regression is about read timing a fake people list can't reproduce.
 
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:agora/data/db/app_database.dart';
 import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
+import 'package:agora/state/db_provider.dart';
 import 'package:agora/state/groups_provider.dart';
+import 'package:agora/state/people_provider.dart';
 
 void main() {
   Group group(String id, String name, int sortIndex) => Group(
@@ -128,4 +135,48 @@ void main() {
     ).single;
     expect(groupWarnings(twoOverseers), [GroupWarning.severalOverseers]);
   });
+
+  test(
+    'delete clears the person even before peopleProvider has hydrated',
+    () async {
+      final db = AppDatabase(NativeDatabase.memory());
+      final container = ProviderContainer(
+        overrides: [dbProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      addTearDown(db.close);
+
+      final peopleRepo = container.read(peopleRepositoryProvider);
+      final groupsRepo = container.read(groupsRepositoryProvider);
+
+      await peopleRepo.save(
+        Person(
+          id: 'p1',
+          congregationId: '',
+          firstName: '',
+          lastName: '',
+          displayName: 'Hugo I.',
+          gender: Gender.male,
+          privilege: Role.publisher,
+          qualifications: const [],
+          originCongregation: '',
+          active: true,
+          notes: '',
+          createdAt: DateTime.utc(2026, 1, 1),
+          updatedAt: DateTime.utc(2026, 1, 1),
+        ),
+      );
+      final g = await groupsRepo.create('Grupo 1');
+      await peopleRepo.setGroup('p1', groupId: g.id);
+
+      // The point of the test: peopleProvider/peopleStreamProvider is never
+      // read anywhere above, so this delete() call is its first ever build.
+      // A version that reads _ref.read(peopleProvider) here gets the
+      // pre-hydration `const []` and leaves p1 pointing at the tombstone.
+      await container.read(groupActionsProvider).delete(g);
+
+      final stored = (await peopleRepo.all()).single;
+      expect(stored.groupId, isNull);
+    },
+  );
 }

@@ -129,9 +129,13 @@ class GroupActions {
 
   /// Soft-deletes the group and clears the people that pointed at it, so no
   /// person is left holding a tombstoned FK.
+  ///
+  /// Reads through the repository rather than [peopleProvider]: that
+  /// provider is empty until its stream emits, and this write has no
+  /// second chance.
   Future<void> delete(Group g) async {
     final people = _ref.read(peopleRepositoryProvider);
-    for (final p in _ref.read(peopleProvider)) {
+    for (final p in await people.all()) {
       if (p.groupId == g.id) await people.setGroup(p.id, groupId: null);
     }
     await _ref.read(groupsRepositoryProvider).delete(g.id);
