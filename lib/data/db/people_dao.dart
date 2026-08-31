@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../models/group.dart';
 import '../../models/person.dart';
 import 'app_database.dart';
 import 'tables/people.dart';
@@ -91,5 +92,27 @@ class PeopleDao extends DatabaseAccessor<AppDatabase> with _$PeopleDaoMixin {
               ..addColumns([c]))
             .getSingle();
     return row.read(c) ?? 0;
+  }
+
+  /// Places a person in a group, or clears it with [groupId] `null`.
+  /// A dedicated write because `Person.copyWith` cannot express "set to
+  /// null": its `??` would silently keep the old group.
+  Future<void> setGroup(
+    String personId, {
+    required String? groupId,
+    required GroupRole role,
+    required int sortIndex,
+    required DateTime when,
+    String? hlc,
+  }) {
+    return (update(people)..where((t) => t.id.equals(personId))).write(
+      PeopleCompanion(
+        groupId: Value(groupId),
+        groupRole: Value(role),
+        groupSortIndex: Value(sortIndex),
+        updatedAt: Value(when),
+        hlc: hlc == null ? const Value.absent() : Value(hlc),
+      ),
+    );
   }
 }

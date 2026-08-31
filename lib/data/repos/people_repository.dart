@@ -1,3 +1,4 @@
+import '../../models/group.dart';
 import '../../models/person.dart';
 import '../db/app_database.dart';
 import '../sync/sync_scribe.dart';
@@ -54,6 +55,27 @@ class PeopleRepository {
     await _db.transaction(() async {
       await _db.peopleDao.softDelete(id, DateTime.now().toUtc(), hlc: hlc);
       await _scribe.enqueue(SyncEntity.person, id, hlc);
+    });
+  }
+
+  /// Places a person in a group (or clears it with a null [groupId]).
+  Future<void> setGroup(
+    String personId, {
+    String? groupId,
+    GroupRole role = GroupRole.member,
+    int sortIndex = 0,
+  }) async {
+    final hlc = await _scribe.nextHlc();
+    await _db.transaction(() async {
+      await _db.peopleDao.setGroup(
+        personId,
+        groupId: groupId,
+        role: groupId == null ? GroupRole.member : role,
+        sortIndex: groupId == null ? 0 : sortIndex,
+        when: DateTime.now().toUtc(),
+        hlc: hlc,
+      );
+      await _scribe.enqueue(SyncEntity.person, personId, hlc);
     });
   }
 }

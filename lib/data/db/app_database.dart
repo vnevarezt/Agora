@@ -6,6 +6,7 @@ import '../../models/person.dart';
 import '../../models/week_type.dart';
 import '../../models/hall.dart';
 import 'converters.dart';
+import 'groups_dao.dart';
 import 'people_dao.dart';
 import 'tables/assignments.dart';
 import 'tables/congregations.dart';
@@ -55,7 +56,7 @@ part 'app_database.g.dart';
     Outbox,
     SyncState,
   ],
-  daos: [PeopleDao],
+  daos: [PeopleDao, GroupsDao],
 )
 class AppDatabase extends _$AppDatabase {
   /// [defaultCongregationName] is only used by the v1→v2 migration when no

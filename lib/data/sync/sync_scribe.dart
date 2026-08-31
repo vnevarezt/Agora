@@ -8,6 +8,7 @@ enum SyncEntity {
   congregation,
   person,
   personAbsence,
+  group,
   project,
   program,
   assignment,

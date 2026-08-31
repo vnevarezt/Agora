@@ -78,6 +78,8 @@ class EntityCodec {
           'updatedAt': _date(r.updatedAt),
           'deletedAt': _date(r.deletedAt),
         };
+      case SyncEntity.group:
+        throw UnimplementedError('Task 3');
       case SyncEntity.project:
         final r = await (_db.select(
           _db.projects,
@@ -201,6 +203,8 @@ class EntityCodec {
                 hlc: hlc,
               ),
             );
+      case SyncEntity.group:
+        throw UnimplementedError('Task 3');
       case SyncEntity.project:
         await _db
             .into(_db.projects)
@@ -282,6 +286,8 @@ class EntityCodec {
           _db.personAbsences,
         )..where((t) => t.id.equals(id))).getSingleOrNull();
         return r == null ? null : congregationOf(SyncEntity.person, r.personId);
+      case SyncEntity.group:
+        throw UnimplementedError('Task 3');
       case SyncEntity.project:
         final r = await (_db.select(
           _db.projects,
@@ -326,6 +332,8 @@ class EntityCodec {
       case SyncEntity.personAbsence:
       case SyncEntity.project:
         return null;
+      case SyncEntity.group:
+        throw UnimplementedError('Task 3');
     }
   }
 
@@ -341,6 +349,8 @@ class EntityCodec {
       case SyncEntity.person:
       case SyncEntity.personAbsence:
         return 'people';
+      case SyncEntity.group:
+        throw UnimplementedError('Task 3');
       case SyncEntity.project:
         return id;
       case SyncEntity.program:
@@ -364,6 +374,7 @@ class EntityCodec {
               SyncEntity.congregation => _db.congregations,
               SyncEntity.person => _db.people,
               SyncEntity.personAbsence => _db.personAbsences,
+              SyncEntity.group => throw UnimplementedError('Task 3'),
               SyncEntity.project => _db.projects,
               SyncEntity.program => _db.programs,
               SyncEntity.assignment => _db.assignmentRows,

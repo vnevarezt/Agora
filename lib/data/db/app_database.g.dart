@@ -1165,7 +1165,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: const Constant('member'),
+        defaultValue: Constant(GroupRole.member.name),
       ).withConverter<GroupRole>($PeopleTable.$convertergroupRole);
   static const VerificationMeta _groupSortIndexMeta = const VerificationMeta(
     'groupSortIndex',
@@ -5413,6 +5413,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'CREATE INDEX assignments_program_idx ON assignments (program_id)',
   );
   late final PeopleDao peopleDao = PeopleDao(this as AppDatabase);
+  late final GroupsDao groupsDao = GroupsDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

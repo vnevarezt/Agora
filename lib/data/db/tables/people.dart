@@ -39,7 +39,7 @@ class People extends Table with SyncColumns {
   TextColumn get groupId => text().nullable().references(Groups, #id)();
 
   TextColumn get groupRole =>
-      textEnum<GroupRole>().withDefault(const Constant('member'))();
+      textEnum<GroupRole>().withDefault(Constant(GroupRole.member.name))();
 
   IntColumn get groupSortIndex => integer().withDefault(const Constant(0))();
 }
