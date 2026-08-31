@@ -14,6 +14,7 @@ import 'package:agora/models/member_capabilities.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/state/dashboard_provider.dart';
 import 'package:agora/state/db_provider.dart';
+import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/people_provider.dart';
 import 'package:agora/state/program_reconciler.dart';
 
@@ -232,6 +233,43 @@ void main() {
       expect(noop.applied, 0);
     },
   );
+
+  test('a pulled group applies before the person that belongs to it', () async {
+    // Regression: _applyOrder once omitted SyncEntity.group entirely, so a
+    // pulled group doc matched no kind in the loop and was silently
+    // dropped while the cursor still advanced past it — and a person doc
+    // carrying that groupId would then violate the FK PRAGMA foreign_keys
+    // = ON enforces, since the group it points at never landed.
+    final cong = await a.container
+        .read(congregationsRepositoryProvider)
+        .create(name: 'Poniente', number: '5');
+    keyrings[cong.id] = CongregationKeyring({1: CongregationKeyring.newKey()});
+
+    final group = await a.container
+        .read(groupsRepositoryProvider)
+        .create('Grupo 1');
+    await a.container
+        .read(peopleRepositoryProvider)
+        .save(person('p1', 'Ana', cong.id));
+    await a.container
+        .read(peopleRepositoryProvider)
+        .setGroup('p1', groupId: group.id);
+
+    final pushed = await a.engine.pushOnce();
+    expect(pushed, 3); // congregation + group + person (coalesced)
+
+    // Would throw a foreign-key-constraint SqliteException here if the
+    // group did not apply before the person pointing at it.
+    final page = await b.engine.pullOnce(cong.id);
+    expect(page.applied, 3);
+
+    final bGroups = await b.container.read(groupsRepositoryProvider).all();
+    expect(bGroups.single.name, 'Grupo 1');
+
+    final bPerson =
+        (await b.container.read(peopleRepositoryProvider).all()).single;
+    expect(bPerson.groupId, bGroups.single.id);
+  });
 
   test(
     'an undecryptable doc is skipped without wedging the batch or cursor',

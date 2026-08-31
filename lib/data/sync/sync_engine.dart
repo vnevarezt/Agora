@@ -189,6 +189,7 @@ class SyncEngine {
   /// Entities in FK-dependency order so one batch applies cleanly.
   static const _applyOrder = [
     SyncEntity.congregation,
+    SyncEntity.group,
     SyncEntity.person,
     SyncEntity.personAbsence,
     SyncEntity.project,
