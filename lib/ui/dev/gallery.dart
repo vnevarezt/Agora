@@ -281,6 +281,7 @@ List<GallerySection> galleryStructure() => [
           warnings: const [],
           onRename: () {},
           onDelete: () {},
+          onMemberTap: (_) {},
         ),
       ),
       SizedBox(
@@ -302,6 +303,7 @@ List<GallerySection> galleryStructure() => [
           warnings: const [GroupWarning.noOverseer],
           onRename: () {},
           onDelete: () {},
+          onMemberTap: (_) {},
         ),
       ),
     ],

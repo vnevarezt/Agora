@@ -15,7 +15,10 @@ import '../widgets/avatar.dart';
 /// first, then assistant, then the rest (see `buildGroupsWithMembers`).
 ///
 /// Plain data and callbacks, no `ref`: that is what lets the gallery (and the
-/// goldens composed from it) render this with no provider behind it.
+/// goldens composed from it) render this with no provider behind it. A fifth
+/// callback, [onMemberTap], keeps that property while still letting the
+/// screen open its placement sheet on a member row — the card stays a pure
+/// view, the write stays with whoever holds the `ref`.
 class GroupCard extends StatelessWidget {
   const GroupCard({
     super.key,
@@ -23,12 +26,19 @@ class GroupCard extends StatelessWidget {
     required this.warnings,
     this.onRename,
     this.onDelete,
+    this.onMemberTap,
   });
 
   final GroupWithMembers data;
   final List<GroupWarning> warnings;
   final VoidCallback? onRename;
   final VoidCallback? onDelete;
+
+  /// Null keeps the roster read-only (the skeleton and the gallery's plain
+  /// use pass nothing); set, a member row becomes a tap target that opens
+  /// whatever the caller wants — `GroupsView` re-rolls the member's role or
+  /// group through it.
+  final void Function(Person member)? onMemberTap;
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +190,8 @@ class GroupCard extends StatelessWidget {
 
   Widget _memberRow(AppTokens t, Translations tr, Person p) {
     final showsRole = p.groupRole != GroupRole.member;
-    return Row(
+    final tappable = onMemberTap != null;
+    final row = Row(
       children: [
         PersonAvatar(name: p.displayName, size: Dimens.avatarRow),
         const SizedBox(width: Space.s10),
@@ -221,7 +232,26 @@ class GroupCard extends StatelessWidget {
             ),
           ),
         ],
+        // The chevron is the only visible cue that the row is a tap target —
+        // without it, tappable and read-only rows paint identically.
+        if (tappable) ...[
+          const SizedBox(width: Space.s4),
+          Icon(Icons.chevron_right, size: AppIcon.control, color: t.textMute),
+        ],
       ],
+    );
+    if (!tappable) return row;
+    return Pressable(
+      onTap: () => onMemberTap!(p),
+      semanticLabel: p.displayName,
+      builder: (context, hovered, _) => Container(
+        padding: const EdgeInsets.symmetric(vertical: Space.s4),
+        decoration: BoxDecoration(
+          color: hovered ? t.surface2 : Colors.transparent,
+          borderRadius: BorderRadius.circular(Dimens.rControl),
+        ),
+        child: row,
+      ),
     );
   }
 }

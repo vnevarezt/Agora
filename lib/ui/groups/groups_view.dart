@@ -12,13 +12,9 @@ import '../../state/people_provider.dart';
 import '../responsive.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_button.dart';
-import '../widgets/app_modal.dart';
 import '../widgets/avatar.dart';
-import '../widgets/bound_text_field.dart';
-import '../widgets/labeled_field.dart';
-import '../widgets/modal_shell.dart';
-import '../widgets/segmented_control.dart';
 import 'group_card.dart';
+import 'group_modals.dart';
 import '../theme/app_theme.dart';
 
 /// Groups view (`GroupsView`): create/rename/reorder/delete the
@@ -230,6 +226,7 @@ class _GroupsViewState extends ConsumerState<GroupsView> {
               warnings: groupWarnings(g),
               onRename: () => _renameGroup(context, g.group),
               onDelete: () => _confirmDelete(context, g),
+              onMemberTap: (member) => _editMember(context, g, groups, member),
             ),
           ),
         ],
@@ -247,10 +244,23 @@ class _GroupsViewState extends ConsumerState<GroupsView> {
   }
 
   Future<void> _renameGroup(BuildContext context, Group group) {
-    return showAppModal<void>(
+    return showRenameGroupSheet(context, group: group);
+  }
+
+  /// Re-rolls an already-placed member: same sheet as a fresh placement,
+  /// just seeded with where they already are.
+  void _editMember(
+    BuildContext context,
+    GroupWithMembers current,
+    List<GroupWithMembers> allGroups,
+    Person member,
+  ) {
+    showPlacePersonSheet(
       context,
-      builder: (ctx, sheet, close) =>
-          _RenameGroupSheet(group: group, sheet: sheet, onClose: close),
+      person: member,
+      groups: [for (final g in allGroups) g.group],
+      initialGroupId: current.group.id,
+      initialRole: member.groupRole,
     );
   }
 
@@ -368,128 +378,19 @@ class _GroupsViewState extends ConsumerState<GroupsView> {
     );
   }
 
+  /// Fresh placement defaults to the first group — there is no "current"
+  /// group yet to seed the picker with — but the sheet still lets the user
+  /// pick any group, or a role, before confirming.
   Future<void> _placePerson(
     BuildContext context,
     Person person,
     List<GroupWithMembers> groups,
   ) {
-    return showAppModal<void>(
+    return showPlacePersonSheet(
       context,
-      builder: (ctx, sheet, close) => _PlacePersonSheet(
-        person: person,
-        groups: [for (final g in groups) g.group],
-        sheet: sheet,
-        onClose: close,
-      ),
-    );
-  }
-}
-
-/// Rename modal: a single bound text field, following the shape of
-/// `NewCongregationModal`.
-class _RenameGroupSheet extends ConsumerStatefulWidget {
-  const _RenameGroupSheet({
-    required this.group,
-    required this.sheet,
-    required this.onClose,
-  });
-
-  final Group group;
-  final bool sheet;
-  final VoidCallback onClose;
-
-  @override
-  ConsumerState<_RenameGroupSheet> createState() => _RenameGroupSheetState();
-}
-
-class _RenameGroupSheetState extends ConsumerState<_RenameGroupSheet> {
-  late String _name = widget.group.name;
-
-  Future<void> _save() async {
-    await ref.read(groupActionsProvider).rename(widget.group, _name);
-    widget.onClose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ModalShell(
-      sheet: widget.sheet,
-      onClose: widget.onClose,
-      title: context.t.groups.rename,
-      primaryLabel: context.t.common.saveChanges,
-      onPrimary: _name.trim().isEmpty ? null : _save,
-      body: BoundTextField(
-        initial: _name,
-        autofocus: true,
-        onChanged: (v) => setState(() => _name = v),
-        onSubmitted: (_) => _name.trim().isEmpty ? null : _save(),
-      ),
-    );
-  }
-}
-
-/// Places a person in a group and names their role in one step: the
-/// arrangement is decided at placement time, and re-rerolling an already
-/// placed member is not part of this screen yet.
-class _PlacePersonSheet extends ConsumerStatefulWidget {
-  const _PlacePersonSheet({
-    required this.person,
-    required this.groups,
-    required this.sheet,
-    required this.onClose,
-  });
-
-  final Person person;
-  final List<Group> groups;
-  final bool sheet;
-  final VoidCallback onClose;
-
-  @override
-  ConsumerState<_PlacePersonSheet> createState() => _PlacePersonSheetState();
-}
-
-class _PlacePersonSheetState extends ConsumerState<_PlacePersonSheet> {
-  late String _groupId = widget.groups.first.id;
-  GroupRole _role = GroupRole.member;
-
-  Future<void> _confirm() async {
-    await ref
-        .read(groupActionsProvider)
-        .place(widget.person.id, groupId: _groupId, role: _role);
-    widget.onClose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tr = context.t;
-    return ModalShell(
-      sheet: widget.sheet,
-      onClose: widget.onClose,
-      title: tr.groups.place,
-      desc: widget.person.displayName,
-      primaryLabel: tr.groups.place,
-      onPrimary: _confirm,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppDropdown<String>(
-            value: _groupId,
-            items: [for (final g in widget.groups) g.id],
-            itemLabel: (id) => widget.groups.firstWhere((g) => g.id == id).name,
-            onChanged: (id) => setState(() => _groupId = id),
-          ),
-          const SizedBox(height: Space.s14),
-          SegmentedTabs(
-            expand: true,
-            index: GroupRole.values.indexOf(_role),
-            segments: [
-              for (final r in GroupRole.values)
-                (icon: null, label: r.label(tr)),
-            ],
-            onChanged: (i) => setState(() => _role = GroupRole.values[i]),
-          ),
-        ],
-      ),
+      person: person,
+      groups: [for (final g in groups) g.group],
+      initialGroupId: groups.first.group.id,
     );
   }
 }
