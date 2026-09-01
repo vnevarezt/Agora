@@ -63,7 +63,8 @@ abstract final class AppText {
   }
 
   /// Small uppercase labels (field, slot and picker-group labels).
-  /// The text must be passed already uppercased.
+  /// The text must be passed already uppercased. [labelSentence] is the same
+  /// footprint for a label whose text stays in its own case.
   static TextStyle label({double size = micro, Color? color}) {
     return TextStyle(
       fontSize: size,
@@ -71,6 +72,14 @@ abstract final class AppText {
       letterSpacing: 0.45,
       color: color,
     );
+  }
+
+  /// [label]'s size and weight without its +0.45 tracking: that value is
+  /// tuned for capital letterforms and reads loose set under text the caller
+  /// keeps in its own case — a group name typed by the congregation, say,
+  /// rather than fixed uppercase chrome.
+  static TextStyle labelSentence({double size = micro, Color? color}) {
+    return TextStyle(fontSize: size, fontWeight: FontWeight.w700, color: color);
   }
 }
 

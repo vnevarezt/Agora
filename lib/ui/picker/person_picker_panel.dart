@@ -224,9 +224,12 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
     );
   }
 
-  /// [shout] uppercases fixed chrome like "Recientes". A congregation's own
-  /// group name is data, not chrome — rendered as typed, or it reads as one
-  /// more all-caps token to a screen reader instead of the name it is.
+  /// [shout] uppercases fixed chrome like "Recientes", using [AppText.label]
+  /// exactly as it is meant to be used. A congregation's own group name is
+  /// data, not chrome — rendered as typed, under [AppText.labelSentence]
+  /// instead, or it reads as one more all-caps token to a screen reader
+  /// instead of the name it is (and [AppText.label]'s tracking is tuned for
+  /// capitals, not for this).
   Widget _group(AppTokens t, String title, {bool shout = true}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -241,7 +244,9 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
         header: true,
         child: Text(
           shout ? title.toUpperCase() : title,
-          style: AppText.label(color: t.textMute),
+          style: shout
+              ? AppText.label(color: t.textMute)
+              : AppText.labelSentence(color: t.textMute),
         ),
       ),
     );

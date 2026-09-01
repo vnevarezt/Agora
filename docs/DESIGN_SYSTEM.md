@@ -264,10 +264,14 @@ The app runs heavy: `w600` is the *default* body weight, not an emphasis.
 | `titleMedium` | 15 | 700 | −0.15 |
 | `labelLarge` | 13.5 | 700 | 0 |
 | `AppText.label()` | 10.5 | 700 | **+0.45**, uppercase |
+| `AppText.labelSentence()` | 10.5 | 700 | 0 |
 
 Negative tracking tightens as size grows; the one positive value is the small
 uppercase label, which needs the air. `AppText.label()` expects text **already
-uppercased** by the caller — it does not transform.
+uppercased** by the caller — it does not transform. `AppText.labelSentence()`
+is the same footprint at zero tracking, for a label whose text stays in its
+own case (a person's own group name, say) — `+0.45` is tuned for the shape of
+capital letters and reads loose under anything else.
 
 ### 4.3 Icon sizes
 
