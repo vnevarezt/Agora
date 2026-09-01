@@ -112,6 +112,23 @@ final groupsWithMembersProvider = Provider<List<GroupWithMembers>>(
   ),
 );
 
+typedef PeopleSection = ({String label, List<Person> people});
+
+/// Active people sectioned by field service group, in the congregation's own
+/// group order, with the ungrouped last. Empty sections are dropped: a group
+/// whose members are all inactive is noise in the picker. The "no group"
+/// label is left to the caller — it is UI copy, and this file has no
+/// [Translations].
+final activePeopleByGroupProvider = Provider<List<PeopleSection>>((ref) {
+  final active = ref.watch(activePeopleProvider);
+  final sections = <PeopleSection>[
+    for (final g in buildGroupsWithMembers(ref.watch(groupsProvider), active))
+      if (g.members.isNotEmpty) (label: g.group.name, people: g.members),
+  ];
+  final loose = ungroupedPeople(active);
+  return [...sections, if (loose.isNotEmpty) (label: '', people: loose)];
+});
+
 final groupActionsProvider = Provider<GroupActions>(GroupActions.new);
 
 /// Writes to the groups through the repositories. Placing a person is a

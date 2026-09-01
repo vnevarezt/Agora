@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../models/person.dart';
+import '../../state/groups_provider.dart';
 import '../../state/people_provider.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
@@ -47,13 +48,24 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    final active = ref.watch(activePeopleKeyedProvider);
-
     final key = normalizeName(_search);
-    final filtered = [
-      for (final e in active)
-        if (e.key.contains(key)) e.person,
-    ];
+    // Keyed once per person by activePeopleKeyedProvider; looked up here
+    // rather than re-normalizing every name in every section on each
+    // keystroke (see that provider's doc comment).
+    final keyById = {
+      for (final e in ref.watch(activePeopleKeyedProvider)) e.person.id: e.key,
+    };
+    final sections = <PeopleSection>[
+      for (final s in ref.watch(activePeopleByGroupProvider))
+        (
+          label: s.label,
+          people: [
+            for (final p in s.people)
+              if ((keyById[p.id] ?? normalizeName(p.displayName)).contains(key))
+                p,
+          ],
+        ),
+    ].where((s) => s.people.isNotEmpty).toList();
     final recent = _search.isEmpty
         ? ref.watch(recentPeopleProvider).take(4).toList()
         : const <Person>[];
@@ -108,16 +120,23 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
                         itemCount: recent.length,
                         itemBuilder: (context, i) => _row(recent[i]),
                       ),
+                    ],
+                    for (final s in sections) ...[
                       SliverToBoxAdapter(
-                        child: _group(t, context.t.picker.all),
+                        child: _group(
+                          t,
+                          s.label.isEmpty
+                              ? context.t.groups.ungrouped
+                              : s.label,
+                        ),
+                      ),
+                      SliverFixedExtentList.builder(
+                        itemExtent: rowHeight,
+                        itemCount: s.people.length,
+                        itemBuilder: (context, i) => _row(s.people[i]),
                       ),
                     ],
-                    SliverFixedExtentList.builder(
-                      itemExtent: rowHeight,
-                      itemCount: filtered.length,
-                      itemBuilder: (context, i) => _row(filtered[i]),
-                    ),
-                    if (filtered.isEmpty && _search.isNotEmpty)
+                    if (sections.isEmpty && _search.isNotEmpty)
                       SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -212,7 +231,15 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
         Space.s10,
         Space.s4,
       ),
-      child: Text(title.toUpperCase(), style: AppText.label(color: t.textMute)),
+      // Weight and letterspacing say "heading" to an eye and nothing to a
+      // screen reader — see SectionHeader/BlockTitle for the same wrap.
+      child: Semantics(
+        header: true,
+        child: Text(
+          title.toUpperCase(),
+          style: AppText.label(color: t.textMute),
+        ),
+      ),
     );
   }
 

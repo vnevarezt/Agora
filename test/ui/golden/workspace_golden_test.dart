@@ -1,6 +1,7 @@
 import 'package:agora/models/person.dart';
 import 'package:agora/state/assignment_ops.dart';
 import 'package:agora/state/editor_session.dart';
+import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/people_provider.dart';
 import 'package:agora/ui/picker/person_picker_panel.dart';
 import 'package:agora/ui/theme/dimens.dart';
@@ -51,6 +52,10 @@ void main() {
     ]),
     recentPeopleProvider.overrideWithValue(people.take(2).toList()),
     canEditOpenProgramProvider.overrideWithValue(true),
+    // The picker reads groupsProvider to section its list; without this it
+    // falls through to groupsStreamProvider -> dbProvider, which throws
+    // outside an unlocked session.
+    groupsProvider.overrideWithValue(const []),
   ];
 
   /// A numbered ministry part, which is the shape with the most on it: a time,

@@ -3,13 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agora/i18n/strings.g.dart';
+import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
+import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/people_provider.dart';
 import 'package:agora/ui/picker/person_picker_panel.dart';
 import 'package:agora/ui/theme/app_theme.dart';
 import 'package:agora/ui/theme/tokens.dart';
 
-Person _p(String name, {bool active = true}) {
+Person _p(String name, {bool active = true, String? groupId}) {
   final t = DateTime.utc(2026, 6, 1);
   return Person(
     id: name,
@@ -25,6 +27,7 @@ Person _p(String name, {bool active = true}) {
     notes: '',
     createdAt: t,
     updatedAt: t,
+    groupId: groupId,
   );
 }
 
@@ -32,6 +35,7 @@ Future<void> _pump(
   WidgetTester tester,
   List<Person> people, {
   double maxHeight = 1200,
+  List<Group> groups = const [],
 }) async {
   tester.view.physicalSize = const Size(800, 1200);
   tester.view.devicePixelRatio = 1.0;
@@ -40,7 +44,10 @@ Future<void> _pump(
   await tester.pumpWidget(
     TranslationProvider(
       child: ProviderScope(
-        overrides: [peopleProvider.overrideWithValue(people)],
+        overrides: [
+          peopleProvider.overrideWithValue(people),
+          groupsProvider.overrideWithValue(groups),
+        ],
         child: MaterialApp(
           theme: buildAppTheme(pizarra.light, Brightness.light),
           home: Scaffold(
@@ -182,5 +189,60 @@ void main() {
       tester.getSize(find.byType(PersonPickerPanel)).height,
       lessThan(400),
     );
+  });
+
+  final grupo1 = Group(
+    id: 'g1',
+    congregationId: 'c1',
+    name: 'Grupo 1',
+    sortIndex: 0,
+    createdAt: DateTime.utc(2026, 1, 1),
+    updatedAt: DateTime.utc(2026, 1, 1),
+  );
+
+  testWidgets('the list is sectioned by field service group', (tester) async {
+    await _pump(
+      tester,
+      [_p('Fabián G.', groupId: 'g1'), _p('Ana L.')],
+      groups: [grupo1],
+    );
+
+    // Headings reuse the picker's existing heading style, which uppercases —
+    // same as "RECIENTES" above them.
+    expect(find.text('GRUPO 1'), findsOneWidget);
+    expect(find.text('SIN GRUPO'), findsOneWidget);
+    expect(find.text('Fabián G.'), findsOneWidget);
+    expect(find.text('Ana L.'), findsOneWidget);
+  });
+
+  testWidgets('a group heading announces itself as a heading', (tester) async {
+    final handle = tester.ensureSemantics();
+
+    await _pump(tester, [_p('Fabián G.', groupId: 'g1')], groups: [grupo1]);
+
+    expect(
+      tester.getSemantics(find.text('GRUPO 1')),
+      isSemantics(label: 'GRUPO 1', isHeader: true),
+    );
+
+    handle.dispose();
+  });
+
+  testWidgets('a search that empties a group drops its heading', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      [_p('Fabián G.', groupId: 'g1'), _p('Ana L.')],
+      groups: [grupo1],
+    );
+
+    await tester.enterText(find.byType(TextField), 'ana');
+    await tester.pump();
+
+    expect(find.text('GRUPO 1'), findsNothing);
+    expect(find.text('Fabián G.'), findsNothing);
+    expect(find.text('SIN GRUPO'), findsOneWidget);
+    expect(find.text('Ana L.'), findsOneWidget);
   });
 }
