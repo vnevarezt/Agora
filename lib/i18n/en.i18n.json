@@ -276,7 +276,9 @@
     "subtitle": "People for the assignments",
     "add": "Add participant",
     "emptyNoData": "No participants yet.\nAdd the first one with \"Add participant\".",
-    "emptyNoResults": "No results with those filters."
+    "emptyNoResults": "No results with those filters.",
+    "filterGroup": "Group",
+    "filterUngrouped": "No group"
   },
   "participantModal": {
     "addTitle": "Add participant",
@@ -298,7 +300,10 @@
     "deleteConfirm": "{name} will be removed from the directory. This action cannot be undone. Assignments already written in programs are not affected.",
     "roleDescPublisher": "Takes part in \"Apply Yourself to the Field Ministry\" (everyone)",
     "roleDescServant": "Publisher + reading, prayer and some assignable parts",
-    "roleDescElder": "Can receive any assignment in the program"
+    "roleDescElder": "Can receive any assignment in the program",
+    "group": "Field service group",
+    "groupNone": "No group",
+    "groupRole": "In the group he is"
   },
   "participantCard": {
     "incomplete": "Incomplete",

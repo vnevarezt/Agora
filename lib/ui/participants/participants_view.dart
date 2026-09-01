@@ -6,6 +6,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 
 import '../../i18n/strings.g.dart';
 import '../../models/person.dart';
+import '../../state/groups_provider.dart';
 import '../../state/people_provider.dart';
 import '../../state/restore_provider.dart';
 import '../../state/sync_controller.dart';
@@ -33,6 +34,9 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
   String _query = '';
   Role? _role;
   String? _congregation;
+
+  /// null = every group; '' = the ungrouped; otherwise that group's id.
+  String? _group;
 
   /// When this view opened. The grid is virtualised, so "which cards get the
   /// entrance" cannot be an index cutoff — that leaves a visible seam where
@@ -148,6 +152,7 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
   Widget _filters(BuildContext context) {
     final t = context.tokens;
     final congregaciones = ref.watch(originCongregationsProvider);
+    final groups = ref.watch(groupsProvider);
 
     return Wrap(
       spacing: Space.s8,
@@ -178,6 +183,23 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
             label: p.plural(context.t),
             active: _role == p,
             onTap: () => setState(() => _role = p),
+          ),
+        _separator(t),
+        FilterPill(
+          label: context.t.participants.filterGroup,
+          active: _group == null,
+          onTap: () => setState(() => _group = null),
+        ),
+        FilterPill(
+          label: context.t.participants.filterUngrouped,
+          active: _group == '',
+          onTap: () => setState(() => _group = ''),
+        ),
+        for (final g in groups)
+          FilterPill(
+            label: g.name,
+            active: _group == g.id,
+            onTap: () => setState(() => _group = g.id),
           ),
       ],
     );
@@ -256,6 +278,7 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
       query: _query,
       privilege: _role,
       originCongregation: _congregation,
+      groupId: _group,
       includeInactive: true,
     );
 

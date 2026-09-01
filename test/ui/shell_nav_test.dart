@@ -4,18 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/app.dart';
 import 'package:agora/i18n/strings.g.dart';
 import 'package:agora/models/congregation.dart';
+import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/models/project.dart';
 import 'package:agora/state/auth_session.dart';
 import 'package:agora/state/dashboard_provider.dart';
+import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/mwb_sync.dart';
 import 'package:agora/state/people_provider.dart';
 
 /// Startup sync stubbed out (no network/disk), the session forced unlocked,
-/// and the people and congregation STREAMS overridden — not the synchronous
-/// views hanging off them — so no drift stream touches the real encrypted DB.
-/// The shell then renders straight into the dashboard, same pattern as
-/// widget_test.
+/// and the people, groups and congregation STREAMS overridden — not the
+/// synchronous views hanging off them — so no drift stream touches the real
+/// encrypted DB. The shell then renders straight into the dashboard, same
+/// pattern as widget_test.
 class _NoopSyncController extends MwbSyncController {
   @override
   Future<SyncReport> build() async => const SyncReport();
@@ -38,6 +40,7 @@ Future<void> _pumpShell(WidgetTester tester, Size size) async {
           mwbSyncProvider.overrideWith(_NoopSyncController.new),
           authSessionProvider.overrideWith(_UnlockedSessionController.new),
           peopleProvider.overrideWithValue(const <Person>[]),
+          groupsProvider.overrideWithValue(const <Group>[]),
           congregationsStreamProvider.overrideWith(
             (ref) => Stream.value(const <Congregation>[]),
           ),

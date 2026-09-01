@@ -356,6 +356,8 @@ class _Translations$participants$en extends Translations$participants$es {
 	@override String get add => 'Add participant';
 	@override String get emptyNoData => 'No participants yet.\nAdd the first one with "Add participant".';
 	@override String get emptyNoResults => 'No results with those filters.';
+	@override String get filterGroup => 'Group';
+	@override String get filterUngrouped => 'No group';
 }
 
 // Path: participantModal
@@ -385,6 +387,9 @@ class _Translations$participantModal$en extends Translations$participantModal$es
 	@override String get roleDescPublisher => 'Takes part in "Apply Yourself to the Field Ministry" (everyone)';
 	@override String get roleDescServant => 'Publisher + reading, prayer and some assignable parts';
 	@override String get roleDescElder => 'Can receive any assignment in the program';
+	@override String get group => 'Field service group';
+	@override String get groupNone => 'No group';
+	@override String get groupRole => 'In the group he is';
 }
 
 // Path: participantCard
@@ -1269,6 +1274,8 @@ extension on TranslationsEn {
 			'participants.add' => 'Add participant',
 			'participants.emptyNoData' => 'No participants yet.\nAdd the first one with "Add participant".',
 			'participants.emptyNoResults' => 'No results with those filters.',
+			'participants.filterGroup' => 'Group',
+			'participants.filterUngrouped' => 'No group',
 			'participantModal.addTitle' => 'Add participant',
 			'participantModal.editTitle' => 'Edit participant',
 			'participantModal.desc' => 'The privilege defines which parts can be assigned to them.',
@@ -1289,6 +1296,9 @@ extension on TranslationsEn {
 			'participantModal.roleDescPublisher' => 'Takes part in "Apply Yourself to the Field Ministry" (everyone)',
 			'participantModal.roleDescServant' => 'Publisher + reading, prayer and some assignable parts',
 			'participantModal.roleDescElder' => 'Can receive any assignment in the program',
+			'participantModal.group' => 'Field service group',
+			'participantModal.groupNone' => 'No group',
+			'participantModal.groupRole' => 'In the group he is',
 			'participantCard.incomplete' => 'Incomplete',
 			'participantCard.genderUnspecified' => 'Undefined',
 			'gender.male' => 'Male',
@@ -1545,13 +1555,13 @@ extension on TranslationsEn {
 			'workspace.duration' => ({required Object n}) => '${n} min',
 			'workspace.songTag' => 'Song',
 			'workspace.chairmanTag' => 'Handled by the chairman',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Reader',
 			'workspace.slotStudent' => 'Student',
 			'workspace.slotAssistant' => 'Assistant',
 			'workspace.slotInCharge' => 'In charge',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotSpeaker' => 'Speaker',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Edit title',

@@ -81,6 +81,9 @@ List<Person> filterPeople(
   String query = '',
   Role? privilege,
   String? originCongregation,
+
+  /// null = every group; '' = the ungrouped; otherwise that group's id.
+  String? groupId,
   bool includeInactive = false,
 }) {
   final q = normalizeName(query);
@@ -90,6 +93,7 @@ List<Person> filterPeople(
           (privilege == null || p.privilege == privilege) &&
           (originCongregation == null ||
               p.originCongregation == originCongregation) &&
+          (groupId == null || (p.groupId ?? '') == groupId) &&
           (q.isEmpty ||
               normalizeName(
                 '${p.displayName} ${p.firstName} ${p.lastName}',

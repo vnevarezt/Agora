@@ -647,6 +647,12 @@ class Translations$participants$es {
 
 	/// es: 'Sin resultados con esos filtros.'
 	String get emptyNoResults => 'Sin resultados con esos filtros.';
+
+	/// es: 'Grupo'
+	String get filterGroup => 'Grupo';
+
+	/// es: 'Sin grupo'
+	String get filterUngrouped => 'Sin grupo';
 }
 
 // Path: participantModal
@@ -716,6 +722,15 @@ class Translations$participantModal$es {
 
 	/// es: 'Puede recibir cualquier asignación del programa'
 	String get roleDescElder => 'Puede recibir cualquier asignación del programa';
+
+	/// es: 'Grupo de servicio'
+	String get group => 'Grupo de servicio';
+
+	/// es: 'Sin grupo'
+	String get groupNone => 'Sin grupo';
+
+	/// es: 'En el grupo es'
+	String get groupRole => 'En el grupo es';
 }
 
 // Path: participantCard
@@ -2393,6 +2408,8 @@ extension on Translations {
 			'participants.add' => 'Añadir participante',
 			'participants.emptyNoData' => 'Aún no hay participantes.\nAñade el primero con "Añadir participante".',
 			'participants.emptyNoResults' => 'Sin resultados con esos filtros.',
+			'participants.filterGroup' => 'Grupo',
+			'participants.filterUngrouped' => 'Sin grupo',
 			'participantModal.addTitle' => 'Añadir participante',
 			'participantModal.editTitle' => 'Editar participante',
 			'participantModal.desc' => 'El privilegio define qué partes se le pueden asignar.',
@@ -2413,6 +2430,9 @@ extension on Translations {
 			'participantModal.roleDescPublisher' => 'Participa en "Seamos mejores maestros" (todos)',
 			'participantModal.roleDescServant' => 'Publicador + lectura, oración y algunas partes asignables',
 			'participantModal.roleDescElder' => 'Puede recibir cualquier asignación del programa',
+			'participantModal.group' => 'Grupo de servicio',
+			'participantModal.groupNone' => 'Sin grupo',
+			'participantModal.groupRole' => 'En el grupo es',
 			'participantCard.incomplete' => 'Incompleto',
 			'participantCard.genderUnspecified' => 'Sin definir',
 			'gender.male' => 'Hombre',
@@ -2669,13 +2689,13 @@ extension on Translations {
 			'workspace.duration' => ({required Object n}) => '${n} min',
 			'workspace.songTag' => 'Cántico',
 			'workspace.chairmanTag' => 'A cargo del presidente',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Lector',
 			'workspace.slotStudent' => 'Estudiante',
 			'workspace.slotAssistant' => 'Ayudante',
 			'workspace.slotInCharge' => 'Encargado',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotSpeaker' => 'Orador',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Editar título',

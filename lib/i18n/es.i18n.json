@@ -276,7 +276,9 @@
     "subtitle": "Participantes de las asignaciones",
     "add": "Añadir participante",
     "emptyNoData": "Aún no hay participantes.\nAñade el primero con \"Añadir participante\".",
-    "emptyNoResults": "Sin resultados con esos filtros."
+    "emptyNoResults": "Sin resultados con esos filtros.",
+    "filterGroup": "Grupo",
+    "filterUngrouped": "Sin grupo"
   },
   "participantModal": {
     "addTitle": "Añadir participante",
@@ -298,7 +300,10 @@
     "deleteConfirm": "Se eliminará a {name} del directorio. Esta acción no se puede deshacer. Las asignaciones ya escritas en programas no se ven afectadas.",
     "roleDescPublisher": "Participa en \"Seamos mejores maestros\" (todos)",
     "roleDescServant": "Publicador + lectura, oración y algunas partes asignables",
-    "roleDescElder": "Puede recibir cualquier asignación del programa"
+    "roleDescElder": "Puede recibir cualquier asignación del programa",
+    "group": "Grupo de servicio",
+    "groupNone": "Sin grupo",
+    "groupRole": "En el grupo es"
   },
   "participantCard": {
     "incomplete": "Incompleto",

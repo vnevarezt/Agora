@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../i18n/strings.g.dart';
+import '../../models/group.dart';
 import '../../models/person.dart';
 import '../../state/dashboard_provider.dart';
+import '../../state/groups_provider.dart';
 import '../../state/people_provider.dart';
 import '../../state/sync_provider.dart';
 import '../limits.dart';
@@ -32,6 +34,11 @@ String _roleDesc(Role role, Translations tr) => switch (role) {
 Future<void> showParticipantModal(BuildContext context, {Person? original}) {
   return showAppModal<void>(
     context,
+    // Wider than the default 520: three GroupRole segments with
+    // "Superintendente" in the mix don't fit the default dialog width
+    // without wrapping (same fix as showPlacePersonSheet). Only affects the
+    // desktop dialog — the mobile sheet ignores maxWidth.
+    maxWidth: 580,
     builder: (ctx, sheet, close) =>
         PersonModal(original: original, sheet: sheet, onClose: close),
   );
@@ -61,6 +68,8 @@ class _PersonModalState extends ConsumerState<PersonModal> {
   late String _lastName = widget.original?.lastName ?? '';
   late Gender _gender = widget.original?.gender ?? Gender.male;
   late Role _privilege = widget.original?.privilege ?? Role.publisher;
+  late String? _groupId = widget.original?.groupId;
+  late GroupRole _groupRole = widget.original?.groupRole ?? GroupRole.member;
 
   /// Origin congregation: only for visitors, '' = local member.
   late String _origin = widget.original?.originCongregation ?? '';
@@ -125,6 +134,20 @@ class _PersonModalState extends ConsumerState<PersonModal> {
               active: _active,
             );
       await ref.read(personActionsProvider).save(h);
+      // `Person.copyWith` cannot express "clear the group" (see its own
+      // comment), so a group/role change is a second write through the same
+      // path the groups screen uses. Skipped when neither actually changed:
+      // `place` always resets the member's position within the group, and
+      // every unrelated edit here (name, active…) would otherwise bump a
+      // placed member back to the top of their group each time it is saved.
+      final originalGroupId = widget.original?.groupId;
+      final originalGroupRole = widget.original?.groupRole ?? GroupRole.member;
+      if (_groupId != originalGroupId ||
+          (_groupId != null && _groupRole != originalGroupRole)) {
+        await ref
+            .read(groupActionsProvider)
+            .place(h.id, groupId: _groupId, role: _groupRole);
+      }
       widget.onClose();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -197,6 +220,7 @@ class _PersonModalState extends ConsumerState<PersonModal> {
     final availableRoles = _gender == Gender.female
         ? const [Role.publisher]
         : Role.values;
+    final groups = ref.watch(groupsProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -293,6 +317,36 @@ class _PersonModalState extends ConsumerState<PersonModal> {
                 ),
               ],
             ],
+          ),
+        ),
+        const SizedBox(height: Space.s14),
+        LabeledField(
+          label: tr.participantModal.group,
+          child: AppDropdown<String?>(
+            value: _groupId,
+            items: [null, for (final g in groups) g.id],
+            itemLabel: (id) => id == null
+                ? tr.participantModal.groupNone
+                : groups.firstWhere((g) => g.id == id).name,
+            onChanged: (id) => setState(() => _groupId = id),
+          ),
+        ),
+        const SizedBox(height: Space.s14),
+        LabeledField(
+          label: tr.participantModal.groupRole,
+          // `groupRole` is meaningless while no group is chosen.
+          child: Opacity(
+            opacity: _groupId == null ? 0.5 : 1,
+            child: SegmentedTabs(
+              index: GroupRole.values.indexOf(_groupRole),
+              segments: [
+                for (final r in GroupRole.values)
+                  (icon: null, label: r.label(tr)),
+              ],
+              onChanged: _groupId == null
+                  ? null
+                  : (i) => setState(() => _groupRole = GroupRole.values[i]),
+            ),
           ),
         ),
         const SizedBox(height: Space.s18),
