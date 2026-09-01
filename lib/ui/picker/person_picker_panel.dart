@@ -128,6 +128,7 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
                           s.label.isEmpty
                               ? context.t.groups.ungrouped
                               : s.label,
+                          shout: false,
                         ),
                       ),
                       SliverFixedExtentList.builder(
@@ -223,7 +224,10 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
     );
   }
 
-  Widget _group(AppTokens t, String title) {
+  /// [shout] uppercases fixed chrome like "Recientes". A congregation's own
+  /// group name is data, not chrome — rendered as typed, or it reads as one
+  /// more all-caps token to a screen reader instead of the name it is.
+  Widget _group(AppTokens t, String title, {bool shout = true}) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Space.s10,
@@ -236,7 +240,7 @@ class _PersonPickerPanelState extends ConsumerState<PersonPickerPanel> {
       child: Semantics(
         header: true,
         child: Text(
-          title.toUpperCase(),
+          shout ? title.toUpperCase() : title,
           style: AppText.label(color: t.textMute),
         ),
       ),

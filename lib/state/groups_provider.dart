@@ -88,6 +88,30 @@ List<Person> ungroupedPeople(List<Person> people) {
   );
 }
 
+/// People that landed in none of [groupsWithMembers]' member lists — an
+/// explicit "no group", or a `groupId` naming a group that no longer exists.
+/// A pulled group tombstone can clear the group row before it clears the
+/// people that point at it (`EntityCodec.apply` writes rows directly rather
+/// than going through [GroupActions.delete] — see the same gap noted in
+/// group_modals.dart), so a `groupId == null` check alone can miss someone
+/// mid-sync. This set difference catches both cases by construction instead.
+List<Person> peopleOutsideGroups(
+  List<GroupWithMembers> groupsWithMembers,
+  List<Person> people,
+) {
+  final placed = {
+    for (final g in groupsWithMembers)
+      for (final p in g.members) p.id,
+  };
+  return [
+    for (final p in people)
+      if (!placed.contains(p.id)) p,
+  ]..sort(
+    (a, b) =>
+        normalizeName(a.displayName).compareTo(normalizeName(b.displayName)),
+  );
+}
+
 /// Advisory only. The arrangement is one overseer per group and he is an
 /// elder, but a ministerial servant may serve as group servant where elders
 /// are few — so the app says so and never blocks the edit.
@@ -121,11 +145,15 @@ typedef PeopleSection = ({String label, List<Person> people});
 /// [Translations].
 final activePeopleByGroupProvider = Provider<List<PeopleSection>>((ref) {
   final active = ref.watch(activePeopleProvider);
+  final groupsWithMembers = buildGroupsWithMembers(
+    ref.watch(groupsProvider),
+    active,
+  );
   final sections = <PeopleSection>[
-    for (final g in buildGroupsWithMembers(ref.watch(groupsProvider), active))
+    for (final g in groupsWithMembers)
       if (g.members.isNotEmpty) (label: g.group.name, people: g.members),
   ];
-  final loose = ungroupedPeople(active);
+  final loose = peopleOutsideGroups(groupsWithMembers, active);
   return [...sections, if (loose.isNotEmpty) (label: '', people: loose)];
 });
 

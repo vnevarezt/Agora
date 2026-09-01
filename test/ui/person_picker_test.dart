@@ -207,10 +207,10 @@ void main() {
       groups: [grupo1],
     );
 
-    // Headings reuse the picker's existing heading style, which uppercases —
-    // same as "RECIENTES" above them.
-    expect(find.text('GRUPO 1'), findsOneWidget);
-    expect(find.text('SIN GRUPO'), findsOneWidget);
+    // A group's name is data, not chrome: it renders as typed, unlike
+    // "RECIENTES" above it.
+    expect(find.text('Grupo 1'), findsOneWidget);
+    expect(find.text('Sin grupo'), findsOneWidget);
     expect(find.text('Fabián G.'), findsOneWidget);
     expect(find.text('Ana L.'), findsOneWidget);
   });
@@ -221,8 +221,8 @@ void main() {
     await _pump(tester, [_p('Fabián G.', groupId: 'g1')], groups: [grupo1]);
 
     expect(
-      tester.getSemantics(find.text('GRUPO 1')),
-      isSemantics(label: 'GRUPO 1', isHeader: true),
+      tester.getSemantics(find.text('Grupo 1')),
+      isSemantics(label: 'Grupo 1', isHeader: true),
     );
 
     handle.dispose();
@@ -240,9 +240,22 @@ void main() {
     await tester.enterText(find.byType(TextField), 'ana');
     await tester.pump();
 
-    expect(find.text('GRUPO 1'), findsNothing);
+    expect(find.text('Grupo 1'), findsNothing);
     expect(find.text('Fabián G.'), findsNothing);
-    expect(find.text('SIN GRUPO'), findsOneWidget);
+    expect(find.text('Sin grupo'), findsOneWidget);
     expect(find.text('Ana L.'), findsOneWidget);
   });
+
+  testWidgets(
+    'a dangling groupId does not make its person disappear from the picker',
+    (tester) async {
+      // g1 is not in `groups`: the same gap group_modals.dart works around —
+      // a pulled tombstone can clear the group row before the person that
+      // points at it. The person must still show up somewhere, not vanish.
+      await _pump(tester, [_p('Fabián G.', groupId: 'g1')]);
+
+      expect(find.text('Sin grupo'), findsOneWidget);
+      expect(find.text('Fabián G.'), findsOneWidget);
+    },
+  );
 }

@@ -179,7 +179,10 @@ class _GroupsViewState extends ConsumerState<GroupsView> {
       ];
     }
 
-    final ungrouped = ungroupedPeople(ref.watch(peopleProvider));
+    final ungrouped = peopleOutsideGroups(
+      groupsWithMembers,
+      ref.watch(peopleProvider),
+    );
     return [
       SliverPadding(
         padding: EdgeInsets.fromLTRB(pad, Space.s18, pad, 0),

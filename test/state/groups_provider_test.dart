@@ -92,6 +92,25 @@ void main() {
     expect(ungroupedPeople(people).map((p) => p.id), ['p2']);
   });
 
+  test('peopleOutsideGroups also catches a groupId naming a group that no '
+      'longer exists', () {
+    final all = [
+      person('p1', 'Hugo I.', groupId: 'g1'), // in a real group
+      person('p2', 'Ana L.'), // no group
+      person('p3', 'Rita M.', groupId: 'ghost'), // dangling groupId
+    ];
+    final groupsWithMembers = buildGroupsWithMembers([
+      group('g1', 'Grupo 1', 0),
+    ], all);
+
+    // ungroupedPeople alone would miss p3: its groupId isn't null.
+    expect(ungroupedPeople(all).map((p) => p.id), ['p2']);
+    expect(peopleOutsideGroups(groupsWithMembers, all).map((p) => p.id), [
+      'p2',
+      'p3',
+    ]);
+  });
+
   test('warnings are advisory and name each problem', () {
     final noOverseer = buildGroupsWithMembers(
       [group('g1', 'Grupo 1', 0)],
@@ -134,6 +153,25 @@ void main() {
       ],
     ).single;
     expect(groupWarnings(twoOverseers), [GroupWarning.severalOverseers]);
+  });
+
+  test('a dangling groupId lands the person in the ungrouped section, not '
+      'nowhere', () {
+    final container = ProviderContainer(
+      overrides: [
+        peopleProvider.overrideWithValue([
+          person('p1', 'Hugo I.', groupId: 'ghost'),
+        ]),
+        groupsProvider.overrideWithValue(const []),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final sections = container.read(activePeopleByGroupProvider);
+
+    expect(sections, hasLength(1));
+    expect(sections.single.label, ''); // the ungrouped sentinel
+    expect(sections.single.people.map((p) => p.id), ['p1']);
   });
 
   test(
