@@ -323,7 +323,13 @@ class _PersonModalState extends ConsumerState<PersonModal> {
         LabeledField(
           label: tr.participantModal.group,
           child: AppDropdown<String?>(
-            value: _groupId,
+            // A pulled group tombstone clears the group row before it clears
+            // the people that pointed at it (EntityCodec.apply writes rows
+            // directly and never runs GroupActions.delete), so between two
+            // pull pages a person can name a group this list no longer has.
+            // DropdownButton asserts on a value with no item, so fall back
+            // to "no group" rather than crash the modal.
+            value: groups.any((g) => g.id == _groupId) ? _groupId : null,
             items: [null, for (final g in groups) g.id],
             itemLabel: (id) => id == null
                 ? tr.participantModal.groupNone
