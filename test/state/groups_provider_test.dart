@@ -155,6 +155,15 @@ void main() {
     expect(groupWarnings(twoOverseers), [GroupWarning.severalOverseers]);
   });
 
+  test('a freshly created, empty group has no warnings', () {
+    // Every group starts empty (groups_view.dart's Add flow) — noOverseer
+    // must not fire before anyone has been placed in it.
+    final empty = buildGroupsWithMembers([
+      group('g1', 'Grupo 1', 0),
+    ], []).single;
+    expect(groupWarnings(empty), isEmpty);
+  });
+
   test('a dangling groupId lands the person in the ungrouped section, not '
       'nowhere', () {
     final container = ProviderContainer(
