@@ -279,6 +279,7 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
       privilege: _role,
       originCongregation: _congregation,
       groupId: _group,
+      knownGroupIds: {for (final g in ref.watch(groupsProvider)) g.id},
       includeInactive: true,
     );
 

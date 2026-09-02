@@ -37,6 +37,34 @@ void main() {
   });
 
   test('the empty string selects the ungrouped', () {
-    expect(filterPeople(people, groupId: '').map((p) => p.id), ['p2']);
+    expect(
+      filterPeople(
+        people,
+        groupId: '',
+        knownGroupIds: {'g1', 'g2'},
+      ).map((p) => p.id),
+      ['p2'],
+    );
+  });
+
+  test('a dangling groupId counts as ungrouped, not as its own group', () {
+    final withDangling = [...people, person('p4', 'Carla D.', groupId: 'gone')];
+    expect(
+      filterPeople(
+        withDangling,
+        groupId: '',
+        knownGroupIds: {'g1', 'g2'},
+      ).map((p) => p.id),
+      ['p2', 'p4'],
+    );
+    // Nor does it ever surface under a live group's pill.
+    expect(
+      filterPeople(
+        withDangling,
+        groupId: 'g1',
+        knownGroupIds: {'g1', 'g2'},
+      ).map((p) => p.id),
+      ['p1'],
+    );
   });
 }

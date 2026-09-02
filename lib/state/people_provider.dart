@@ -84,6 +84,14 @@ List<Person> filterPeople(
 
   /// null = every group; '' = the ungrouped; otherwise that group's id.
   String? groupId,
+
+  /// Group ids that still exist. A `groupId` naming anything else is the
+  /// same gap [peopleOutsideGroups] closes for the picker and the groups
+  /// screen: a pulled group tombstone can clear the group row before it
+  /// clears the people that point at it, so `p.groupId` alone can't be
+  /// trusted to mean "in a group". Only consulted for the '' (ungrouped)
+  /// branch.
+  Set<String> knownGroupIds = const {},
   bool includeInactive = false,
 }) {
   final q = normalizeName(query);
@@ -93,7 +101,10 @@ List<Person> filterPeople(
           (privilege == null || p.privilege == privilege) &&
           (originCongregation == null ||
               p.originCongregation == originCongregation) &&
-          (groupId == null || (p.groupId ?? '') == groupId) &&
+          (groupId == null ||
+              (groupId.isEmpty
+                  ? !knownGroupIds.contains(p.groupId)
+                  : p.groupId == groupId)) &&
           (q.isEmpty ||
               normalizeName(
                 '${p.displayName} ${p.firstName} ${p.lastName}',
