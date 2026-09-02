@@ -57,6 +57,17 @@ final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
   SyncController.new,
 );
 
+/// Whether [section]'s content is drawn from the sync engine's 'people'
+/// scope (`EntityCodec.scopeOf` maps both `SyncEntity.person` and
+/// `SyncEntity.group` there), so a peer's write to either counts as
+/// something the user is looking at right now. A `switch` rather than an
+/// `||` chain: adding a section without updating this fails to compile
+/// instead of silently missing a pull.
+bool _showsPeopleScope(AppSection section) => switch (section) {
+  AppSection.participants || AppSection.groups => true,
+  AppSection.home || AppSection.settings => false,
+};
+
 /// Drives the engine so the user never has to (docs/PHASE4_CLOUD_SYNC.md,
 /// 4b-3):
 ///
@@ -414,8 +425,7 @@ class SyncController extends Notifier<SyncStatus> {
       scopes: scopes,
       cursor: await _cursorOf(cid),
       openProjectId: ref.read(editorProjectProvider),
-      participantsVisible:
-          ref.read(appSectionProvider) == AppSection.participants,
+      peopleScopeVisible: _showsPeopleScope(ref.read(appSectionProvider)),
       fromOwnDevice: data?['srcDevice'] == deviceId(),
       heartbeatExists: snap.exists,
     );

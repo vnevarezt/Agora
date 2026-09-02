@@ -6,14 +6,14 @@ void main() {
     Map<String, String> scopes = const {},
     String? cursor,
     String? openProjectId,
-    bool participantsVisible = false,
+    bool peopleScopeVisible = false,
     bool fromOwnDevice = false,
     bool heartbeatExists = true,
   }) => decidePull(
     scopes: scopes,
     cursor: cursor,
     openProjectId: openProjectId,
-    participantsVisible: participantsVisible,
+    peopleScopeVisible: peopleScopeVisible,
     fromOwnDevice: fromOwnDevice,
     heartbeatExists: heartbeatExists,
   );
@@ -39,9 +39,9 @@ void main() {
     );
   });
 
-  test('people changed while the directory is visible → immediate', () {
+  test('people changed while a people-scope screen is visible → immediate', () {
     expect(
-      decide(scopes: {'people': '9'}, cursor: '5', participantsVisible: true),
+      decide(scopes: {'people': '9'}, cursor: '5', peopleScopeVisible: true),
       PullUrgency.immediate,
     );
   });

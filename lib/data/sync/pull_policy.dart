@@ -23,7 +23,7 @@ PullUrgency decidePull({
   required Map<String, String> scopes,
   required String? cursor,
   required String? openProjectId,
-  required bool participantsVisible,
+  required bool peopleScopeVisible,
   required bool fromOwnDevice,
   bool heartbeatExists = true,
 }) {
@@ -55,7 +55,7 @@ PullUrgency decidePull({
   if (openProjectId != null && newer.contains(openProjectId)) {
     return PullUrgency.immediate;
   }
-  if (participantsVisible && newer.contains('people')) {
+  if (peopleScopeVisible && newer.contains('people')) {
     return PullUrgency.immediate;
   }
   return PullUrgency.lazy;
