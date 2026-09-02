@@ -133,10 +133,19 @@ class _PlacePersonSheetState extends ConsumerState<PlacePersonSheet> {
   late String? _groupId = widget.initialGroupId;
   late GroupRole _role = widget.initialRole;
 
+  // A pulled group tombstone clears the group row before it clears the
+  // people that pointed at it (EntityCodec.apply writes rows directly and
+  // never runs GroupActions.delete), so `initialGroupId` can already name a
+  // group `widget.groups` no longer has. Sanitize once and read it both for
+  // what the dropdown shows and for what gets written, so they can't
+  // disagree the way they used to when only the display was sanitized.
+  String? get _knownGroupId =>
+      widget.groups.any((g) => g.id == _groupId) ? _groupId : null;
+
   Future<void> _confirm() async {
     await ref
         .read(groupActionsProvider)
-        .place(widget.person.id, groupId: _groupId, role: _role);
+        .place(widget.person.id, groupId: _knownGroupId, role: _role);
     widget.onClose();
   }
 
@@ -154,13 +163,10 @@ class _PlacePersonSheetState extends ConsumerState<PlacePersonSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppDropdown<String?>(
-            // A pulled group tombstone clears the group row before it clears
-            // the people that pointed at it (EntityCodec.apply writes rows
-            // directly and never runs GroupActions.delete), so between two
-            // pull pages a person can name a group this list no longer has.
-            // DropdownButton asserts on a value with no item, so fall back
-            // to "no group" rather than crash the modal.
-            value: widget.groups.any((g) => g.id == _groupId) ? _groupId : null,
+            // DropdownButton asserts on a value with no item, so a dangling
+            // `_groupId` (see `_knownGroupId` above) falls back to "no
+            // group" rather than crashing the modal.
+            value: _knownGroupId,
             items: [null, for (final g in widget.groups) g.id],
             itemLabel: (id) => id == null
                 ? tr.groups.ungrouped

@@ -140,13 +140,20 @@ class _PersonModalState extends ConsumerState<PersonModal> {
       // `place` always resets the member's position within the group, and
       // every unrelated edit here (name, active…) would otherwise bump a
       // placed member back to the top of their group each time it is saved.
+      // Sanitized the same way the dropdown renders it (see `knownGroupId`
+      // in `_body`): a dangling `_groupId` must write `null`, not the
+      // tombstoned id it displays as "Sin grupo".
+      final groups = ref.read(groupsProvider);
+      final knownGroupId = groups.any((g) => g.id == _groupId)
+          ? _groupId
+          : null;
       final originalGroupId = widget.original?.groupId;
       final originalGroupRole = widget.original?.groupRole ?? GroupRole.member;
-      if (_groupId != originalGroupId ||
-          (_groupId != null && _groupRole != originalGroupRole)) {
+      if (knownGroupId != originalGroupId ||
+          (knownGroupId != null && _groupRole != originalGroupRole)) {
         await ref
             .read(groupActionsProvider)
-            .place(h.id, groupId: _groupId, role: _groupRole);
+            .place(h.id, groupId: knownGroupId, role: _groupRole);
       }
       widget.onClose();
     } finally {
@@ -221,6 +228,14 @@ class _PersonModalState extends ConsumerState<PersonModal> {
         ? const [Role.publisher]
         : Role.values;
     final groups = ref.watch(groupsProvider);
+    // A pulled group tombstone clears the group row before it clears the
+    // people that pointed at it (EntityCodec.apply writes rows directly and
+    // never runs GroupActions.delete), so between two pull pages a person
+    // can name a group this list no longer has. Sanitize once and read that
+    // everywhere the group state matters — the dropdown, the role control's
+    // enable test, and the save comparison — so what is shown and what gets
+    // written can't disagree.
+    final knownGroupId = groups.any((g) => g.id == _groupId) ? _groupId : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -323,13 +338,10 @@ class _PersonModalState extends ConsumerState<PersonModal> {
         LabeledField(
           label: tr.participantModal.group,
           child: AppDropdown<String?>(
-            // A pulled group tombstone clears the group row before it clears
-            // the people that pointed at it (EntityCodec.apply writes rows
-            // directly and never runs GroupActions.delete), so between two
-            // pull pages a person can name a group this list no longer has.
-            // DropdownButton asserts on a value with no item, so fall back
-            // to "no group" rather than crash the modal.
-            value: groups.any((g) => g.id == _groupId) ? _groupId : null,
+            // DropdownButton asserts on a value with no item, so a dangling
+            // `_groupId` (see `knownGroupId` above) falls back to "no group"
+            // rather than crashing the modal.
+            value: knownGroupId,
             items: [null, for (final g in groups) g.id],
             itemLabel: (id) => id == null
                 ? tr.participantModal.groupNone
@@ -342,14 +354,14 @@ class _PersonModalState extends ConsumerState<PersonModal> {
           label: tr.participantModal.groupRole,
           // `groupRole` is meaningless while no group is chosen.
           child: Opacity(
-            opacity: _groupId == null ? 0.5 : 1,
+            opacity: knownGroupId == null ? 0.5 : 1,
             child: SegmentedTabs(
               index: GroupRole.values.indexOf(_groupRole),
               segments: [
                 for (final r in GroupRole.values)
                   (icon: null, label: r.label(tr)),
               ],
-              onChanged: _groupId == null
+              onChanged: knownGroupId == null
                   ? null
                   : (i) => setState(() => _groupRole = GroupRole.values[i]),
             ),
