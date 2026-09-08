@@ -14,10 +14,11 @@ import 'package:agora/state/mwb_sync.dart';
 import 'package:agora/state/people_provider.dart';
 
 /// Startup sync stubbed out (no network/disk), the session forced unlocked,
-/// and the people, groups and congregation STREAMS overridden — not the
-/// synchronous views hanging off them — so no drift stream touches the real
-/// encrypted DB. The shell then renders straight into the dashboard, same
-/// pattern as widget_test.
+/// and the directory overridden where the shell actually reads it — the
+/// synchronous `peopleProvider` and `groupsProvider` views, plus the
+/// congregation stream — so nothing here opens the real encrypted DB. The
+/// shell then renders straight into the dashboard, same pattern as
+/// widget_test.
 class _NoopSyncController extends MwbSyncController {
   @override
   Future<SyncReport> build() async => const SyncReport();
