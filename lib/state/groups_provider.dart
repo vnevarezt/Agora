@@ -11,6 +11,7 @@ final groupsRepositoryProvider = Provider<GroupsRepository>(
   (ref) => GroupsRepository(
     ref.watch(dbProvider),
     ref.watch(congregationsRepositoryProvider),
+    ref.watch(peopleRepositoryProvider),
     ref.watch(syncScribeProvider),
   ),
 );
@@ -172,19 +173,10 @@ class GroupActions {
   Future<void> rename(Group g, String name) =>
       _ref.read(groupsRepositoryProvider).save(g.copyWith(name: name.trim()));
 
-  /// Soft-deletes the group and clears the people that pointed at it, so no
-  /// person is left holding a tombstoned FK.
-  ///
-  /// Reads through the repository rather than [peopleProvider]: that
-  /// provider is empty until its stream emits, and this write has no
-  /// second chance.
-  Future<void> delete(Group g) async {
-    final people = _ref.read(peopleRepositoryProvider);
-    for (final p in await people.all()) {
-      if (p.groupId == g.id) await people.setGroup(p.id, groupId: null);
-    }
-    await _ref.read(groupsRepositoryProvider).delete(g.id);
-  }
+  /// Clearing the people that pointed at the group is the repository's job,
+  /// where it is atomic and where every caller gets it.
+  Future<void> delete(Group g) =>
+      _ref.read(groupsRepositoryProvider).delete(g.id);
 
   Future<void> reorder(List<Group> ordered) async {
     final repo = _ref.read(groupsRepositoryProvider);

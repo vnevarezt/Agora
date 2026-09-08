@@ -75,6 +75,33 @@ void main() {
     expect(await db.select(db.groups).get(), hasLength(1));
   });
 
+  test('delete clears the members, so nobody holds a tombstoned group '
+      'id', () async {
+    final people = container.read(peopleRepositoryProvider);
+    final groups = container.read(groupsRepositoryProvider);
+    await people.save(person('p1', 'Hugo I.'));
+    await people.save(person('p2', 'Ana L.'));
+    final g = await groups.create('Grupo 1');
+    final other = await groups.create('Grupo 2');
+    await people.setGroup('p1', groupId: g.id, role: GroupRole.overseer);
+    await people.setGroup('p2', groupId: other.id);
+
+    Future<int> queuedForP1() async => (await db.select(db.outbox).get())
+        .where((e) => e.entityId == 'p1')
+        .length;
+    final before = await queuedForP1();
+
+    await groups.delete(g.id);
+
+    final stored = {for (final p in await people.all()) p.id: p};
+    expect(stored['p1']!.groupId, isNull);
+    expect(stored['p1']!.groupRole, GroupRole.member);
+    // Only the deleted group's members move.
+    expect(stored['p2']!.groupId, other.id);
+    // The clearing write is enqueued too, or the peer keeps the dangling id.
+    expect(await queuedForP1(), before + 1);
+  });
+
   test('setGroup places a person and clearing it writes NULL', () async {
     final people = container.read(peopleRepositoryProvider);
     final groups = container.read(groupsRepositoryProvider);
