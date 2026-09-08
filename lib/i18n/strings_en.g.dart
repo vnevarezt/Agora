@@ -356,7 +356,6 @@ class _Translations$participants$en extends Translations$participants$es {
 	@override String get add => 'Add participant';
 	@override String get emptyNoData => 'No participants yet.\nAdd the first one with "Add participant".';
 	@override String get emptyNoResults => 'No results with those filters.';
-	@override String get filterGroup => 'Group';
 	@override String get filterUngrouped => 'No group';
 }
 
@@ -676,7 +675,6 @@ class _Translations$picker$en extends Translations$picker$es {
 	// Translations
 	@override String get assign => 'Assign';
 	@override String get recent => 'Recent';
-	@override String get all => 'All';
 	@override String noResults({required Object query}) => 'No results for “${query}”.';
 	@override String addNamed({required Object query}) => 'Add “${query}”';
 	@override String get addParticipant => 'Add participant';
@@ -855,9 +853,15 @@ class _Translations$groups$en extends Translations$groups$es {
 	@override String defaultName({required Object n}) => 'Group ${n}';
 	@override String get rename => 'Rename';
 	@override String get delete => 'Delete group';
-	@override String deleteConfirm({required Object name, required Object n}) => '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.';
-	@override String members({required Object n}) => '${n} publishers';
-	@override String get membersOne => '1 publisher';
+	@override String deleteConfirm({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: '${name} will be deleted. It has no publishers; nobody is removed from the directory.',
+		one: '${name} will be deleted. Its publisher is left with no group; nobody is removed from the directory.',
+		other: '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.',
+	);
+	@override String members({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 publisher',
+		other: '${n} publishers',
+	);
 	@override String get ungrouped => 'No group';
 	@override String get ungroupedDesc => 'Publishers not in a group yet.';
 	@override String get place => 'Place in a group';
@@ -1274,7 +1278,6 @@ extension on TranslationsEn {
 			'participants.add' => 'Add participant',
 			'participants.emptyNoData' => 'No participants yet.\nAdd the first one with "Add participant".',
 			'participants.emptyNoResults' => 'No results with those filters.',
-			'participants.filterGroup' => 'Group',
 			'participants.filterUngrouped' => 'No group',
 			'participantModal.addTitle' => 'Add participant',
 			'participantModal.editTitle' => 'Edit participant',
@@ -1484,7 +1487,6 @@ extension on TranslationsEn {
 			'invite.paste' => 'Paste',
 			'picker.assign' => 'Assign',
 			'picker.recent' => 'Recent',
-			'picker.all' => 'All',
 			'picker.noResults' => ({required Object query}) => 'No results for “${query}”.',
 			'picker.addNamed' => ({required Object query}) => 'Add “${query}”',
 			'picker.addParticipant' => 'Add participant',
@@ -1555,10 +1557,10 @@ extension on TranslationsEn {
 			'workspace.duration' => ({required Object n}) => '${n} min',
 			'workspace.songTag' => 'Song',
 			'workspace.chairmanTag' => 'Handled by the chairman',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Reader',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotStudent' => 'Student',
 			'workspace.slotAssistant' => 'Assistant',
 			'workspace.slotInCharge' => 'In charge',
@@ -1599,9 +1601,8 @@ extension on TranslationsEn {
 			'groups.defaultName' => ({required Object n}) => 'Group ${n}',
 			'groups.rename' => 'Rename',
 			'groups.delete' => 'Delete group',
-			'groups.deleteConfirm' => ({required Object name, required Object n}) => '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.',
-			'groups.members' => ({required Object n}) => '${n} publishers',
-			'groups.membersOne' => '1 publisher',
+			'groups.deleteConfirm' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: '${name} will be deleted. It has no publishers; nobody is removed from the directory.', one: '${name} will be deleted. Its publisher is left with no group; nobody is removed from the directory.', other: '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.', ), 
+			'groups.members' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 publisher', other: '${n} publishers', ), 
 			'groups.ungrouped' => 'No group',
 			'groups.ungroupedDesc' => 'Publishers not in a group yet.',
 			'groups.place' => 'Place in a group',

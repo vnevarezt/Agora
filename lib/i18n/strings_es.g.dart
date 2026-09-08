@@ -648,9 +648,6 @@ class Translations$participants$es {
 	/// es: 'Sin resultados con esos filtros.'
 	String get emptyNoResults => 'Sin resultados con esos filtros.';
 
-	/// es: 'Grupo'
-	String get filterGroup => 'Grupo';
-
 	/// es: 'Sin grupo'
 	String get filterUngrouped => 'Sin grupo';
 }
@@ -1373,9 +1370,6 @@ class Translations$picker$es {
 	/// es: 'Recientes'
 	String get recent => 'Recientes';
 
-	/// es: 'Todos'
-	String get all => 'Todos';
-
 	/// es: 'Sin resultados para “{query}”.'
 	String noResults({required Object query}) => 'Sin resultados para “${query}”.';
 
@@ -1778,14 +1772,18 @@ class Translations$groups$es {
 	/// es: 'Eliminar grupo'
 	String get delete => 'Eliminar grupo';
 
-	/// es: 'Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.'
-	String deleteConfirm({required Object name, required Object n}) => 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.';
+	/// es: '(zero) {Se eliminará {name}. No tiene publicadores; no se borra a nadie del directorio.} (one) {Se eliminará {name}. Su publicador queda sin grupo; no se borra a nadie del directorio.} (other) {Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.}'
+	String deleteConfirm({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		zero: 'Se eliminará ${name}. No tiene publicadores; no se borra a nadie del directorio.',
+		one: 'Se eliminará ${name}. Su publicador queda sin grupo; no se borra a nadie del directorio.',
+		other: 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.',
+	);
 
-	/// es: '{n} publicadores'
-	String members({required Object n}) => '${n} publicadores';
-
-	/// es: '1 publicador'
-	String get membersOne => '1 publicador';
+	/// es: '(one) {1 publicador} (other) {{n} publicadores}'
+	String members({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '1 publicador',
+		other: '${n} publicadores',
+	);
 
 	/// es: 'Sin grupo'
 	String get ungrouped => 'Sin grupo';
@@ -2408,7 +2406,6 @@ extension on Translations {
 			'participants.add' => 'Añadir participante',
 			'participants.emptyNoData' => 'Aún no hay participantes.\nAñade el primero con "Añadir participante".',
 			'participants.emptyNoResults' => 'Sin resultados con esos filtros.',
-			'participants.filterGroup' => 'Grupo',
 			'participants.filterUngrouped' => 'Sin grupo',
 			'participantModal.addTitle' => 'Añadir participante',
 			'participantModal.editTitle' => 'Editar participante',
@@ -2618,7 +2615,6 @@ extension on Translations {
 			'invite.paste' => 'Pegar',
 			'picker.assign' => 'Asignar',
 			'picker.recent' => 'Recientes',
-			'picker.all' => 'Todos',
 			'picker.noResults' => ({required Object query}) => 'Sin resultados para “${query}”.',
 			'picker.addNamed' => ({required Object query}) => 'Añadir “${query}”',
 			'picker.addParticipant' => 'Añadir participante',
@@ -2689,10 +2685,10 @@ extension on Translations {
 			'workspace.duration' => ({required Object n}) => '${n} min',
 			'workspace.songTag' => 'Cántico',
 			'workspace.chairmanTag' => 'A cargo del presidente',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Lector',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotStudent' => 'Estudiante',
 			'workspace.slotAssistant' => 'Ayudante',
 			'workspace.slotInCharge' => 'Encargado',
@@ -2733,9 +2729,8 @@ extension on Translations {
 			'groups.defaultName' => ({required Object n}) => 'Grupo ${n}',
 			'groups.rename' => 'Cambiar el nombre',
 			'groups.delete' => 'Eliminar grupo',
-			'groups.deleteConfirm' => ({required Object name, required Object n}) => 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.',
-			'groups.members' => ({required Object n}) => '${n} publicadores',
-			'groups.membersOne' => '1 publicador',
+			'groups.deleteConfirm' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, zero: 'Se eliminará ${name}. No tiene publicadores; no se borra a nadie del directorio.', one: 'Se eliminará ${name}. Su publicador queda sin grupo; no se borra a nadie del directorio.', other: 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.', ), 
+			'groups.members' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '1 publicador', other: '${n} publicadores', ), 
 			'groups.ungrouped' => 'Sin grupo',
 			'groups.ungroupedDesc' => 'Publicadores que todavía no están en ningún grupo.',
 			'groups.place' => 'Poner en un grupo',

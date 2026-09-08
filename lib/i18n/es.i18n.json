@@ -277,7 +277,6 @@
     "add": "Añadir participante",
     "emptyNoData": "Aún no hay participantes.\nAñade el primero con \"Añadir participante\".",
     "emptyNoResults": "Sin resultados con esos filtros.",
-    "filterGroup": "Grupo",
     "filterUngrouped": "Sin grupo"
   },
   "participantModal": {
@@ -515,7 +514,6 @@
   "picker": {
     "assign": "Asignar",
     "recent": "Recientes",
-    "all": "Todos",
     "noResults": "Sin resultados para “{query}”.",
     "addNamed": "Añadir “{query}”",
     "addParticipant": "Añadir participante",
@@ -645,9 +643,15 @@
     "defaultName": "Grupo {n}",
     "rename": "Cambiar el nombre",
     "delete": "Eliminar grupo",
-    "deleteConfirm": "Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.",
-    "members": "{n} publicadores",
-    "membersOne": "1 publicador",
+    "deleteConfirm(plural)": {
+      "zero": "Se eliminará {name}. No tiene publicadores; no se borra a nadie del directorio.",
+      "one": "Se eliminará {name}. Su publicador queda sin grupo; no se borra a nadie del directorio.",
+      "other": "Se eliminará {name}. Los {n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio."
+    },
+    "members(plural)": {
+      "one": "1 publicador",
+      "other": "{n} publicadores"
+    },
     "ungrouped": "Sin grupo",
     "ungroupedDesc": "Publicadores que todavía no están en ningún grupo.",
     "place": "Poner en un grupo",

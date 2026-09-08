@@ -119,9 +119,7 @@ class GroupCard extends StatelessWidget {
               ),
               const SizedBox(height: Space.s2),
               Text(
-                memberCount == 1
-                    ? tr.groups.membersOne
-                    : tr.groups.members(n: memberCount),
+                tr.groups.members(n: memberCount),
                 style: TextStyle(
                   fontSize: AppText.caption,
                   fontWeight: FontWeight.w600,

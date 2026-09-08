@@ -277,7 +277,6 @@
     "add": "Add participant",
     "emptyNoData": "No participants yet.\nAdd the first one with \"Add participant\".",
     "emptyNoResults": "No results with those filters.",
-    "filterGroup": "Group",
     "filterUngrouped": "No group"
   },
   "participantModal": {
@@ -515,7 +514,6 @@
   "picker": {
     "assign": "Assign",
     "recent": "Recent",
-    "all": "All",
     "noResults": "No results for “{query}”.",
     "addNamed": "Add “{query}”",
     "addParticipant": "Add participant",
@@ -645,9 +643,15 @@
     "defaultName": "Group {n}",
     "rename": "Rename",
     "delete": "Delete group",
-    "deleteConfirm": "{name} will be deleted. Its {n} publishers are left with no group; nobody is removed from the directory.",
-    "members": "{n} publishers",
-    "membersOne": "1 publisher",
+    "deleteConfirm(plural)": {
+      "zero": "{name} will be deleted. It has no publishers; nobody is removed from the directory.",
+      "one": "{name} will be deleted. Its publisher is left with no group; nobody is removed from the directory.",
+      "other": "{name} will be deleted. Its {n} publishers are left with no group; nobody is removed from the directory."
+    },
+    "members(plural)": {
+      "one": "1 publisher",
+      "other": "{n} publishers"
+    },
     "ungrouped": "No group",
     "ungroupedDesc": "Publishers not in a group yet.",
     "place": "Place in a group",
