@@ -84,16 +84,8 @@ void main() {
     expect(result.last.members, isEmpty);
   });
 
-  test('people with no group are listed apart', () {
-    final people = [
-      person('p1', 'Hugo I.', groupId: 'g1'),
-      person('p2', 'Ana L.'),
-    ];
-    expect(ungroupedPeople(people).map((p) => p.id), ['p2']);
-  });
-
-  test('peopleOutsideGroups also catches a groupId naming a group that no '
-      'longer exists', () {
+  test('peopleOutsideGroups lists the ungrouped and the dangling alike, by '
+      'normalized name', () {
     final all = [
       person('p1', 'Hugo I.', groupId: 'g1'), // in a real group
       person('p2', 'Ana L.'), // no group
@@ -103,8 +95,8 @@ void main() {
       group('g1', 'Grupo 1', 0),
     ], all);
 
-    // ungroupedPeople alone would miss p3: its groupId isn't null.
-    expect(ungroupedPeople(all).map((p) => p.id), ['p2']);
+    // A `groupId == null` check alone would miss p3: its groupId isn't null,
+    // it just names a group the provider has already filtered out.
     expect(peopleOutsideGroups(groupsWithMembers, all).map((p) => p.id), [
       'p2',
       'p3',

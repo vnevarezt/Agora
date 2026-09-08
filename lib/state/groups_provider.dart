@@ -27,6 +27,7 @@ final groupsProvider = Provider<List<Group>>(
   (ref) => ref.watch(groupsStreamProvider).asData?.value ?? const [],
 );
 
+/// True until the group stream emits — drives the skeleton UI.
 final groupsLoadingProvider = Provider<bool>(
   (ref) => ref.watch(groupsStreamProvider).isLoading,
 );
@@ -76,17 +77,6 @@ List<GroupWithMembers> buildGroupsWithMembers(
         );
       }(),
   ];
-}
-
-/// People not placed in a group yet, by normalized display name.
-List<Person> ungroupedPeople(List<Person> people) {
-  return [
-    for (final p in people)
-      if (p.groupId == null) p,
-  ]..sort(
-    (a, b) =>
-        normalizeName(a.displayName).compareTo(normalizeName(b.displayName)),
-  );
 }
 
 /// People that landed in none of [groupsWithMembers]' member lists — an
