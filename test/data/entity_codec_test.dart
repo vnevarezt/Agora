@@ -101,6 +101,49 @@ void main() {
     expect(encoded!.keys, containsAll(v5Payload().keys));
   });
 
+  test('a person payload from a peer that predates the groups applies '
+      'cleanly', () async {
+    await db
+        .into(db.congregations)
+        .insert(
+          CongregationsCompanion.insert(
+            id: 'c1',
+            name: 'Norte',
+            color: 1,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+
+    // Exactly what a v6 device sends: no groupId, no groupRole, no
+    // groupSortIndex. Decoding must read "never placed in a group" rather
+    // than throw, or one peer left behind on v6 wedges every pull that
+    // carries a person.
+    await codec.apply(SyncEntity.person, 'p1', {
+      'v': 1,
+      'congregationId': 'c1',
+      'firstName': 'Hugo',
+      'lastName': 'I.',
+      'displayName': 'Hugo I.',
+      'gender': 'male',
+      'privilege': 'publisher',
+      'qualifications': <String>[],
+      'originCongregation': '',
+      'active': true,
+      'notes': '',
+      'createdAt': '2026-01-10T10:00:00.000Z',
+      'updatedAt': '2026-01-10T10:00:00.000Z',
+      'lastUsed': null,
+      'deletedAt': null,
+    }, 'hlc1');
+
+    final row = await db.select(db.people).getSingle();
+    expect(row.displayName, 'Hugo I.');
+    expect(row.groupId, isNull);
+    expect(row.groupRole, GroupRole.member);
+    expect(row.groupSortIndex, 0);
+  });
+
   test('group round-trips through encode and apply', () async {
     await db
         .into(db.congregations)
