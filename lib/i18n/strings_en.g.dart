@@ -386,9 +386,6 @@ class _Translations$participantModal$en extends Translations$participantModal$es
 	@override String get roleDescPublisher => 'Takes part in "Apply Yourself to the Field Ministry" (everyone)';
 	@override String get roleDescServant => 'Publisher + reading, prayer and some assignable parts';
 	@override String get roleDescElder => 'Can receive any assignment in the program';
-	@override String get group => 'Field service group';
-	@override String get groupNone => 'No group';
-	@override String get groupRole => 'In the group he is';
 }
 
 // Path: participantCard
@@ -862,6 +859,8 @@ class _Translations$groups$en extends Translations$groups$es {
 		one: '1 publisher',
 		other: '${n} publishers',
 	);
+	@override String get groupField => 'Field service group';
+	@override String get roleField => 'In the group they are';
 	@override String get ungrouped => 'No group';
 	@override String get ungroupedDesc => 'Publishers not in a group yet.';
 	@override String get place => 'Place in a group';
@@ -1299,9 +1298,6 @@ extension on TranslationsEn {
 			'participantModal.roleDescPublisher' => 'Takes part in "Apply Yourself to the Field Ministry" (everyone)',
 			'participantModal.roleDescServant' => 'Publisher + reading, prayer and some assignable parts',
 			'participantModal.roleDescElder' => 'Can receive any assignment in the program',
-			'participantModal.group' => 'Field service group',
-			'participantModal.groupNone' => 'No group',
-			'participantModal.groupRole' => 'In the group he is',
 			'participantCard.incomplete' => 'Incomplete',
 			'participantCard.genderUnspecified' => 'Undefined',
 			'gender.male' => 'Male',
@@ -1559,11 +1555,11 @@ extension on TranslationsEn {
 			'workspace.chairmanTag' => 'Handled by the chairman',
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Reader',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotStudent' => 'Student',
 			'workspace.slotAssistant' => 'Assistant',
 			'workspace.slotInCharge' => 'In charge',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotSpeaker' => 'Speaker',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Edit title',
@@ -1603,6 +1599,8 @@ extension on TranslationsEn {
 			'groups.delete' => 'Delete group',
 			'groups.deleteConfirm' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: '${name} will be deleted. It has no publishers; nobody is removed from the directory.', one: '${name} will be deleted. Its publisher is left with no group; nobody is removed from the directory.', other: '${name} will be deleted. Its ${n} publishers are left with no group; nobody is removed from the directory.', ), 
 			'groups.members' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 publisher', other: '${n} publishers', ), 
+			'groups.groupField' => 'Field service group',
+			'groups.roleField' => 'In the group they are',
 			'groups.ungrouped' => 'No group',
 			'groups.ungroupedDesc' => 'Publishers not in a group yet.',
 			'groups.place' => 'Place in a group',

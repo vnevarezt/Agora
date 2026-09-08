@@ -16,6 +16,7 @@ import '../theme/tokens.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_modal.dart';
 import '../widgets/app_switch.dart';
+import '../groups/group_placement_fields.dart';
 import '../widgets/bound_text_field.dart';
 import '../widgets/labeled_field.dart';
 import '../widgets/mini_chip.dart';
@@ -140,20 +141,16 @@ class _PersonModalState extends ConsumerState<PersonModal> {
       // `place` always resets the member's position within the group, and
       // every unrelated edit here (name, active…) would otherwise bump a
       // placed member back to the top of their group each time it is saved.
-      // Sanitized the same way the dropdown renders it (see `knownGroupId`
-      // in `_body`): a dangling `_groupId` must write `null`, not the
-      // tombstoned id it displays as "Sin grupo".
-      final groups = ref.read(groupsProvider);
-      final knownGroupId = groups.any((g) => g.id == _groupId)
-          ? _groupId
-          : null;
+      // Sanitized the same way the field renders it: a dangling `_groupId`
+      // must write `null`, not the tombstoned id it displays as "Sin grupo".
+      final known = knownGroupId(ref.read(groupsProvider), _groupId);
       final originalGroupId = widget.original?.groupId;
       final originalGroupRole = widget.original?.groupRole ?? GroupRole.member;
-      if (knownGroupId != originalGroupId ||
-          (knownGroupId != null && _groupRole != originalGroupRole)) {
+      if (known != originalGroupId ||
+          (known != null && _groupRole != originalGroupRole)) {
         await ref
             .read(groupActionsProvider)
-            .place(h.id, groupId: knownGroupId, role: _groupRole);
+            .place(h.id, groupId: known, role: _groupRole);
       }
       widget.onClose();
     } finally {
@@ -227,16 +224,6 @@ class _PersonModalState extends ConsumerState<PersonModal> {
     final availableRoles = _gender == Gender.female
         ? const [Role.publisher]
         : Role.values;
-    final groups = ref.watch(groupsProvider);
-    // A pulled group tombstone clears the group row before it clears the
-    // people that pointed at it (EntityCodec.apply writes rows directly and
-    // never runs GroupActions.delete), so between two pull pages a person
-    // can name a group this list no longer has. Sanitize once and read that
-    // everywhere the group state matters — the dropdown, the role control's
-    // enable test, and the save comparison — so what is shown and what gets
-    // written can't disagree.
-    final knownGroupId = groups.any((g) => g.id == _groupId) ? _groupId : null;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -335,37 +322,12 @@ class _PersonModalState extends ConsumerState<PersonModal> {
           ),
         ),
         const SizedBox(height: Space.s14),
-        LabeledField(
-          label: tr.participantModal.group,
-          child: AppDropdown<String?>(
-            // DropdownButton asserts on a value with no item, so a dangling
-            // `_groupId` (see `knownGroupId` above) falls back to "no group"
-            // rather than crashing the modal.
-            value: knownGroupId,
-            items: [null, for (final g in groups) g.id],
-            itemLabel: (id) => id == null
-                ? tr.participantModal.groupNone
-                : groups.firstWhere((g) => g.id == id).name,
-            onChanged: (id) => setState(() => _groupId = id),
-          ),
-        ),
-        const SizedBox(height: Space.s14),
-        LabeledField(
-          label: tr.participantModal.groupRole,
-          // `groupRole` is meaningless while no group is chosen.
-          child: Opacity(
-            opacity: knownGroupId == null ? 0.5 : 1,
-            child: SegmentedTabs(
-              index: GroupRole.values.indexOf(_groupRole),
-              segments: [
-                for (final r in GroupRole.values)
-                  (icon: null, label: r.label(tr)),
-              ],
-              onChanged: knownGroupId == null
-                  ? null
-                  : (i) => setState(() => _groupRole = GroupRole.values[i]),
-            ),
-          ),
+        GroupPlacementFields(
+          groups: ref.watch(groupsProvider),
+          groupId: _groupId,
+          role: _groupRole,
+          onGroupChanged: (id) => setState(() => _groupId = id),
+          onRoleChanged: (r) => setState(() => _groupRole = r),
         ),
         const SizedBox(height: Space.s18),
         _AvailableRow(

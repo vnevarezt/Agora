@@ -1,4 +1,3 @@
-import '../theme/dimens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,9 +7,8 @@ import '../../models/person.dart';
 import '../../state/groups_provider.dart';
 import '../widgets/app_modal.dart';
 import '../widgets/bound_text_field.dart';
-import '../widgets/labeled_field.dart';
 import '../widgets/modal_shell.dart';
-import '../widgets/segmented_control.dart';
+import 'group_placement_fields.dart';
 
 /// The two small forms `GroupsView` opens: renaming a group, and placing a
 /// person (fresh or already in a group) into one with a role. Split out of
@@ -133,19 +131,14 @@ class _PlacePersonSheetState extends ConsumerState<PlacePersonSheet> {
   late String? _groupId = widget.initialGroupId;
   late GroupRole _role = widget.initialRole;
 
-  // A pulled group tombstone clears the group row before it clears the
-  // people that pointed at it (EntityCodec.apply writes rows directly and
-  // never runs GroupActions.delete), so `initialGroupId` can already name a
-  // group `widget.groups` no longer has. Sanitize once and read it both for
-  // what the dropdown shows and for what gets written, so they can't
-  // disagree the way they used to when only the display was sanitized.
-  String? get _knownGroupId =>
-      widget.groups.any((g) => g.id == _groupId) ? _groupId : null;
-
   Future<void> _confirm() async {
     await ref
         .read(groupActionsProvider)
-        .place(widget.person.id, groupId: _knownGroupId, role: _role);
+        .place(
+          widget.person.id,
+          groupId: knownGroupId(widget.groups, _groupId),
+          role: _role,
+        );
     widget.onClose();
   }
 
@@ -159,32 +152,12 @@ class _PlacePersonSheetState extends ConsumerState<PlacePersonSheet> {
       desc: widget.person.displayName,
       primaryLabel: tr.groups.place,
       onPrimary: _confirm,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppDropdown<String?>(
-            // DropdownButton asserts on a value with no item, so a dangling
-            // `_groupId` (see `_knownGroupId` above) falls back to "no
-            // group" rather than crashing the modal.
-            value: _knownGroupId,
-            items: [null, for (final g in widget.groups) g.id],
-            itemLabel: (id) => id == null
-                ? tr.groups.ungrouped
-                : widget.groups.firstWhere((g) => g.id == id).name,
-            onChanged: (id) => setState(() => _groupId = id),
-          ),
-          const SizedBox(height: Space.s14),
-          // Not `expand`: an equal three-way split squeezes "Superintendente"
-          // into a slice too narrow for it. Sized to content instead.
-          SegmentedTabs(
-            index: GroupRole.values.indexOf(_role),
-            segments: [
-              for (final r in GroupRole.values)
-                (icon: null, label: r.label(tr)),
-            ],
-            onChanged: (i) => setState(() => _role = GroupRole.values[i]),
-          ),
-        ],
+      body: GroupPlacementFields(
+        groups: widget.groups,
+        groupId: _groupId,
+        role: _role,
+        onGroupChanged: (id) => setState(() => _groupId = id),
+        onRoleChanged: (r) => setState(() => _role = r),
       ),
     );
   }

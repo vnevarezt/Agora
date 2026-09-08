@@ -299,10 +299,7 @@
     "deleteConfirm": "Se eliminará a {name} del directorio. Esta acción no se puede deshacer. Las asignaciones ya escritas en programas no se ven afectadas.",
     "roleDescPublisher": "Participa en \"Seamos mejores maestros\" (todos)",
     "roleDescServant": "Publicador + lectura, oración y algunas partes asignables",
-    "roleDescElder": "Puede recibir cualquier asignación del programa",
-    "group": "Grupo de servicio",
-    "groupNone": "Sin grupo",
-    "groupRole": "En el grupo es"
+    "roleDescElder": "Puede recibir cualquier asignación del programa"
   },
   "participantCard": {
     "incomplete": "Incompleto",
@@ -652,6 +649,8 @@
       "one": "1 publicador",
       "other": "{n} publicadores"
     },
+    "groupField": "Grupo de servicio",
+    "roleField": "En el grupo es",
     "ungrouped": "Sin grupo",
     "ungroupedDesc": "Publicadores que todavía no están en ningún grupo.",
     "place": "Poner en un grupo",

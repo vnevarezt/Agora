@@ -299,10 +299,7 @@
     "deleteConfirm": "{name} will be removed from the directory. This action cannot be undone. Assignments already written in programs are not affected.",
     "roleDescPublisher": "Takes part in \"Apply Yourself to the Field Ministry\" (everyone)",
     "roleDescServant": "Publisher + reading, prayer and some assignable parts",
-    "roleDescElder": "Can receive any assignment in the program",
-    "group": "Field service group",
-    "groupNone": "No group",
-    "groupRole": "In the group he is"
+    "roleDescElder": "Can receive any assignment in the program"
   },
   "participantCard": {
     "incomplete": "Incomplete",
@@ -652,6 +649,8 @@
       "one": "1 publisher",
       "other": "{n} publishers"
     },
+    "groupField": "Field service group",
+    "roleField": "In the group they are",
     "ungrouped": "No group",
     "ungroupedDesc": "Publishers not in a group yet.",
     "place": "Place in a group",

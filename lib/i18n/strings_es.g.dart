@@ -719,15 +719,6 @@ class Translations$participantModal$es {
 
 	/// es: 'Puede recibir cualquier asignación del programa'
 	String get roleDescElder => 'Puede recibir cualquier asignación del programa';
-
-	/// es: 'Grupo de servicio'
-	String get group => 'Grupo de servicio';
-
-	/// es: 'Sin grupo'
-	String get groupNone => 'Sin grupo';
-
-	/// es: 'En el grupo es'
-	String get groupRole => 'En el grupo es';
 }
 
 // Path: participantCard
@@ -1785,6 +1776,12 @@ class Translations$groups$es {
 		other: '${n} publicadores',
 	);
 
+	/// es: 'Grupo de servicio'
+	String get groupField => 'Grupo de servicio';
+
+	/// es: 'En el grupo es'
+	String get roleField => 'En el grupo es';
+
 	/// es: 'Sin grupo'
 	String get ungrouped => 'Sin grupo';
 
@@ -2427,9 +2424,6 @@ extension on Translations {
 			'participantModal.roleDescPublisher' => 'Participa en "Seamos mejores maestros" (todos)',
 			'participantModal.roleDescServant' => 'Publicador + lectura, oración y algunas partes asignables',
 			'participantModal.roleDescElder' => 'Puede recibir cualquier asignación del programa',
-			'participantModal.group' => 'Grupo de servicio',
-			'participantModal.groupNone' => 'Sin grupo',
-			'participantModal.groupRole' => 'En el grupo es',
 			'participantCard.incomplete' => 'Incompleto',
 			'participantCard.genderUnspecified' => 'Sin definir',
 			'gender.male' => 'Hombre',
@@ -2687,11 +2681,11 @@ extension on Translations {
 			'workspace.chairmanTag' => 'A cargo del presidente',
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Lector',
-			_ => null,
-		} ?? switch (path) {
 			'workspace.slotStudent' => 'Estudiante',
 			'workspace.slotAssistant' => 'Ayudante',
 			'workspace.slotInCharge' => 'Encargado',
+			_ => null,
+		} ?? switch (path) {
 			'workspace.slotSpeaker' => 'Orador',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Editar título',
@@ -2731,6 +2725,8 @@ extension on Translations {
 			'groups.delete' => 'Eliminar grupo',
 			'groups.deleteConfirm' => ({required num n, required Object name}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, zero: 'Se eliminará ${name}. No tiene publicadores; no se borra a nadie del directorio.', one: 'Se eliminará ${name}. Su publicador queda sin grupo; no se borra a nadie del directorio.', other: 'Se eliminará ${name}. Los ${n} publicadores del grupo quedan sin grupo; no se borra a nadie del directorio.', ), 
 			'groups.members' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '1 publicador', other: '${n} publicadores', ), 
+			'groups.groupField' => 'Grupo de servicio',
+			'groups.roleField' => 'En el grupo es',
 			'groups.ungrouped' => 'Sin grupo',
 			'groups.ungroupedDesc' => 'Publicadores que todavía no están en ningún grupo.',
 			'groups.place' => 'Poner en un grupo',

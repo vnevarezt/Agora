@@ -1,5 +1,5 @@
 // The group dropdown must degrade a stale group id instead of crashing: see
-// the `knownGroupId` comment in participant_modal.dart.
+// the `knownGroupId` comment in group_placement_fields.dart.
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
