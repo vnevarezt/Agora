@@ -73,7 +73,7 @@ Reduce Motion.
 | 1.2.1 | Audio-only and Video-only | N/A | No audio or video anywhere in the product. |
 | 1.2.2 | Captions (Prerecorded) | N/A | As above. |
 | 1.2.3 | Audio Description or Media Alternative | N/A | As above. |
-| 1.3.1 | Info and Relationships | Reviewed | Fields are associated by `InputDecoration(labelText:)`. Headings are exposed with `Semantics(header: true)` — `SectionHeader`, `BlockTitle`, the three screen titles, the auth card title and the modal header. |
+| 1.3.1 | Info and Relationships | Reviewed | Fields are associated by `InputDecoration(labelText:)`. Headings are exposed with `Semantics(header: true)` — `SectionHeader`, `BlockTitle`, the four screen titles, the person picker's group headings, the auth card title and the modal header. |
 | 1.3.2 | Meaningful Sequence | Unverified | Traversal order has never been walked with a screen reader. |
 | 1.3.3 | Sensory Characteristics | Unverified | No instruction found that depends on shape or position, but all 365 strings have not been read against this. |
 | 1.4.1 | Use of Color | Reviewed | Navigation selection carries three simultaneous signals — indicator surface, outline→filled icon crossfade, weight change. Section identity pairs a colour dot with an uppercase title. Status is a `Pill` with text in it. |
