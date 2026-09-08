@@ -208,7 +208,8 @@ class GroupCard extends StatelessWidget {
         if (showsRole) ...[
           const SizedBox(width: Space.s8),
           // A plain badge, not [Pill]: that widget uppercases its label, and
-          // a role name reads as a role here, not as a status shout.
+          // a role only qualifies the card that already names the group — the
+          // rule is written up under `Pill` in docs/COMPONENTS.md §3.
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: Space.s8,

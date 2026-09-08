@@ -100,6 +100,15 @@ Uppercase badge; the base under `StatusBadge`, `PrivBadge` and "Incompleto".
 - **Rule** one line, always. Given a width it cannot fit, it ellipsizes rather
   than wrapping: the participant grid lays out on a single tile extent, and a
   badge that grows a line taller clips the card it sits in.
+- **Not for** a label that only qualifies its own container. `Pill` marks what
+  classifies a row against the whole screen — a privilege, a sync state, an
+  "Incompleto" — and its uppercase is what makes it read as a stamp. A member's
+  role *inside the card that already names their group* qualifies nothing
+  outside that card, so it stays a plain inline badge in sentence case at
+  `AppText.caption` (`GroupCard._memberRow`): uppercasing it there would raise
+  it above the person's own name, which is what the row is about. Two badge
+  idioms in the app is the decision, not an accident — the test is scope, not
+  looks.
 - **Golden** `markers_*`
 
 ### `MiniChip`
