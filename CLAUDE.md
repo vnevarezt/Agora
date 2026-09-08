@@ -37,7 +37,9 @@ fvm flutter test --update-goldens test/ui/golden   # after an intended visual ch
 
 The component catalogue is a screen: run a debug build and open `/gallery`. It and the golden
 images are composed from the same file (`lib/ui/dev/gallery.dart`), so adding a widget to one adds
-it to the other. `kDebugMode` keeps the whole thing out of release builds.
+it to the other. Each golden page is pinned to a fixed canvas and scrolls, so a section that no
+longer fits would leave the image untouched — `expectGolden` fails on that instead, naming how many
+pixels the page has to grow. `kDebugMode` keeps the whole thing out of release builds.
 
 Goldens are rendered by the engine, so they are pinned twice over: regenerate them under **fvm**
 (a different SDK redraws every one of them) on **macOS**, and **look at the diff before accepting

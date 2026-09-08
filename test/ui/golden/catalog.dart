@@ -69,6 +69,10 @@ Future<void> loadAppFonts() async {
   )..addFont(icons.readAsBytes().then(ByteData.sublistView))).load();
 }
 
+/// Marks the page's own scroll view, so [expectGolden] can measure what it
+/// carried out of frame without picking up a modal's or a list's scrollable.
+const pageScrollKey = ValueKey('golden-page-scroll');
+
 /// One page of the catalog, on the app's real theme.
 ///
 /// Providers and translations are in scope so a widget that reaches for either
@@ -104,6 +108,7 @@ class GoldenPage extends StatelessWidget {
             builder: (context) => Scaffold(
               backgroundColor: context.tokens.bg,
               body: SingleChildScrollView(
+                key: pageScrollKey,
                 padding: const EdgeInsets.all(Space.s24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,6 +149,35 @@ Future<void> expectGolden(
   // which is what makes the image reproducible.
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
+
+  // [GoldenPage] scrolls, so a section taller than the canvas is carried out
+  // of the image with no overflow error and no diff — coverage that looks
+  // like coverage. This already happened once: `GroupCard` was added to the
+  // structure page while it was pinned at 520 and produced a zero-byte
+  // change. Fail instead, so CLAUDE.md's promise that adding a widget to the
+  // gallery adds it to the images holds by construction.
+  final hidden = tester
+      .state<ScrollableState>(
+        // Scoped to the page's own scroll view: a modal or a picker list on
+        // the page brings scrollables of its own, and depth-first order puts
+        // this one first inside it.
+        find
+            .descendant(
+              of: find.byKey(pageScrollKey),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      )
+      .position
+      .maxScrollExtent;
+  expect(
+    hidden,
+    lessThan(0.5),
+    reason:
+        '$name renders ${hidden.toStringAsFixed(0)}px below the fold, which '
+        'the image cannot show. Raise this page\'s `size` by at least that '
+        'much and regenerate.',
+  );
 
   await expectLater(find.byType(MaterialApp), matchesGoldenFile('$name.png'));
 }
