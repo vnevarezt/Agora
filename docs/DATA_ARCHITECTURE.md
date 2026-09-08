@@ -26,7 +26,8 @@ encrypted synced content that restores automatically on sign-in.
    Cloud mode only *adds* a background `SyncEngine`; local mode simply never
    starts it. No `if (cloud)` in feature code.
 3. **Every synced row carries the same sync metadata** (HLC timestamp,
-   tombstone). New entities become syncable by construction, not by retrofit.
+   tombstone). Adding an entity is a retrofit all the same — the shape is
+   uniform, the registration is not. §4 lists the sites.
 4. **Synced content is encrypted, but not from the operator.** Payloads are
    AES-256-GCM blobs under a per-congregation key, and Firestore stores
    routing metadata only (ids, timestamps, membership). The key that opens
@@ -132,7 +133,8 @@ Firestore holds **one document per entity row** (not an append-only log):
 ```
 congregations/{cid}/items/{entityId}
   {
-    entity:  'person' | 'project' | 'program' | 'slot' | 'assignment',
+    entity:  SyncEntity.name,   // congregation | person | personAbsence |
+                                //   group | project | program | assignment
     hlc:     '2026-07-15T18:03:22.114Z-0003-a1b2c3',   // conflict clock
     serverTs: <Firestore serverTimestamp>,             // pull cursor
     srcDevice: 'uuid',                                 // echo suppression
@@ -155,6 +157,34 @@ congregations/{cid}/items/{entityId}
 - **Tombstone GC**: tombstones older than 90 days are purged locally and in
   Firestore (any device offline longer than that must do a fresh full pull —
   detected via a `since` watermark check).
+
+### Registering a new entity
+
+Principle 3 promises a uniform row shape, not automatic replication. **Exactly
+one of these sites is compiler-checked.** Adding the field service groups went
+wrong at four of the others, and every one was caught by review rather than by
+a failing test:
+
+```
+lib/data/sync/entity_codec.dart      six switches   <- the compiler catches an omission
+lib/data/sync/sync_engine.dart       _applyOrder    hand-written; FK order matters
+lib/data/sync/sync_engine.dart       pushOnce       no entity filter, no try/catch
+lib/data/sync/sync_seeder.dart       the seed loop  hand-written; FK order matters
+lib/data/backup/backup_service.dart  _order + _rowsOf + _tableOf
+lib/models/member_capabilities.dart  canPush
+firestore.rules                      the items rule <- must mirror canPush
+lib/state/sync_controller.dart       scope visibility
+```
+
+Two of those bite silently. `canPush` returns `true` for a kind it does not
+know, so a `firestore.rules` that has not been updated to match means the doc
+is pushed, rejected by the server, and **one rejected doc fails the whole
+batch** — wedging the outbox for every entity, not just the new one. And
+`_applyOrder` drops an unlisted kind while the cursor still advances, so the
+row is not applied and never comes back.
+
+Prefer a switch the compiler checks over a hand-written list wherever the
+choice is open. The six in `EntityCodec` have never gone wrong.
 
 ### Triggers
 
