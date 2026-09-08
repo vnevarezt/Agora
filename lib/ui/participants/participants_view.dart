@@ -186,7 +186,9 @@ class _ParticipantsViewState extends ConsumerState<ParticipantsView> {
           ),
         _separator(t),
         FilterPill(
-          label: context.t.participants.filterGroup,
+          // Same reset word as the two filter rows above it: this row is the
+          // only one that used to name the dimension instead.
+          label: context.t.common.allMasculine,
           active: _group == null,
           onTap: () => setState(() => _group = null),
         ),
