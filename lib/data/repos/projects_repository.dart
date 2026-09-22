@@ -1,12 +1,14 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/program_types.dart';
 import '../../models/hall.dart';
 import '../../models/notebook.dart';
 import '../../models/program_type_ids.dart';
 import '../db/app_database.dart';
 import '../sync/sync_scribe.dart';
 import 'congregations_repository.dart';
+import 'positions_repository.dart';
 import 'programs_repository.dart';
 
 /// A project with its alive skeleton programs (phase 1: one row per picked
@@ -16,10 +18,16 @@ typedef ProjectData = ({ProjectRecord project, List<ProgramRecord> programs});
 /// Domain API over projects + their programs. THE write path for both:
 /// it stamps HLC + outbox (docs/PHASE3_SYNC_SCAFFOLDING.md).
 class ProjectsRepository {
-  ProjectsRepository(this._db, this._congregations, this._scribe);
+  ProjectsRepository(
+    this._db,
+    this._congregations,
+    this._positions,
+    this._scribe,
+  );
 
   final AppDatabase _db;
   final CongregationsRepository _congregations;
+  final PositionsRepository _positions;
   final SyncScribe _scribe;
 
   /// Congregation a project belongs to, or null if it is gone. A direct lookup
@@ -112,7 +120,24 @@ class ProjectsRepository {
       await _scribe.enqueue(SyncEntity.project, projectId, hlc);
       await _insertPrograms(projectId, weeks, now, hlc);
     });
+    await _seedCatalogues(congId);
     return projectId;
+  }
+
+  /// Creating a project is what "enabling a program type" means today: there
+  /// is no per-type toggle, and `_insertProgram` gives every program the one
+  /// type this build ships. So the catalogue is seeded here, for the types
+  /// the project's programs actually use.
+  ///
+  /// Outside the project transaction on purpose. [PositionsRepository.seed]
+  /// opens its own, and it is idempotent, so a crash between the two costs a
+  /// catalogue that appears on the next project instead of a half-written
+  /// one — while nesting it would tie a failure in the catalogue to losing
+  /// the project the user asked for.
+  Future<void> _seedCatalogues(String congregationId) async {
+    final definition = programTypes.resolve(ProgramTypeIds.mwbS140);
+    if (definition == null) return;
+    await _positions.seed(congregationId, definition);
   }
 
   /// Week diffing keeps the surviving programs' ids stable — phase 2 hangs

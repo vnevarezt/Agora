@@ -9,7 +9,9 @@ import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/sync/content_crypto.dart';
 import 'package:agora/data/sync/sync_engine.dart';
 import 'package:agora/data/sync/sync_transport.dart';
+import 'package:agora/domain/program_types.dart';
 import 'package:agora/models/hall.dart';
+import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/member_capabilities.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/state/dashboard_provider.dart';
@@ -137,11 +139,14 @@ void main() {
       keyrings[cong.id] = CongregationKeyring({
         1: CongregationKeyring.newKey(),
       });
+      // congregation + person + project + program + assignment, plus the
+      // catalogue the project's type seeded.
+      final catalogue = programTypes
+          .resolve(ProgramTypeIds.mwbS140)!
+          .catalogSeed
+          .length;
       final pushed = await a.engine.pushOnce();
-      expect(
-        pushed,
-        5,
-      ); // congregation + person + project + program + assignment
+      expect(pushed, 5 + catalogue);
       expect(await a.outboxCount(), 0);
 
       // The server never sees content: only base64 blobs + metadata.
@@ -149,15 +154,20 @@ void main() {
         expect(doc.blob.contains('Ana'), false);
         expect(doc.blob.contains('Norte'), false);
       }
-      // programTypeId IS clear metadata (rules gate edit:<type> with it), but
-      // only on program/assignment docs.
+      // programTypeId IS clear metadata (rules gate edit:<type> with it), on
+      // program/assignment docs and on the catalogue posts that configure a
+      // type — the three kinds the items rule gates that way.
       for (final doc in transport.docs[cong.id]!.values) {
-        final typed = doc.entity == 'program' || doc.entity == 'assignment';
+        final typed = const {
+          'program',
+          'assignment',
+          'position',
+        }.contains(doc.entity);
         expect(doc.programTypeId, typed ? 'mwb-s140' : isNull);
       }
       // The push announced its activity scopes in the heartbeat: the project
-      // (for project/program/assignment), the people directory and the
-      // congregation row — with this device as the source.
+      // (for project/program/assignment), the people directory, the catalogue
+      // and the congregation row — with this device as the source.
       final heartbeat = transport.activity[cong.id]!;
       final projectId =
           (await a.container.read(projectsRepositoryProvider).watchAll().first)
@@ -167,12 +177,13 @@ void main() {
       expect((heartbeat['scopes'] as Map).keys.toSet(), {
         'congregation',
         'people',
+        'positions',
         projectId,
       });
       expect(heartbeat['srcDevice'], 'devA');
 
       // --- Device B pulls everything.
-      expect((await b.engine.pullOnce(cong.id)).applied, 5);
+      expect((await b.engine.pullOnce(cong.id)).applied, 5 + catalogue);
       final bPerson =
           (await b.container.read(peopleRepositoryProvider).all()).single;
       expect(bPerson.displayName, 'Ana');

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
 import '../data/repos/congregations_repository.dart';
+import '../data/repos/positions_repository.dart';
 import '../data/repos/projects_repository.dart';
 import '../domain/meeting_language.dart';
 import '../i18n/strings.g.dart';
@@ -201,10 +202,16 @@ final remindersProvider = Provider<List<Reminder>>((ref) {
   return reminders;
 });
 
+final positionsRepositoryProvider = Provider<PositionsRepository>(
+  (ref) =>
+      PositionsRepository(ref.watch(dbProvider), ref.watch(syncScribeProvider)),
+);
+
 final projectsRepositoryProvider = Provider<ProjectsRepository>(
   (ref) => ProjectsRepository(
     ref.watch(dbProvider),
     ref.watch(congregationsRepositoryProvider),
+    ref.watch(positionsRepositoryProvider),
     ref.watch(syncScribeProvider),
   ),
 );

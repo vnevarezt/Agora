@@ -8,8 +8,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/backup/backup_crypto.dart';
 import 'package:agora/data/db/app_database.dart';
+import 'package:agora/domain/program_types.dart';
 import 'package:agora/models/congregation_settings.dart';
 import 'package:agora/models/hall.dart';
+import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/state/backup_provider.dart';
 import 'package:agora/state/dashboard_provider.dart';
@@ -68,7 +70,13 @@ void main() {
 
     final b = containerFor(AppDatabase(NativeDatabase.memory()));
     final applied = await b.read(backupServiceProvider).import(bytes, 'clave');
-    expect(applied, 4); // congregation + project + program + assignment
+    // congregation + project + program + assignment, plus the catalogue the
+    // project's type seeded. Derived so growing the seed does not rewrite it.
+    final catalogue = programTypes
+        .resolve(ProgramTypeIds.mwbS140)!
+        .catalogSeed
+        .length;
+    expect(applied, 4 + catalogue);
 
     final congs = await b
         .read(congregationsRepositoryProvider)

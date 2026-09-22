@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/sync/sync_scribe.dart';
+import 'package:agora/domain/program_types.dart';
 import 'package:agora/models/hall.dart';
+import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/models/week_type.dart';
 import 'package:agora/state/dashboard_provider.dart';
@@ -83,14 +85,26 @@ void main() {
       congregationId: '',
       weeks: [(start: '', label: 'W1'), (start: '', label: 'W2')],
     );
-    // congregation (default) + project + 2 programs
-    expect(await outbox(), hasLength(4));
+    // congregation (default) + project + 2 programs, plus the catalogue the
+    // first project of a type seeds. Derived from the seed so growing it
+    // does not rewrite this number.
+    final catalogue = programTypes
+        .resolve(ProgramTypeIds.mwbS140)!
+        .catalogSeed
+        .length;
+    expect(await outbox(), hasLength(4 + catalogue));
 
     await projects.delete(id);
-    // + project tombstone + 2 program tombstones
+    // + project tombstone + 2 program tombstones. The catalogue is NOT
+    // touched: it belongs to the congregation, not to the project that
+    // happened to seed it.
     final entries = await outbox();
-    expect(entries, hasLength(7));
+    expect(entries, hasLength(7 + catalogue));
     expect(entries.where((e) => e.entity == SyncEntity.program.name).length, 4);
+    expect(
+      entries.where((e) => e.entity == SyncEntity.position.name).length,
+      catalogue,
+    );
   });
 
   test('slot writes enqueue one entry per touched assignment row', () async {
