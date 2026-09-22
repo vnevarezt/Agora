@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/db/app_database.dart';
 import '../data/mwb_cache.dart';
 import '../data/mwb_repository.dart';
 import '../models/week.dart';
@@ -14,6 +15,15 @@ final cacheProvider = Provider<MwbCache>((ref) => MwbCache());
 /// Data repository (cache-first; downloads from jw.org only on a miss).
 final repositoryProvider = Provider(
   (ref) => MwbRepository(ref.watch(cacheProvider)),
+);
+
+/// The programs [weeksProvider] built its weeks from, in the same order.
+///
+/// Week i and program i are the same program — that is what makes it safe to
+/// ask program i which type built week i. Anything that indexes one by the
+/// other reads this rather than assuming it.
+final weekProgramsProvider = Provider<List<ProgramRecord>>(
+  (ref) => ref.watch(editorProgramsProvider).asData?.value ?? const [],
 );
 
 /// Weeks the editor is working on, derived from the open project's program

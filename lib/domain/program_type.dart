@@ -161,6 +161,12 @@ class ProgramContext {
 
   final WeekType weekType;
 
+  /// The meeting this emission belongs to, from `meeting_calendar.dart`.
+  /// Derived by the caller because it needs the congregation's configured
+  /// meeting weekday, which is settings a program type has no business
+  /// reading. Null when the anchor date or those settings are unusable.
+  final String? meetingKey;
+
   /// The type's own decoded content snapshot — a `Week` for `mwb-s140`.
   final Object? content;
 
@@ -176,6 +182,7 @@ class ProgramContext {
     required this.startMinutes,
     required this.durationMinutes,
     required this.auxRoom,
+    this.meetingKey,
   });
 }
 
@@ -186,8 +193,9 @@ abstract interface class ProgramTypeDefinition {
 
   Cadence get cadence;
 
-  /// The days this emission covers, for `programs.periodStart`/`periodEnd`.
-  DateRange periodOf(ProgramContext c);
+  /// The days this emission covers, for `programs.periodStart`/`periodEnd`,
+  /// or null when the program's own date is not resolved yet.
+  DateRange? periodOf(ProgramContext c);
 
   List<PositionSeed> get catalogSeed;
 

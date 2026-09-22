@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../domain/schedule_rules.dart';
 import '../models/program_row.dart';
 import 'assignment_ops.dart';
 import 'program_form.dart';
@@ -12,12 +11,15 @@ typedef Progress = ({int done, int total});
 /// (chairman + per-row lists). Slots, not rows: pairs and the auxiliary room
 /// each count for what they're worth.
 Progress _progressOf(
-  ProgramSchedule schedule, {
+  ProgramSchedule? schedule, {
   required String chairman,
   required Map<String, List<String>> main,
   required Map<String, List<String>> auxiliary,
   required bool auxRoom,
 }) {
+  // A week whose program type this build does not know has nothing to count:
+  // an empty meter reads as "not mine to fill", which is what it is.
+  if (schedule == null) return (done: 0, total: 0);
   var total = 1; // chairman
   var done = chairman.trim().isEmpty ? 0 : 1;
   for (final ProgramRow row in schedule.rows) {
@@ -77,10 +79,22 @@ final progressPerWeekProvider = Provider<List<Progress>>((ref) {
       ),
     ),
   );
+  final programs = ref.watch(weekProgramsProvider);
   return [
     for (var i = 0; i < weeks.length; i++)
       _progressOf(
-        buildSchedule(weeks[i], f.startMinutes, f.duration),
+        // circuitOverseer is deliberately not passed, as it never was: the
+        // meters measure how much of the week is filled, and the visit does
+        // not change how many names that takes. Changing it here would move
+        // every project's numbers, which phase 1 must not do.
+        scheduleOfWeek(
+          programs,
+          i,
+          weeks[i],
+          startMinutes: f.startMinutes,
+          duration: f.duration,
+          circuitOverseer: false,
+        ),
         chairman: f.chairmanByWeek[i] ?? '',
         main: f.mainByWeek[i] ?? const {},
         auxiliary: f.auxByWeek[i] ?? const {},

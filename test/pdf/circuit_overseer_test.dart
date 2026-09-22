@@ -17,6 +17,8 @@ import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/app_settings.dart';
 import 'package:agora/state/program_form.dart';
 import 'package:agora/state/weeks_provider.dart';
+
+import '../helpers/editor_programs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,6 +72,7 @@ Future<ProviderContainer> _container() async {
   final c = ProviderContainer(
     overrides: [
       weeksProvider.overrideWith(_Weeks.new),
+      weekProgramsProvider.overrideWithValue(fakePrograms(3)),
       twoPerSheetProvider.overrideWithValue(true),
     ],
   );

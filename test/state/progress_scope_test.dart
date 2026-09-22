@@ -6,6 +6,8 @@ import 'package:agora/state/program_form.dart';
 import 'package:agora/state/progress_provider.dart';
 import 'package:agora/state/weeks_provider.dart';
 
+import '../helpers/editor_programs.dart';
+
 class _FixedWeeks extends WeeksController {
   @override
   Future<List<Week>> build() async => [
@@ -29,7 +31,10 @@ void main() {
 
   setUp(() async {
     container = ProviderContainer(
-      overrides: [weeksProvider.overrideWith(_FixedWeeks.new)],
+      overrides: [
+        weeksProvider.overrideWith(_FixedWeeks.new),
+        weekProgramsProvider.overrideWithValue(fakePrograms(3)),
+      ],
     );
     addTearDown(container.dispose);
     await container.read(weeksProvider.future);

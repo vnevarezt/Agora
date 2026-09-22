@@ -12,6 +12,9 @@ import '../pdf/program_document.dart' show WeekEntry;
 import 'app_settings.dart';
 import 'program_reconciler.dart';
 import 'weeks_provider.dart';
+import '../domain/program_types.dart';
+import '../domain/program_type.dart';
+import '../data/db/app_database.dart';
 
 /// Editable form state (immutable). Assignments are stored **per week** (index
 /// → map keyed by `ProgramRow.id`); the [chairman] / [main] / [auxiliary]
@@ -290,6 +293,44 @@ final currentWeekProvider = Provider<Week?>((ref) {
   return weeks[idx.clamp(0, weeks.length - 1)];
 });
 
+/// Week [i]'s layout, built by the program type its program carries rather
+/// than by calling the schedule rules directly.
+///
+/// [programs] is [weekProgramsProvider], which is index-aligned with
+/// [weeksProvider]. Null when the stored type id is one this build has never
+/// heard of — a congregation syncing from a peer on a newer Agora — so the
+/// editor can say so instead of rendering a sheet built by the wrong rules.
+ProgramSchedule? scheduleOfWeek(
+  List<ProgramRecord> programs,
+  int i,
+  Week week, {
+  required int startMinutes,
+  required int duration,
+  required bool circuitOverseer,
+}) {
+  if (i < 0 || i >= programs.length) return null;
+  final definition = programTypes.resolve(programs[i].programTypeId);
+  if (definition == null) return null;
+  final layout = definition.buildLayout(
+    ProgramContext(
+      programId: programs[i].id,
+      anchorDate: programs[i].weekStart ?? week.weekStart,
+      weekType: circuitOverseer
+          ? WeekType.circuitOverseerVisit
+          : WeekType.normal,
+      content: week,
+      startMinutes: startMinutes,
+      durationMinutes: duration,
+      auxRoom: false,
+    ),
+  );
+  // Exhaustive over the sealed layout: phase 3's rota is a compile error here,
+  // not a blank editor.
+  return switch (layout) {
+    ScheduleLayout(:final schedule) => schedule,
+  };
+}
+
 /// Schedule computed for the selected week (recomputed only when the week,
 /// start time or duration change).
 final scheduleProvider = Provider<ProgramSchedule?>((ref) {
@@ -301,8 +342,16 @@ final scheduleProvider = Provider<ProgramSchedule?>((ref) {
     ),
   );
   final overrides = ref.watch(formProvider.select((f) => f.titleOverrides));
-  final week = weeks[sel.$1.clamp(0, weeks.length - 1)];
-  final schedule = buildSchedule(week, sel.$2, sel.$3, circuitOverseer: sel.$4);
+  final i = sel.$1.clamp(0, weeks.length - 1);
+  final schedule = scheduleOfWeek(
+    ref.watch(weekProgramsProvider),
+    i,
+    weeks[i],
+    startMinutes: sel.$2,
+    duration: sel.$3,
+    circuitOverseer: sel.$4,
+  );
+  if (schedule == null) return null;
   return applyTitleOverrides(schedule, overrides);
 });
 
@@ -332,24 +381,29 @@ final sheetEntriesProvider = Provider<List<WeekEntry>>((ref) {
   if (weeks == null || weeks.isEmpty) return const [];
   final f = ref.watch(formProvider);
   final twoUp = ref.watch(twoPerSheetProvider);
+  final programs = ref.watch(weekProgramsProvider);
   return [
     for (final i in sheetWeekIndices(f.weekIndex, weeks.length, twoUp))
-      (
-        week: weeks[i],
-        schedule: applyTitleOverrides(
-          buildSchedule(
+      if (scheduleOfWeek(
+            programs,
+            i,
             weeks[i],
-            f.startMinutes,
-            f.duration,
+            startMinutes: f.startMinutes,
+            duration: f.duration,
             circuitOverseer: f.circuitOverseerByWeek[i] ?? false,
+          )
+          case final ProgramSchedule schedule)
+        (
+          week: weeks[i],
+          schedule: applyTitleOverrides(
+            schedule,
+            f.titleOverridesByWeek[i] ?? const {},
           ),
-          f.titleOverridesByWeek[i] ?? const {},
+          assignments: Assignments(
+            f.mainByWeek[i] ?? const {},
+            f.auxByWeek[i] ?? const {},
+          ),
+          chairman: f.chairmanByWeek[i] ?? '',
         ),
-        assignments: Assignments(
-          f.mainByWeek[i] ?? const {},
-          f.auxByWeek[i] ?? const {},
-        ),
-        chairman: f.chairmanByWeek[i] ?? '',
-      ),
   ];
 });

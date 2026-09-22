@@ -7,7 +7,6 @@ import '../data/db/app_database.dart';
 import '../data/repos/congregations_repository.dart';
 import '../data/repos/projects_repository.dart';
 import '../domain/meeting_language.dart';
-import '../domain/schedule_rules.dart';
 import '../i18n/strings.g.dart';
 import '../models/congregation.dart';
 import '../models/congregation_settings.dart';
@@ -20,6 +19,8 @@ import '../models/week_type.dart';
 import 'auth_session.dart';
 import 'cloud_auth.dart';
 import 'db_provider.dart';
+import '../domain/program_types.dart';
+import '../domain/program_type.dart';
 
 /// Dashboard state. Congregations and projects are DB-backed (milestone 3
 /// of the phase-1 plan); everything here lives below AuthGate. The sync
@@ -277,17 +278,37 @@ class _SlotTotals {
     final week = Week.fromJson(
       jsonDecode(program.contentJson!) as Map<String, dynamic>,
     );
-    final schedule = buildSchedule(
-      week,
-      18 * 60,
-      105,
-      circuitOverseer: program.weekType == WeekType.circuitOverseerVisit,
+    // Resolved, not assumed: a program synced from a peer running a newer
+    // Agora carries a type this build has never heard of, and a dashboard is
+    // the first place it would surface. It counts as unknown-sized rather
+    // than crashing the tile.
+    final definition = programTypes.resolve(program.programTypeId);
+    if (definition == null) return (base: _partsPerWeek, aux: 0);
+
+    // Slot counts do not depend on the start time or the duration, so the
+    // defaults stand in for the project's real config here as they always
+    // have.
+    final slots = definition.buildSlots(
+      ProgramContext(
+        programId: program.id,
+        anchorDate: program.weekStart ?? '',
+        weekType: program.weekType,
+        content: week,
+        startMinutes: 18 * 60,
+        durationMinutes: 105,
+        auxRoom: false,
+      ),
     );
-    var base = 1; // chairman
+
+    var base = 0;
     var aux = 0;
-    for (final row in schedule.rows) {
-      base += row.slots;
-      aux += row.auxSlots;
+    for (final slot in slots) {
+      final n = slot.capacityMax;
+      if (slot.hall == Hall.aux) {
+        aux += n;
+      } else {
+        base += n;
+      }
     }
     return (base: base, aux: aux);
   }
