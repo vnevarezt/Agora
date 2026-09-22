@@ -1,5 +1,5 @@
-// Verifica que el render del PDF carga las fuentes Carlito y produce un PDF
-// válido (sin red ni GUI).
+// Checks that the PDF render loads the Carlito fonts and produces a valid
+// PDF (no network, no GUI).
 
 import 'package:agora/domain/schedule_rules.dart';
 import 'package:agora/i18n/strings.g.dart';
@@ -45,7 +45,7 @@ WeekEntry _entry(Week week) {
   return (
     week: week,
     schedule: schedule,
-    // Nombres por id de fila (la primera de Tesoros lleva uno de ejemplo).
+    // Names by row id (the first Treasures row carries a sample one).
     assignments: Assignments({
       schedule.treasures.first.id: const ['Rafael G'],
     }, {}),
