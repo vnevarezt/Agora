@@ -8,7 +8,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/sync/entity_codec.dart';
 import 'package:agora/data/sync/sync_scribe.dart';
+import 'package:agora/domain/program_type.dart';
 import 'package:agora/models/group.dart';
+import 'package:agora/models/person.dart';
+import 'package:agora/models/position.dart';
 
 void main() {
   late AppDatabase db;
@@ -216,5 +219,111 @@ void main() {
     expect(await codec.congregationOf(SyncEntity.group, 'g1'), 'c1');
     expect(await codec.programTypeOf(SyncEntity.group, 'g1'), isNull);
     expect(await codec.scopeOf(SyncEntity.group, 'g1'), 'people');
+  });
+
+  // Every field, and deliberately every field set AWAY from its column
+  // default: a value the codec forgets to carry reads back as the default
+  // and a round-trip that used defaults would pass anyway. This is how a
+  // silently-dropped column was caught in phase 1.
+  test('a position survives encode → apply with every field intact', () async {
+    await seedProject();
+    final original = Position(
+      id: 'po1',
+      congregationId: 'c1',
+      programTypeId: 'mwb-s140',
+      key: 'chairman',
+      name: 'Presidente de la reunión',
+      department: 'midweek-meeting',
+      minPerMeeting: 2,
+      maxPerMeeting: 3,
+      appliesTo: PositionAppliesTo.weekend,
+      requiresPrivilege: Role.ministerialServant,
+      targetKind: SlotTarget.group,
+      rotation: PositionRotation.repeat,
+      active: false,
+      sortIndex: 7,
+      createdAt: DateTime.utc(2026, 1, 1),
+      updatedAt: DateTime.utc(2026, 1, 2),
+    );
+    await db.into(db.positions).insert(original.toInsertable());
+
+    final payload = await codec.encode(SyncEntity.position, 'po1');
+    expect(payload, isNotNull);
+
+    await db.delete(db.positions).go();
+    await codec.apply(SyncEntity.position, 'po1', payload!, 'hlc-1');
+
+    final restored = await db.select(db.positions).getSingle();
+    expect(restored.congregationId, 'c1');
+    expect(restored.programTypeId, 'mwb-s140');
+    expect(restored.key, 'chairman');
+    expect(restored.name, 'Presidente de la reunión');
+    expect(restored.department, 'midweek-meeting');
+    expect(restored.minPerMeeting, 2);
+    expect(restored.maxPerMeeting, 3);
+    expect(restored.appliesTo, PositionAppliesTo.weekend);
+    expect(restored.requiresPrivilege, Role.ministerialServant);
+    expect(restored.targetKind, SlotTarget.group);
+    expect(restored.rotation, PositionRotation.repeat);
+    expect(restored.active, isFalse);
+    expect(restored.sortIndex, 7);
+    expect(restored.createdAt, DateTime.utc(2026, 1, 1));
+    expect(restored.updatedAt, DateTime.utc(2026, 1, 2));
+    expect(restored.hlc, 'hlc-1');
+
+    // Re-encoding the restored row must give the same wire map, or one of
+    // the two directions is lossy in a way the row alone cannot show.
+    expect(await codec.encode(SyncEntity.position, 'po1'), payload);
+  });
+
+  test('a position that nobody renamed keeps its null name', () async {
+    await seedProject();
+    await db
+        .into(db.positions)
+        .insert(
+          Position(
+            id: 'po1',
+            congregationId: 'c1',
+            programTypeId: 'mwb-s140',
+            key: 'prayer',
+            department: 'midweek-meeting',
+            sortIndex: 0,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ).toInsertable(),
+        );
+
+    final payload = await codec.encode(SyncEntity.position, 'po1');
+    await db.delete(db.positions).go();
+    await codec.apply(SyncEntity.position, 'po1', payload!, 'hlc-1');
+
+    // Null must cross the wire as null: a '' would look like a rename to
+    // nothing and freeze the label out of the interface language.
+    expect((await db.select(db.positions).getSingle()).name, isNull);
+  });
+
+  test('a position routes to its own scope and its program type', () async {
+    await seedProject();
+    await db
+        .into(db.positions)
+        .insert(
+          Position(
+            id: 'po1',
+            congregationId: 'c1',
+            programTypeId: 'mwb-s140',
+            key: 'chairman',
+            department: 'midweek-meeting',
+            sortIndex: 0,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ).toInsertable(),
+        );
+
+    expect(await codec.congregationOf(SyncEntity.position, 'po1'), 'c1');
+    // Not null: the push drops a doc whose type is unknown, and the rules
+    // demand `programTypeId is string` for this kind.
+    expect(await codec.programTypeOf(SyncEntity.position, 'po1'), 'mwb-s140');
+    expect(await codec.scopeOf(SyncEntity.position, 'po1'), 'positions');
+    expect(await codec.hlcOf(SyncEntity.position, 'po1'), isNull);
   });
 }

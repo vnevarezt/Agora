@@ -43,8 +43,9 @@ class MemberCapabilities {
   bool canPush(String entity, String? programTypeId) => switch (entity) {
     'person' || 'personAbsence' || 'group' => admin || people,
     // The rule also demands `programTypeId is string`, so admin alone is
-    // not enough without one.
-    'program' || 'assignment' =>
+    // not enough without one. A catalogue post carries one too: it
+    // configures a program type, so it is gated by that type.
+    'program' || 'assignment' || 'position' =>
       programTypeId != null && (admin || canEditProgram(programTypeId)),
     'project' => admin || editTypes.isNotEmpty,
     'congregation' => admin,

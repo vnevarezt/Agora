@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
+import '../../domain/program_type.dart';
 import '../../models/group.dart';
 import '../../models/hall.dart';
 import '../../models/person.dart';
+import '../../models/position.dart';
 import '../../models/week_type.dart';
 import '../db/app_database.dart';
 import 'sync_scribe.dart';
@@ -94,6 +96,30 @@ class EntityCodec {
           'v': 1,
           'congregationId': r.congregationId,
           'name': r.name,
+          'sortIndex': r.sortIndex,
+          'createdAt': _date(r.createdAt),
+          'updatedAt': _date(r.updatedAt),
+          'deletedAt': _date(r.deletedAt),
+        };
+      case SyncEntity.position:
+        final r = await (_db.select(
+          _db.positions,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (r == null) return null;
+        return {
+          'v': 1,
+          'congregationId': r.congregationId,
+          'programTypeId': r.programTypeId,
+          'key': r.key,
+          'name': r.name,
+          'department': r.department,
+          'minPerMeeting': r.minPerMeeting,
+          'maxPerMeeting': r.maxPerMeeting,
+          'appliesTo': r.appliesTo.name,
+          'requiresPrivilege': r.requiresPrivilege?.name,
+          'targetKind': r.targetKind.name,
+          'rotation': r.rotation.name,
+          'active': r.active,
           'sortIndex': r.sortIndex,
           'createdAt': _date(r.createdAt),
           'updatedAt': _date(r.updatedAt),
@@ -245,6 +271,40 @@ class EntityCodec {
                 hlc: hlc,
               ).toInsertable(),
             );
+      case SyncEntity.position:
+        await _db
+            .into(_db.positions)
+            .insertOnConflictUpdate(
+              Position(
+                id: id,
+                congregationId: payload['congregationId'] as String,
+                programTypeId: payload['programTypeId'] as String,
+                key: payload['key'] as String,
+                name: payload['name'] as String?,
+                department: payload['department'] as String,
+                minPerMeeting: payload['minPerMeeting'] as int,
+                maxPerMeeting: payload['maxPerMeeting'] as int,
+                appliesTo: PositionAppliesTo.values.byName(
+                  payload['appliesTo'] as String,
+                ),
+                requiresPrivilege: switch (payload['requiresPrivilege']) {
+                  final String p => Role.values.byName(p),
+                  _ => null,
+                },
+                targetKind: SlotTarget.values.byName(
+                  payload['targetKind'] as String,
+                ),
+                rotation: PositionRotation.values.byName(
+                  payload['rotation'] as String,
+                ),
+                active: payload['active'] as bool,
+                sortIndex: payload['sortIndex'] as int,
+                createdAt: _parseDate(payload['createdAt'])!,
+                updatedAt: _parseDate(payload['updatedAt'])!,
+                deletedAt: _parseDate(payload['deletedAt']),
+                hlc: hlc,
+              ).toInsertable(),
+            );
       case SyncEntity.project:
         await _db
             .into(_db.projects)
@@ -337,6 +397,11 @@ class EntityCodec {
           _db.groups,
         )..where((t) => t.id.equals(id))).getSingleOrNull();
         return r?.congregationId;
+      case SyncEntity.position:
+        final r = await (_db.select(
+          _db.positions,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        return r?.congregationId;
       case SyncEntity.project:
         final r = await (_db.select(
           _db.projects,
@@ -376,6 +441,13 @@ class EntityCodec {
         return r == null
             ? null
             : programTypeOf(SyncEntity.program, r.programId);
+      // A catalogue post configures one program type, so editing it is
+      // editing that type — the same gate the type's programs go through.
+      case SyncEntity.position:
+        final r = await (_db.select(
+          _db.positions,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        return r?.programTypeId;
       case SyncEntity.congregation:
       case SyncEntity.person:
       case SyncEntity.personAbsence:
@@ -398,6 +470,11 @@ class EntityCodec {
       case SyncEntity.personAbsence:
       case SyncEntity.group:
         return 'people';
+      // Its own scope: the catalogue is congregation-wide configuration, so
+      // it belongs to no project, and folding it into 'people' would wake
+      // every participants screen for a change it does not show.
+      case SyncEntity.position:
+        return 'positions';
       case SyncEntity.project:
         return id;
       case SyncEntity.program:
@@ -422,6 +499,7 @@ class EntityCodec {
               SyncEntity.person => _db.people,
               SyncEntity.personAbsence => _db.personAbsences,
               SyncEntity.group => _db.groups,
+              SyncEntity.position => _db.positions,
               SyncEntity.project => _db.projects,
               SyncEntity.program => _db.programs,
               SyncEntity.assignment => _db.assignmentRows,

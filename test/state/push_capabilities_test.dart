@@ -129,4 +129,25 @@ void main() {
     expect(adminOnly.canPush('group', null), isTrue);
     expect(editorOnly.canPush('group', null), isFalse);
   });
+
+  // A MIRROR of the items rule in firestore.rules, which puts 'position'
+  // alongside 'program' and 'assignment'. Drift here is not cosmetic: a doc
+  // the client sends and the server bounces fails the WHOLE push batch and
+  // wedges the outbox for every entity behind it.
+  test('a catalogue post pushes under the program type it configures', () {
+    const peopleOnly = MemberCapabilities(people: true);
+    const adminOnly = MemberCapabilities(admin: true);
+    const editorOnly = MemberCapabilities(editTypes: ['mwb-s140']);
+    const otherEditor = MemberCapabilities(editTypes: ['attendants-av']);
+
+    expect(editorOnly.canPush('position', 'mwb-s140'), isTrue);
+    expect(adminOnly.canPush('position', 'mwb-s140'), isTrue);
+    expect(otherEditor.canPush('position', 'mwb-s140'), isFalse);
+    expect(peopleOnly.canPush('position', 'mwb-s140'), isFalse);
+
+    // The rule also demands `programTypeId is string`, so admin alone is not
+    // enough without one — the same shape as a program.
+    expect(adminOnly.canPush('position', null), isFalse);
+    expect(adminOnly.canPush('program', null), isFalse);
+  });
 }

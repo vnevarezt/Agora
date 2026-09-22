@@ -7,6 +7,7 @@ void main() {
     String? cursor,
     String? openProjectId,
     bool peopleScopeVisible = false,
+    bool positionsScopeVisible = false,
     bool fromOwnDevice = false,
     bool heartbeatExists = true,
   }) => decidePull(
@@ -14,6 +15,7 @@ void main() {
     cursor: cursor,
     openProjectId: openProjectId,
     peopleScopeVisible: peopleScopeVisible,
+    positionsScopeVisible: positionsScopeVisible,
     fromOwnDevice: fromOwnDevice,
     heartbeatExists: heartbeatExists,
   );
@@ -43,6 +45,30 @@ void main() {
     expect(
       decide(scopes: {'people': '9'}, cursor: '5', peopleScopeVisible: true),
       PullUrgency.immediate,
+    );
+  });
+
+  test('the catalogue changed while settings is open → immediate', () {
+    expect(
+      decide(
+        scopes: {'positions': '9'},
+        cursor: '5',
+        positionsScopeVisible: true,
+      ),
+      PullUrgency.immediate,
+    );
+  });
+
+  // The two scopes are independent: a participants screen must not be woken
+  // by a peer pruning the catalogue, and vice versa.
+  test('a visible scope does not answer for the other one', () {
+    expect(
+      decide(scopes: {'positions': '9'}, cursor: '5', peopleScopeVisible: true),
+      PullUrgency.lazy,
+    );
+    expect(
+      decide(scopes: {'people': '9'}, cursor: '5', positionsScopeVisible: true),
+      PullUrgency.lazy,
     );
   });
 

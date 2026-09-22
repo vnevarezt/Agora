@@ -21,6 +21,7 @@ class BackupService {
   static const _order = [
     SyncEntity.congregation,
     SyncEntity.group,
+    SyncEntity.position,
     SyncEntity.person,
     SyncEntity.personAbsence,
     SyncEntity.project,
@@ -34,6 +35,7 @@ class BackupService {
       SyncEntity.person => 'people',
       SyncEntity.personAbsence => 'person_absences',
       SyncEntity.group => 'groups',
+      SyncEntity.position => 'positions',
       SyncEntity.project => 'projects',
       SyncEntity.program => 'programs',
       SyncEntity.assignment => 'assignments',
@@ -126,6 +128,7 @@ class BackupService {
     SyncEntity.person => 'people',
     SyncEntity.personAbsence => 'person_absences',
     SyncEntity.group => 'groups',
+    SyncEntity.position => 'positions',
     SyncEntity.project => 'projects',
     SyncEntity.program => 'programs',
     SyncEntity.assignment => 'assignments',

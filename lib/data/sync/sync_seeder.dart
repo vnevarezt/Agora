@@ -59,6 +59,22 @@ class SyncSeeder {
         );
       }
 
+      // Straight after the congregation it hangs off, and before anything
+      // that will reference a post.
+      final positions = await (_db.select(
+        _db.positions,
+      )..where((t) => t.congregationId.equals(congregationId))).get();
+      for (final pos in positions) {
+        await stampAndEnqueue(
+          SyncEntity.position,
+          pos.id,
+          pos.hlc,
+          (hlc) =>
+              (_db.update(_db.positions)..where((t) => t.id.equals(pos.id)))
+                  .write(PositionsCompanion(hlc: Value(hlc))),
+        );
+      }
+
       // Groups are seeded first so a pulled person never lands before the
       // group it points at.
       final people = await (_db.select(

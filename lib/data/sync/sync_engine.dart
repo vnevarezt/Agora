@@ -190,6 +190,7 @@ class SyncEngine {
   static const _applyOrder = [
     SyncEntity.congregation,
     SyncEntity.group,
+    SyncEntity.position,
     SyncEntity.person,
     SyncEntity.personAbsence,
     SyncEntity.project,

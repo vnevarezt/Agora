@@ -201,7 +201,10 @@ service cloud.firestore {
               request.resource.data.entity in ['person', 'personAbsence', 'group']
               && (caps(cid).admin == true || caps(cid).people == true)
             ) || (
-              request.resource.data.entity in ['program', 'assignment']
+              // 'position' is a catalogue post, which configures one program
+              // type: whoever may edit that type's programs may shape the
+              // posts they are filled from.
+              request.resource.data.entity in ['program', 'assignment', 'position']
               && request.resource.data.programTypeId is string
               && (caps(cid).admin == true
                   || caps(cid).editTypes.hasAny(['*', request.resource.data.programTypeId]))

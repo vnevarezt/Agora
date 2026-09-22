@@ -134,7 +134,8 @@ Firestore holds **one document per entity row** (not an append-only log):
 congregations/{cid}/items/{entityId}
   {
     entity:  SyncEntity.name,   // congregation | person | personAbsence |
-                                //   group | project | program | assignment
+                                //   group | position | project | program |
+                                //   assignment
     hlc:     '2026-07-15T18:03:22.114Z-0003-a1b2c3',   // conflict clock
     serverTs: <Firestore serverTimestamp>,             // pull cursor
     srcDevice: 'uuid',                                 // echo suppression
@@ -160,17 +161,18 @@ congregations/{cid}/items/{entityId}
 
 ### Registering a new entity
 
-Principle 3 promises a uniform row shape, not automatic replication. **Exactly
-one of these sites is compiler-checked.** Adding the field service groups went
-wrong at four of the others, and every one was caught by review rather than by
-a failing test:
+Principle 3 promises a uniform row shape, not automatic replication. **Only
+the switches below are compiler-checked; the lists and the rules file are
+not.** Adding the field service groups went wrong at four of the unchecked
+ones, and every one was caught by review rather than by a failing test:
 
 ```
 lib/data/sync/entity_codec.dart      six switches   <- the compiler catches an omission
+lib/data/backup/backup_service.dart  _rowsOf + _tableOf  <- two more switches it catches
 lib/data/sync/sync_engine.dart       _applyOrder    hand-written; FK order matters
 lib/data/sync/sync_engine.dart       pushOnce       no entity filter, no try/catch
 lib/data/sync/sync_seeder.dart       the seed loop  hand-written; FK order matters
-lib/data/backup/backup_service.dart  _order + _rowsOf + _tableOf
+lib/data/backup/backup_service.dart  _order         hand-written; FK order matters
 lib/models/member_capabilities.dart  canPush
 firestore.rules                      the items rule <- must mirror canPush
 lib/state/sync_controller.dart       scope visibility

@@ -24,6 +24,7 @@ PullUrgency decidePull({
   required String? cursor,
   required String? openProjectId,
   required bool peopleScopeVisible,
+  required bool positionsScopeVisible,
   required bool fromOwnDevice,
   bool heartbeatExists = true,
 }) {
@@ -56,6 +57,9 @@ PullUrgency decidePull({
     return PullUrgency.immediate;
   }
   if (peopleScopeVisible && newer.contains('people')) {
+    return PullUrgency.immediate;
+  }
+  if (positionsScopeVisible && newer.contains('positions')) {
     return PullUrgency.immediate;
   }
   return PullUrgency.lazy;

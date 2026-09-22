@@ -68,6 +68,16 @@ bool _showsPeopleScope(AppSection section) => switch (section) {
   AppSection.home || AppSection.settings => false,
 };
 
+/// Same question for the 'positions' scope (`EntityCodec.scopeOf` maps
+/// `SyncEntity.position` there). The catalogue is edited under Settings →
+/// Congregation, so that is the one section a peer's pruning is visible on.
+/// An unrecognised scope only falls to a lazy pull, so getting this wrong
+/// costs a delay rather than data — which is exactly why it is a `switch`.
+bool _showsPositionsScope(AppSection section) => switch (section) {
+  AppSection.settings => true,
+  AppSection.home || AppSection.participants || AppSection.groups => false,
+};
+
 /// Drives the engine so the user never has to (docs/PHASE4_CLOUD_SYNC.md,
 /// 4b-3):
 ///
@@ -426,6 +436,7 @@ class SyncController extends Notifier<SyncStatus> {
       cursor: await _cursorOf(cid),
       openProjectId: ref.read(editorProjectProvider),
       peopleScopeVisible: _showsPeopleScope(ref.read(appSectionProvider)),
+      positionsScopeVisible: _showsPositionsScope(ref.read(appSectionProvider)),
       fromOwnDevice: data?['srcDevice'] == deviceId(),
       heartbeatExists: snap.exists,
     );
