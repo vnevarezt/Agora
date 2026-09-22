@@ -632,6 +632,16 @@
     "sectionMinistry": "SEAMOS MEJORES MAESTROS",
     "sectionChristianLife": "NUESTRA VIDA CRISTIANA"
   },
+  "positions": {
+    "deptMidweek": "Reunión de entre semana",
+    "chairman": "Presidente",
+    "part": "Parte del programa",
+    "student": "Estudiante",
+    "studentAssistant": "Estudiante y ayudante",
+    "conductorReader": "Conductor y lector",
+    "prayer": "Oración",
+    "speaker": "Orador"
+  },
   "groups": {
     "roleMember": "Publicador",
     "roleOverseer": "Superintendente",

@@ -6,7 +6,9 @@
 // the slot key, because the proof that the abstraction fits is that the output
 // does not move.
 
+import '../i18n/strings.g.dart';
 import '../models/hall.dart';
+import '../models/person.dart';
 import '../models/program_row.dart';
 import '../models/program_type_ids.dart';
 import '../models/week.dart';
@@ -30,6 +32,25 @@ const positionStudentAssistant = 'student-assistant';
 const positionConductorReader = 'conductor-reader';
 const positionPart = 'part';
 
+/// Everything this type fills belongs to the midweek meeting, so its catalogue
+/// is one chunk. Types that span departments declare several.
+const midweekMeetingDepartment = PositionDepartment(
+  key: 'midweek-meeting',
+  label: _deptMidweek,
+);
+
+// Top-level rather than closures because the seed is const. They read the
+// `positions` block, not `program`: the sheet's prefixes carry a colon
+// ("Oración:") and a catalogue entry must not.
+String _deptMidweek(Translations t) => t.positions.deptMidweek;
+String _chairman(Translations t) => t.positions.chairman;
+String _part(Translations t) => t.positions.part;
+String _student(Translations t) => t.positions.student;
+String _studentAssistant(Translations t) => t.positions.studentAssistant;
+String _conductorReader(Translations t) => t.positions.conductorReader;
+String _prayer(Translations t) => t.positions.prayer;
+String _speaker(Translations t) => t.positions.speaker;
+
 final class MwbS140Type implements ProgramTypeDefinition {
   const MwbS140Type();
 
@@ -50,17 +71,64 @@ final class MwbS140Type implements ProgramTypeDefinition {
   /// every talk and discussion the sheet prints without a role prefix.
   @override
   List<PositionSeed> get catalogSeed => const [
-    PositionSeed(key: positionChairman, labelKey: 'program.chairman'),
-    PositionSeed(key: positionPrayer, labelKey: 'program.rolePrayer'),
-    PositionSeed(key: positionSpeaker, labelKey: 'program.roleSpeaker'),
-    PositionSeed(key: positionStudent, labelKey: 'program.roleStudent'),
+    PositionSeed(
+      key: positionChairman,
+      label: _chairman,
+      department: midweekMeetingDepartment,
+      sortIndex: 0,
+      appliesTo: PositionAppliesTo.midweek,
+      // S-38: an elder chairs the midweek meeting. The only privilege on this
+      // sheet a published instruction actually fixes.
+      requiresPrivilege: Role.elder,
+    ),
+    PositionSeed(
+      key: positionPart,
+      label: _part,
+      department: midweekMeetingDepartment,
+      sortIndex: 1,
+      appliesTo: PositionAppliesTo.midweek,
+    ),
+    PositionSeed(
+      key: positionStudent,
+      label: _student,
+      department: midweekMeetingDepartment,
+      sortIndex: 2,
+      appliesTo: PositionAppliesTo.midweek,
+    ),
     PositionSeed(
       key: positionStudentAssistant,
-      labelKey: 'program.roleStudentAssistant',
+      label: _studentAssistant,
+      department: midweekMeetingDepartment,
+      sortIndex: 3,
+      // The pair prints usable with only the student filled.
+      minPerMeeting: 1,
+      maxPerMeeting: 2,
+      appliesTo: PositionAppliesTo.midweek,
     ),
     PositionSeed(
       key: positionConductorReader,
-      labelKey: 'program.roleConductorReader',
+      label: _conductorReader,
+      department: midweekMeetingDepartment,
+      sortIndex: 4,
+      // Conductor and reader are two names in one cell. The privilege the
+      // conductor needs is not the reader's, so the post fixes neither.
+      minPerMeeting: 1,
+      maxPerMeeting: 2,
+      appliesTo: PositionAppliesTo.midweek,
+    ),
+    PositionSeed(
+      key: positionPrayer,
+      label: _prayer,
+      department: midweekMeetingDepartment,
+      sortIndex: 5,
+      appliesTo: PositionAppliesTo.midweek,
+    ),
+    PositionSeed(
+      key: positionSpeaker,
+      label: _speaker,
+      department: midweekMeetingDepartment,
+      sortIndex: 6,
+      appliesTo: PositionAppliesTo.midweek,
     ),
   ];
 

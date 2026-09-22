@@ -7,9 +7,12 @@
 // Pure: models and i18n only, no drift, no Riverpod, no PDF. Everything a type
 // is handed crosses an isolate boundary when the sheet is rendered.
 
+import '../i18n/strings.g.dart';
 import '../models/hall.dart';
+import '../models/person.dart';
 import '../models/program_row.dart';
 import '../models/week_type.dart';
+import 'meeting_calendar.dart';
 
 /// How often a program is *emitted*. Not how often the printed paper is
 /// replaced — that is [ReplacementCadence], and the two differ for any type
@@ -91,24 +94,103 @@ class ProgramSlot {
   });
 }
 
+/// Which meetings a post is filled for. Wider than [MeetingKind] because a
+/// post can serve both: an attendant works every meeting, the S-140 chairman
+/// only the midweek one.
+enum PositionAppliesTo {
+  midweek,
+  weekend,
+  both;
+
+  bool covers(MeetingKind kind) => switch (this) {
+    PositionAppliesTo.both => true,
+    PositionAppliesTo.midweek => kind == MeetingKind.midweek,
+    PositionAppliesTo.weekend => kind == MeetingKind.weekend,
+  };
+}
+
+/// Whether autofill spreads a post around or keeps whoever held it.
+///
+/// [repeat] is how "always the same two people" is expressed: the engine
+/// reuses last period's holder and falls to the cascade once if there was
+/// none. No pinned-person list, no new state, and always hand-editable.
+enum PositionRotation { rotate, repeat }
+
+/// A group of posts, and the unit the catalogue screen chunks by: nineteen
+/// posts in one list is about five times what a reader holds at once.
+///
+/// The key is stored and the label is translated, and neither is derived from
+/// the other — congregations regroup, and a convention the compiler cannot
+/// check is how every defect on this branch has started.
+class PositionDepartment {
+  final String key;
+
+  /// Resolved rather than named: slang generates no flat map, so a dotted key
+  /// string would be a value nothing in the app can read back.
+  final String Function(Translations) label;
+
+  const PositionDepartment({required this.key, required this.label});
+}
+
 /// A post in the seeded catalogue a congregation prunes (phase 2).
 /// Personalisation is subtractive, so the seed is the full realistic list and
 /// the congregation removes what it does not use.
+///
+/// Carries only what a congregation has not yet had a chance to change. The
+/// row it seeds owns `id`, `congregationId`, `name` and `active`, because
+/// those are answers the congregation gives and the seed must never overwrite.
 class PositionSeed {
   /// Stable key, stored and referenced by [ProgramSlot.positionKey].
   final String key;
 
-  /// slang key for the printed and displayed label, so the catalogue is
-  /// translated rather than frozen in one language.
-  final String labelKey;
+  /// The catalogue name, not the sheet's row prefix: "Oración" rather than
+  /// "Oración:". A function so the compiler checks it — see
+  /// [PositionDepartment.label].
+  ///
+  /// Read once, when the post is seeded into a congregation's catalogue. From
+  /// then on the row's own name wins, because the congregation owns it.
+  final String Function(Translations) label;
+
+  final PositionDepartment department;
 
   final SlotTarget target;
 
+  /// How many names the post holds in one meeting. Stacking two or three
+  /// attendants in one cell is [maxPerMeeting] and never a second position —
+  /// one post is one column, and people stack inside the cell, so the column
+  /// count stays stable month to month.
+  final int minPerMeeting;
+  final int maxPerMeeting;
+
+  final PositionAppliesTo appliesTo;
+
+  /// Null when the post constrains nobody. Only set it where a published
+  /// instruction actually does: guessing here silently hides people from the
+  /// picker, and the congregation cannot see why.
+  final Role? requiresPrivilege;
+
+  final PositionRotation rotation;
+
+  /// Order within [department]. Ties are resolved by [key] so the seed is
+  /// deterministic even when two posts share an index.
+  final int sortIndex;
+
   const PositionSeed({
     required this.key,
-    required this.labelKey,
+    required this.label,
+    required this.department,
+    required this.sortIndex,
     this.target = SlotTarget.person,
-  });
+    this.minPerMeeting = 1,
+    this.maxPerMeeting = 1,
+    this.appliesTo = PositionAppliesTo.both,
+    this.requiresPrivilege,
+    this.rotation = PositionRotation.rotate,
+  }) : assert(minPerMeeting >= 0, 'minPerMeeting cannot be negative'),
+       assert(
+         maxPerMeeting >= minPerMeeting,
+         'maxPerMeeting is below minPerMeeting',
+       );
 }
 
 /// What a type renders. Sealed so adding phase 3's rota is a compile error

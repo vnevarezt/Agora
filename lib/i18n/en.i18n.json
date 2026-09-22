@@ -632,6 +632,16 @@
     "sectionMinistry": "APPLY YOURSELF TO THE FIELD MINISTRY",
     "sectionChristianLife": "LIVING AS CHRISTIANS"
   },
+  "positions": {
+    "deptMidweek": "Midweek meeting",
+    "chairman": "Chairman",
+    "part": "Program part",
+    "student": "Student",
+    "studentAssistant": "Student and assistant",
+    "conductorReader": "Conductor and reader",
+    "prayer": "Prayer",
+    "speaker": "Speaker"
+  },
   "groups": {
     "roleMember": "Publisher",
     "roleOverseer": "Overseer",

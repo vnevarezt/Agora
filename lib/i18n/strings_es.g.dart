@@ -73,6 +73,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$workspace$es workspace = Translations$workspace$es.internal(_root);
 	late final Translations$relativeTime$es relativeTime = Translations$relativeTime$es.internal(_root);
 	late final Translations$program$es program = Translations$program$es.internal(_root);
+	late final Translations$positions$es positions = Translations$positions$es.internal(_root);
 	late final Translations$groups$es groups = Translations$groups$es.internal(_root);
 }
 
@@ -1734,6 +1735,39 @@ class Translations$program$es {
 	String get sectionChristianLife => 'NUESTRA VIDA CRISTIANA';
 }
 
+// Path: positions
+class Translations$positions$es {
+	Translations$positions$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Reunión de entre semana'
+	String get deptMidweek => 'Reunión de entre semana';
+
+	/// es: 'Presidente'
+	String get chairman => 'Presidente';
+
+	/// es: 'Parte del programa'
+	String get part => 'Parte del programa';
+
+	/// es: 'Estudiante'
+	String get student => 'Estudiante';
+
+	/// es: 'Estudiante y ayudante'
+	String get studentAssistant => 'Estudiante y ayudante';
+
+	/// es: 'Conductor y lector'
+	String get conductorReader => 'Conductor y lector';
+
+	/// es: 'Oración'
+	String get prayer => 'Oración';
+
+	/// es: 'Orador'
+	String get speaker => 'Orador';
+}
+
 // Path: groups
 class Translations$groups$es {
 	Translations$groups$es.internal(this._root);
@@ -2722,6 +2756,14 @@ extension on Translations {
 			'program.sectionTreasures' => 'TESOROS DE LA BIBLIA',
 			'program.sectionMinistry' => 'SEAMOS MEJORES MAESTROS',
 			'program.sectionChristianLife' => 'NUESTRA VIDA CRISTIANA',
+			'positions.deptMidweek' => 'Reunión de entre semana',
+			'positions.chairman' => 'Presidente',
+			'positions.part' => 'Parte del programa',
+			'positions.student' => 'Estudiante',
+			'positions.studentAssistant' => 'Estudiante y ayudante',
+			'positions.conductorReader' => 'Conductor y lector',
+			'positions.prayer' => 'Oración',
+			'positions.speaker' => 'Orador',
 			'groups.roleMember' => 'Publicador',
 			'groups.roleOverseer' => 'Superintendente',
 			'groups.roleAssistant' => 'Auxiliar',

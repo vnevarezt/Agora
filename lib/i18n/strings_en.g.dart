@@ -72,6 +72,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$workspace$en workspace = _Translations$workspace$en._(_root);
 	@override late final _Translations$relativeTime$en relativeTime = _Translations$relativeTime$en._(_root);
 	@override late final _Translations$program$en program = _Translations$program$en._(_root);
+	@override late final _Translations$positions$en positions = _Translations$positions$en._(_root);
 	@override late final _Translations$groups$en groups = _Translations$groups$en._(_root);
 }
 
@@ -836,6 +837,23 @@ class _Translations$program$en extends Translations$program$es {
 	@override String get sectionChristianLife => 'LIVING AS CHRISTIANS';
 }
 
+// Path: positions
+class _Translations$positions$en extends Translations$positions$es {
+	_Translations$positions$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get deptMidweek => 'Midweek meeting';
+	@override String get chairman => 'Chairman';
+	@override String get part => 'Program part';
+	@override String get student => 'Student';
+	@override String get studentAssistant => 'Student and assistant';
+	@override String get conductorReader => 'Conductor and reader';
+	@override String get prayer => 'Prayer';
+	@override String get speaker => 'Speaker';
+}
+
 // Path: groups
 class _Translations$groups$en extends Translations$groups$es {
 	_Translations$groups$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1592,6 +1610,14 @@ extension on TranslationsEn {
 			'program.sectionTreasures' => 'TREASURES FROM GOD\'S WORD',
 			'program.sectionMinistry' => 'APPLY YOURSELF TO THE FIELD MINISTRY',
 			'program.sectionChristianLife' => 'LIVING AS CHRISTIANS',
+			'positions.deptMidweek' => 'Midweek meeting',
+			'positions.chairman' => 'Chairman',
+			'positions.part' => 'Program part',
+			'positions.student' => 'Student',
+			'positions.studentAssistant' => 'Student and assistant',
+			'positions.conductorReader' => 'Conductor and reader',
+			'positions.prayer' => 'Prayer',
+			'positions.speaker' => 'Speaker',
 			'groups.roleMember' => 'Publisher',
 			'groups.roleOverseer' => 'Overseer',
 			'groups.roleAssistant' => 'Assistant',
