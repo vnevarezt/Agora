@@ -1,0 +1,233 @@
+// The program type registry.
+//
+// `programs.programTypeId` is a plain TEXT column on purpose: a new program
+// type must never need a migration. The price is that the id is just a string
+// until something resolves it, and the thing that resolves it is here.
+//
+// Pure: models and i18n only, no drift, no Riverpod, no PDF. Everything a type
+// is handed crosses an isolate boundary when the sheet is rendered.
+
+import '../models/hall.dart';
+import '../models/program_row.dart';
+import '../models/week_type.dart';
+
+/// How often a program is *emitted*. Not how often the printed paper is
+/// replaced — that is [ReplacementCadence], and the two differ for any type
+/// whose sheet covers several emissions.
+enum Cadence { weekly, monthly }
+
+/// Whether a slot is filled by a person or by a whole field service group.
+enum SlotTarget { person, group }
+
+/// Constraints the autofill engine will honour. Empty today: `mwb-s140`'s
+/// eligibility lives in the editor's picker, not in the slot. Phase 4 fills
+/// this in, and it exists now so slots do not have to change shape then.
+class SlotRules {
+  const SlotRules();
+
+  static const none = SlotRules();
+}
+
+/// Inclusive range of whole days. [start] and [end] are both part of it, so a
+/// one-week period ends on the Sunday, not on the following Monday.
+class DateRange {
+  final DateTime start;
+  final DateTime end;
+
+  DateRange(this.start, this.end) {
+    if (end.isBefore(start)) {
+      throw ArgumentError('DateRange ends ($end) before it starts ($start)');
+    }
+  }
+
+  /// Number of days covered, counting both ends.
+  int get days => end.difference(start).inDays + 1;
+}
+
+/// One fillable post in one emission of a program. **Derived, never a table:**
+/// it is recomputed from the program's content every time, so a workbook
+/// correction cannot leave orphan slot rows behind.
+class ProgramSlot {
+  /// Stable within the program. For `mwb-s140` this is already
+  /// [ProgramRow.id] (`te0`, `se1`) — the schedule has always had slot
+  /// identity, so nothing here invents it. The one addition is the hall: a row
+  /// with an auxiliary-room parallel is two slots, and they need two keys.
+  final String slotKey;
+
+  /// The meeting both this slot and every other program's slot for the same
+  /// meeting point at (`<yyyy-MM-dd>|<midweek|weekend>`). Null until the
+  /// program's date is known. It is what makes "one person, one post per
+  /// meeting" checkable across program types, which no per-program validation
+  /// can see.
+  final String? meetingKey;
+
+  /// The post this slot is an instance of — `Positions.key` once the
+  /// configurable catalogue lands in phase 2.
+  final String positionKey;
+
+  final Hall hall;
+
+  /// How many names the slot holds. `mwb-s140`'s student/assistant pair is
+  /// min 1, max 2: the sheet prints with only the student filled.
+  final int capacityMin;
+  final int capacityMax;
+
+  final SlotTarget target;
+  final SlotRules rules;
+
+  const ProgramSlot({
+    required this.slotKey,
+    required this.positionKey,
+    required this.hall,
+    required this.capacityMin,
+    required this.capacityMax,
+    this.meetingKey,
+    this.target = SlotTarget.person,
+    this.rules = SlotRules.none,
+  });
+}
+
+/// A post in the seeded catalogue a congregation prunes (phase 2).
+/// Personalisation is subtractive, so the seed is the full realistic list and
+/// the congregation removes what it does not use.
+class PositionSeed {
+  /// Stable key, stored and referenced by [ProgramSlot.positionKey].
+  final String key;
+
+  /// slang key for the printed and displayed label, so the catalogue is
+  /// translated rather than frozen in one language.
+  final String labelKey;
+
+  final SlotTarget target;
+
+  const PositionSeed({
+    required this.key,
+    required this.labelKey,
+    this.target = SlotTarget.person,
+  });
+}
+
+/// What a type renders. Sealed so adding phase 3's rota is a compile error
+/// everywhere that renders a layout, instead of a default branch that quietly
+/// prints nothing.
+sealed class ProgramLayout {
+  const ProgramLayout();
+}
+
+/// The S-140 sheet: four named row blocks and the meeting clock, exactly the
+/// [ProgramSchedule] the PDF already consumes.
+final class ScheduleLayout extends ProgramLayout {
+  final ProgramSchedule schedule;
+
+  const ScheduleLayout(this.schedule);
+}
+
+/// How often the printed paper is replaced, which is not how often the program
+/// is emitted: a weekly program can share a monthly sheet.
+enum ReplacementCadence { weekly, monthly }
+
+/// Who the sheet is for. Decides whether two programs can share paper.
+enum PrintAudience { congregation, department }
+
+/// What a printed row is indexed by: the meeting's clock, or the post.
+enum PrintRowAxis { time, position }
+
+/// Whether two programs' sheets can share one piece of paper: they can when
+/// every field matches and the result still fits, which `sheet_fit` measures
+/// at render time. Phase 5 owns the decision; the value is declared here so
+/// the interface is complete.
+typedef PrintAffinity = ({
+  ReplacementCadence replacement,
+  PrintAudience audience,
+  PrintRowAxis rowAxis,
+});
+
+/// Everything a type needs to derive one emission, already decoded.
+///
+/// [content] is deliberately untyped: the registry resolves a definition from
+/// a string that only exists at runtime, so no generic parameter survives the
+/// lookup — Dart's covariant generics would make `ProgramTypeDefinition<Week>`
+/// pass as `ProgramTypeDefinition<Object?>` and then fail inside the call. The
+/// type that owns the id owns the cast, and it is the only code that can do it
+/// correctly. Decoded rather than raw JSON because these contexts are built in
+/// providers that rebuild on every keystroke.
+class ProgramContext {
+  final String programId;
+
+  /// ISO `yyyy-MM-dd` the emission is anchored to. For `mwb-s140` this is the
+  /// week's Monday (`programs.weekStart`); a monthly type anchors to its first
+  /// day. Empty when the program's date could not be resolved.
+  final String anchorDate;
+
+  final WeekType weekType;
+
+  /// The type's own decoded content snapshot — a `Week` for `mwb-s140`.
+  final Object? content;
+
+  final int startMinutes;
+  final int durationMinutes;
+  final bool auxRoom;
+
+  const ProgramContext({
+    required this.programId,
+    required this.anchorDate,
+    required this.weekType,
+    required this.content,
+    required this.startMinutes,
+    required this.durationMinutes,
+    required this.auxRoom,
+  });
+}
+
+/// One program type, resolved from [id].
+abstract interface class ProgramTypeDefinition {
+  /// Stable, stored in `programs.programTypeId`. See `ProgramTypeIds`.
+  String get id;
+
+  Cadence get cadence;
+
+  /// The days this emission covers, for `programs.periodStart`/`periodEnd`.
+  DateRange periodOf(ProgramContext c);
+
+  List<PositionSeed> get catalogSeed;
+
+  List<ProgramSlot> buildSlots(ProgramContext c);
+
+  ProgramLayout buildLayout(ProgramContext c);
+
+  PrintAffinity get printAffinity;
+}
+
+/// Resolves a stored `programTypeId` to the code that understands it.
+///
+/// **An unknown id returns null and never throws.** The id comes out of the
+/// database, and a congregation syncing from a peer on a newer Agora will
+/// store one this build has never heard of. Those programs render a read-only
+/// placeholder (docs/DATA_ARCHITECTURE.md §2); an exception here would take
+/// the whole editor down over a row the user did not ask for.
+class ProgramTypeRegistry {
+  final Map<String, ProgramTypeDefinition> _byId;
+
+  ProgramTypeRegistry(Iterable<ProgramTypeDefinition> definitions)
+    : this._(definitions.toList(growable: false));
+
+  // Materialised once: a lazy iterable read twice can come back empty, and the
+  // duplicate check below is the second read.
+  ProgramTypeRegistry._(List<ProgramTypeDefinition> definitions)
+    : _byId = {for (final d in definitions) d.id: d} {
+    // The list is hand-maintained, which is the shape every defect on this
+    // branch has taken so far. A duplicate would silently shadow one of the
+    // two definitions; this is construction time, not a data path, so it is
+    // safe to be loud about it.
+    final ids = [for (final d in definitions) d.id];
+    if (ids.length != ids.toSet().length) {
+      throw ArgumentError('Two program types claim the same id: $ids');
+    }
+  }
+
+  ProgramTypeDefinition? resolve(String programTypeId) => _byId[programTypeId];
+
+  bool knows(String programTypeId) => _byId.containsKey(programTypeId);
+
+  Iterable<ProgramTypeDefinition> get all => _byId.values;
+}
