@@ -283,7 +283,11 @@
   .bento-hero,
   .bento-heading,
   .bento-copy { grid-template-columns: 5fr 6fr; }
-  .bento-hero { gap: var(--s32); }
+  /* The hero's artifact gets a wider share than the panels below it do. The
+   * montage draws two devices inside its column, so every point of width it
+   * gains is split between them — it is the one place on the page where the
+   * art is carrying detail the reader is meant to resolve, not decorating. */
+  .bento-hero { grid-template-columns: 5fr 7fr; gap: var(--s32); }
   .bento-heading > .cell:first-child,
   .bento-copy > .cell:first-child { padding-right: var(--s20); }
 
@@ -307,7 +311,7 @@
  * still share theirs with each other — and buys the fold. The right edge, the
  * one every section and the header line up on, does not move. */
 @media (min-width: 1081px) {
-  .bento-hero { grid-template-columns: 4fr 6fr; }
+  .bento-hero { grid-template-columns: 4fr 7fr; }
 }
 
 /* ---- the section header, used by every section ------------------------- */
@@ -649,7 +653,7 @@
 .shot {
   --pick: var(--shot-phone-light);
   --pick-dark: var(--shot-phone-dark);
-  aspect-ratio: 620 / 730;
+  aspect-ratio: 620 / 872;
   width: 100%;
   background-image: var(--pick);
   background-position: center;
@@ -661,7 +665,7 @@
   .shot {
     --pick: var(--shot-tablet-light);
     --pick-dark: var(--shot-tablet-dark);
-    aspect-ratio: 560 / 326;
+    aspect-ratio: 560 / 388;
   }
   /* The art is shorter than the copy beside it once the columns split, and a
    * device sitting on the headline's baseline reads as a caption to it. */
@@ -672,7 +676,7 @@
   .shot {
     --pick: var(--shot-desk-light);
     --pick-dark: var(--shot-desk-dark);
-    aspect-ratio: 740 / 465;
+    aspect-ratio: 740 / 609;
   }
 }
 
@@ -703,6 +707,32 @@
   }
 }
 
+/* And a third tier, for the same reason .program has one: the montage draws
+ * two devices inside the column, so each screen gets about a third of it and
+ * the interface inside is what the resampling eats first. Nothing here can
+ * make that interface larger; this only keeps it sharp on a display that can
+ * resolve it. */
+@media (min-resolution: 3dppx), (-webkit-min-device-pixel-ratio: 3) {
+  .shot {
+    --pick: var(--shot-phone-light-3x);
+    --pick-dark: var(--shot-phone-dark-3x);
+  }
+
+  @media (min-width: 721px) {
+    .shot {
+      --pick: var(--shot-tablet-light-3x);
+      --pick-dark: var(--shot-tablet-dark-3x);
+    }
+  }
+
+  @media (min-width: 1081px) {
+    .shot {
+      --pick: var(--shot-desk-light-3x);
+      --pick-dark: var(--shot-desk-dark-3x);
+    }
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .shot { background-image: var(--pick-dark); }
 }
@@ -729,7 +759,7 @@
 .program {
   --pick: var(--program-light);
   --pick-dark: var(--program-dark);
-  aspect-ratio: 400 / 782;
+  aspect-ratio: 400 / 741;
   width: min(100%, 400px);
   margin-inline: auto;
   background-image: var(--pick);

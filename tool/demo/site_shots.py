@@ -22,7 +22,9 @@ import tempfile
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-MOCKUPS = ROOT / "build/demo/mockups"
+MOCKUPS = ROOT / "build/demo/mockups-flat"
+# Crop, reduce and encode in one libvips pass. See the comment in the script.
+ENCODER = ROOT / "build/demo/flat/webp.mjs"
 OUT = ROOT / "site/media"
 
 # What the page draws, and the widest CSS pixel width it draws it at. The key
@@ -33,14 +35,14 @@ OUT = ROOT / "site/media"
 # column is 6/11 of the measure above 721px, and the whole measure below it.
 # The program is a single iPad with the preview panel open, which is the only
 # capture that holds the app and its output in one frame.
-# The last field is the densities it ships at. The program gets a third
-# because it is the one piece anybody tries to *read*: a phone fits a whole
-# letter page into its width, so the rows land at about five CSS pixels, and
-# five sharp pixels are legible where five soft ones are mush.
+# The last field is the densities it ships at. Every slot goes to three: a
+# hero draws two devices inside 620 CSS pixels, so each screen lands at about
+# 250 of them and the interface inside is the first thing to turn to mush.
+# Only a 3x display ever asks for the third file.
 SLOTS = {
-    "hero-phone": ("montage-transparent/phones-duo", 620, (1, 2)),
-    "hero-tablet": ("montage-transparent/turned", 560, (1, 2)),
-    "hero-desk": ("montage-transparent/companion", 740, (1, 2)),
+    "hero-phone": ("montage-transparent/phones-duo", 620, (1, 2, 3)),
+    "hero-tablet": ("montage-transparent/turned", 560, (1, 2, 3)),
+    "hero-desk": ("montage-transparent/companion", 740, (1, 2, 3)),
     "program": ("transparent/iphone17-pro-max/editorPreview", 400, (1, 2, 3)),
 }
 
@@ -48,10 +50,11 @@ LOCALES = ("es", "en")
 THEMES = ("light", "dark")
 
 # The frame holds real interface text, some of it a few pixels tall once
-# resized, and WebP spends its bits on flat areas first. The 1x file is drawn
-# at its own size so it carries the whole burden; the 2x one is downsampled by
-# the browser before anyone sees it, which hides a good deal.
-QUALITY = {1: 90, 2: 80, 3: 74}
+# resized, and WebP spends its bits on flat areas first — text is what it
+# drops. High enough that the encoder is no longer the weakest link in the
+# chain; the montage above it is now oversampled, so anything the encoder
+# throws away here is thrown away for good.
+QUALITY = {1: 96, 2: 93, 3: 90}
 
 # Alpha above this counts as art. 2 rather than 0 keeps the drop shadow, which
 # is what makes the devices look like they are floating rather than pasted, and
@@ -138,8 +141,8 @@ def art_box(src: pathlib.Path, tmp: pathlib.Path) -> tuple[float, float, float, 
 
 
 def main() -> None:
-    if not shutil.which("cwebp"):
-        sys.exit("cwebp is missing — brew install webp")
+    if not ENCODER.exists():
+        sys.exit(f"missing {ENCODER.relative_to(ROOT)} — run `npm install` beside it")
 
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -181,11 +184,10 @@ def main() -> None:
                     suffix = "" if density == 1 else f"@{density}x"
                     dst = OUT / f"{slot}-{locale}-{theme}{suffix}.webp"
                     subprocess.run(
-                        ["cwebp", "-quiet", "-q", str(QUALITY[density]),
-                         "-m", "6", "-alpha_q", "95", "-sharp_yuv",
-                         "-crop", str(x), str(y), str(w), str(h),
-                         "-resize", str(out_w), str(out_h),
-                         str(src), "-o", str(dst)],
+                        ["node", str(ENCODER), str(src),
+                         str(x), str(y), str(w), str(h),
+                         str(out_w), str(out_h), str(QUALITY[density]),
+                         str(dst)],
                         check=True,
                     )
                     kb = dst.stat().st_size / 1024

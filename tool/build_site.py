@@ -77,7 +77,7 @@ SHEETS = {
 }
 ORIGIN = "https://agora-vnevarezt.web.app"
 
-# The hero art: one montage per device class, at two densities, rendered into
+# The hero art: one montage per device class, at three densities, rendered into
 # site/media/ by tool/demo/site_shots.py. Named here rather than in the
 # stylesheet because the shot has interface text in it, so it differs per
 # locale, and there is one landing.css for every locale.
@@ -154,7 +154,7 @@ def render_shot(locale: str, alt: str) -> str:
         f"url({shot_url(slot, locale, theme, d)});"
         for slot in SHOT_SLOTS
         for theme in ("light", "dark")
-        for d in (1, 2)
+        for d in (1, 2, 3)
     )
     return f'<div class="shot" role="img" aria-label="{alt}" style="{props}"></div>'
 
@@ -196,7 +196,7 @@ def shot_preload(locale: str) -> str:
     for slot, width in SHOT_SLOTS.items():
         for theme in ("light", "dark"):
             srcset = ", ".join(
-                f"{shot_url(slot, locale, theme, d)} {d}x" for d in (1, 2)
+                f"{shot_url(slot, locale, theme, d)} {d}x" for d in (1, 2, 3)
             )
             links.append(
                 f'<link rel="preload" as="image" fetchpriority="high" '
