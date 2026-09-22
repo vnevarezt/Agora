@@ -50,8 +50,12 @@ class DateRange {
 class ProgramSlot {
   /// Stable within the program. For `mwb-s140` this is already
   /// [ProgramRow.id] (`te0`, `se1`) — the schedule has always had slot
-  /// identity, so nothing here invents it. The one addition is the hall: a row
-  /// with an auxiliary-room parallel is two slots, and they need two keys.
+  /// identity, so nothing here invents it.
+  ///
+  /// **Not unique on its own.** A row with an auxiliary-room parallel is two
+  /// slots sharing this key, told apart by [hall]. The pair is the identity,
+  /// and it is the same pair `assignments` is keyed by, so a derived slot
+  /// resolves to its stored row without translation.
   final String slotKey;
 
   /// The meeting both this slot and every other program's slot for the same

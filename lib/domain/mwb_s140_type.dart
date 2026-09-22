@@ -20,11 +20,6 @@ import 'schedule_rules.dart';
 /// header. The key is the one the editor and the PDF have always used.
 const chairmanSlotKey = 'chairman';
 
-/// Appended to a row's id for its parallel slot in the auxiliary room. The row
-/// id alone cannot say which hall it means — `Assignments` keeps the two in
-/// separate maps, and a flat list of slots has no such split.
-const auxSlotSuffix = ':aux';
-
 /// Position keys for the posts this program fills, seeded into the
 /// configurable catalogue in phase 2. Stable: they are stored.
 const positionChairman = 'chairman';
@@ -95,7 +90,7 @@ final class MwbS140Type implements ProgramTypeDefinition {
           ),
         if (row.auxSlots > 0)
           ProgramSlot(
-            slotKey: '${row.id}$auxSlotSuffix',
+            slotKey: row.id,
             positionKey: _positionKeyFor(row),
             hall: Hall.aux,
             capacityMin: 1,

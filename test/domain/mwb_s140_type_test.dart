@@ -168,16 +168,16 @@ void main() {
       expect(slots.first.capacityMax, 1);
     });
 
-    // ProgramRow.id has always been the slot key. The hall is the only thing
-    // it cannot say, because Assignments keeps the two in separate maps.
+    // ProgramRow.id has always been the slot key, and it stays the whole key:
+    // the hall rides beside it, the way `assignments` stores the pair.
     test('an aux-eligible row yields a second slot in the other hall', () {
-      final slots = _type.buildSlots(_context());
-      final reading = slots.firstWhere((s) => s.slotKey == 'te2');
-      final aux = slots.firstWhere((s) => s.slotKey == 'te2$auxSlotSuffix');
+      final pair = _type
+          .buildSlots(_context())
+          .where((s) => s.slotKey == 'te2')
+          .toList();
 
-      expect(reading.hall, Hall.main);
-      expect(aux.hall, Hall.aux);
-      expect(aux.positionKey, reading.positionKey);
+      expect(pair.map((s) => s.hall), [Hall.main, Hall.aux]);
+      expect(pair.map((s) => s.positionKey).toSet(), hasLength(1));
     });
 
     test('the student pair holds two names and is usable with one', () {
