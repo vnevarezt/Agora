@@ -4107,6 +4107,754 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
   }
 }
 
+class $PositionsTable extends Positions
+    with TableInfo<$PositionsTable, Position> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PositionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hlcMeta = const VerificationMeta('hlc');
+  @override
+  late final GeneratedColumn<String> hlc = GeneratedColumn<String>(
+    'hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _congregationIdMeta = const VerificationMeta(
+    'congregationId',
+  );
+  @override
+  late final GeneratedColumn<String> congregationId = GeneratedColumn<String>(
+    'congregation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES congregations (id)',
+    ),
+  );
+  static const VerificationMeta _programTypeIdMeta = const VerificationMeta(
+    'programTypeId',
+  );
+  @override
+  late final GeneratedColumn<String> programTypeId = GeneratedColumn<String>(
+    'program_type_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 60,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _departmentMeta = const VerificationMeta(
+    'department',
+  );
+  @override
+  late final GeneratedColumn<String> department = GeneratedColumn<String>(
+    'department',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _minPerMeetingMeta = const VerificationMeta(
+    'minPerMeeting',
+  );
+  @override
+  late final GeneratedColumn<int> minPerMeeting = GeneratedColumn<int>(
+    'min_per_meeting',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _maxPerMeetingMeta = const VerificationMeta(
+    'maxPerMeeting',
+  );
+  @override
+  late final GeneratedColumn<int> maxPerMeeting = GeneratedColumn<int>(
+    'max_per_meeting',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PositionAppliesTo, String>
+  appliesTo = GeneratedColumn<String>(
+    'applies_to',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('both'),
+  ).withConverter<PositionAppliesTo>($PositionsTable.$converterappliesTo);
+  @override
+  late final GeneratedColumnWithTypeConverter<Role?, String> requiresPrivilege =
+      GeneratedColumn<String>(
+        'requires_privilege',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<Role?>($PositionsTable.$converterrequiresPrivilegen);
+  @override
+  late final GeneratedColumnWithTypeConverter<SlotTarget, String> targetKind =
+      GeneratedColumn<String>(
+        'target_kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('person'),
+      ).withConverter<SlotTarget>($PositionsTable.$convertertargetKind);
+  @override
+  late final GeneratedColumnWithTypeConverter<PositionRotation, String>
+  rotation = GeneratedColumn<String>(
+    'rotation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('rotate'),
+  ).withConverter<PositionRotation>($PositionsTable.$converterrotation);
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _sortIndexMeta = const VerificationMeta(
+    'sortIndex',
+  );
+  @override
+  late final GeneratedColumn<int> sortIndex = GeneratedColumn<int>(
+    'sort_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    hlc,
+    congregationId,
+    programTypeId,
+    key,
+    name,
+    department,
+    minPerMeeting,
+    maxPerMeeting,
+    appliesTo,
+    requiresPrivilege,
+    targetKind,
+    rotation,
+    active,
+    sortIndex,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'positions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Position> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('hlc')) {
+      context.handle(
+        _hlcMeta,
+        hlc.isAcceptableOrUnknown(data['hlc']!, _hlcMeta),
+      );
+    }
+    if (data.containsKey('congregation_id')) {
+      context.handle(
+        _congregationIdMeta,
+        congregationId.isAcceptableOrUnknown(
+          data['congregation_id']!,
+          _congregationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_congregationIdMeta);
+    }
+    if (data.containsKey('program_type_id')) {
+      context.handle(
+        _programTypeIdMeta,
+        programTypeId.isAcceptableOrUnknown(
+          data['program_type_id']!,
+          _programTypeIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_programTypeIdMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('department')) {
+      context.handle(
+        _departmentMeta,
+        department.isAcceptableOrUnknown(data['department']!, _departmentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_departmentMeta);
+    }
+    if (data.containsKey('min_per_meeting')) {
+      context.handle(
+        _minPerMeetingMeta,
+        minPerMeeting.isAcceptableOrUnknown(
+          data['min_per_meeting']!,
+          _minPerMeetingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_per_meeting')) {
+      context.handle(
+        _maxPerMeetingMeta,
+        maxPerMeeting.isAcceptableOrUnknown(
+          data['max_per_meeting']!,
+          _maxPerMeetingMeta,
+        ),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    }
+    if (data.containsKey('sort_index')) {
+      context.handle(
+        _sortIndexMeta,
+        sortIndex.isAcceptableOrUnknown(data['sort_index']!, _sortIndexMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Position map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Position(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      congregationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}congregation_id'],
+      )!,
+      programTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}program_type_id'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      department: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}department'],
+      )!,
+      sortIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_index'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      minPerMeeting: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}min_per_meeting'],
+      )!,
+      maxPerMeeting: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_per_meeting'],
+      )!,
+      appliesTo: $PositionsTable.$converterappliesTo.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}applies_to'],
+        )!,
+      ),
+      requiresPrivilege: $PositionsTable.$converterrequiresPrivilegen.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}requires_privilege'],
+        ),
+      ),
+      targetKind: $PositionsTable.$convertertargetKind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}target_kind'],
+        )!,
+      ),
+      rotation: $PositionsTable.$converterrotation.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}rotation'],
+        )!,
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      hlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hlc'],
+      ),
+    );
+  }
+
+  @override
+  $PositionsTable createAlias(String alias) {
+    return $PositionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<PositionAppliesTo, String, String>
+  $converterappliesTo = const EnumNameConverter<PositionAppliesTo>(
+    PositionAppliesTo.values,
+  );
+  static JsonTypeConverter2<Role, String, String> $converterrequiresPrivilege =
+      const EnumNameConverter<Role>(Role.values);
+  static JsonTypeConverter2<Role?, String?, String?>
+  $converterrequiresPrivilegen = JsonTypeConverter2.asNullable(
+    $converterrequiresPrivilege,
+  );
+  static JsonTypeConverter2<SlotTarget, String, String> $convertertargetKind =
+      const EnumNameConverter<SlotTarget>(SlotTarget.values);
+  static JsonTypeConverter2<PositionRotation, String, String>
+  $converterrotation = const EnumNameConverter<PositionRotation>(
+    PositionRotation.values,
+  );
+}
+
+class PositionsCompanion extends UpdateCompanion<Position> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String?> hlc;
+  final Value<String> congregationId;
+  final Value<String> programTypeId;
+  final Value<String> key;
+  final Value<String?> name;
+  final Value<String> department;
+  final Value<int> minPerMeeting;
+  final Value<int> maxPerMeeting;
+  final Value<PositionAppliesTo> appliesTo;
+  final Value<Role?> requiresPrivilege;
+  final Value<SlotTarget> targetKind;
+  final Value<PositionRotation> rotation;
+  final Value<bool> active;
+  final Value<int> sortIndex;
+  final Value<int> rowid;
+  const PositionsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    this.congregationId = const Value.absent(),
+    this.programTypeId = const Value.absent(),
+    this.key = const Value.absent(),
+    this.name = const Value.absent(),
+    this.department = const Value.absent(),
+    this.minPerMeeting = const Value.absent(),
+    this.maxPerMeeting = const Value.absent(),
+    this.appliesTo = const Value.absent(),
+    this.requiresPrivilege = const Value.absent(),
+    this.targetKind = const Value.absent(),
+    this.rotation = const Value.absent(),
+    this.active = const Value.absent(),
+    this.sortIndex = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PositionsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.hlc = const Value.absent(),
+    required String congregationId,
+    required String programTypeId,
+    required String key,
+    this.name = const Value.absent(),
+    required String department,
+    this.minPerMeeting = const Value.absent(),
+    this.maxPerMeeting = const Value.absent(),
+    this.appliesTo = const Value.absent(),
+    this.requiresPrivilege = const Value.absent(),
+    this.targetKind = const Value.absent(),
+    this.rotation = const Value.absent(),
+    this.active = const Value.absent(),
+    this.sortIndex = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       congregationId = Value(congregationId),
+       programTypeId = Value(programTypeId),
+       key = Value(key),
+       department = Value(department);
+  static Insertable<Position> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? hlc,
+    Expression<String>? congregationId,
+    Expression<String>? programTypeId,
+    Expression<String>? key,
+    Expression<String>? name,
+    Expression<String>? department,
+    Expression<int>? minPerMeeting,
+    Expression<int>? maxPerMeeting,
+    Expression<String>? appliesTo,
+    Expression<String>? requiresPrivilege,
+    Expression<String>? targetKind,
+    Expression<String>? rotation,
+    Expression<bool>? active,
+    Expression<int>? sortIndex,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (hlc != null) 'hlc': hlc,
+      if (congregationId != null) 'congregation_id': congregationId,
+      if (programTypeId != null) 'program_type_id': programTypeId,
+      if (key != null) 'key': key,
+      if (name != null) 'name': name,
+      if (department != null) 'department': department,
+      if (minPerMeeting != null) 'min_per_meeting': minPerMeeting,
+      if (maxPerMeeting != null) 'max_per_meeting': maxPerMeeting,
+      if (appliesTo != null) 'applies_to': appliesTo,
+      if (requiresPrivilege != null) 'requires_privilege': requiresPrivilege,
+      if (targetKind != null) 'target_kind': targetKind,
+      if (rotation != null) 'rotation': rotation,
+      if (active != null) 'active': active,
+      if (sortIndex != null) 'sort_index': sortIndex,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PositionsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String?>? hlc,
+    Value<String>? congregationId,
+    Value<String>? programTypeId,
+    Value<String>? key,
+    Value<String?>? name,
+    Value<String>? department,
+    Value<int>? minPerMeeting,
+    Value<int>? maxPerMeeting,
+    Value<PositionAppliesTo>? appliesTo,
+    Value<Role?>? requiresPrivilege,
+    Value<SlotTarget>? targetKind,
+    Value<PositionRotation>? rotation,
+    Value<bool>? active,
+    Value<int>? sortIndex,
+    Value<int>? rowid,
+  }) {
+    return PositionsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      hlc: hlc ?? this.hlc,
+      congregationId: congregationId ?? this.congregationId,
+      programTypeId: programTypeId ?? this.programTypeId,
+      key: key ?? this.key,
+      name: name ?? this.name,
+      department: department ?? this.department,
+      minPerMeeting: minPerMeeting ?? this.minPerMeeting,
+      maxPerMeeting: maxPerMeeting ?? this.maxPerMeeting,
+      appliesTo: appliesTo ?? this.appliesTo,
+      requiresPrivilege: requiresPrivilege ?? this.requiresPrivilege,
+      targetKind: targetKind ?? this.targetKind,
+      rotation: rotation ?? this.rotation,
+      active: active ?? this.active,
+      sortIndex: sortIndex ?? this.sortIndex,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (hlc.present) {
+      map['hlc'] = Variable<String>(hlc.value);
+    }
+    if (congregationId.present) {
+      map['congregation_id'] = Variable<String>(congregationId.value);
+    }
+    if (programTypeId.present) {
+      map['program_type_id'] = Variable<String>(programTypeId.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (department.present) {
+      map['department'] = Variable<String>(department.value);
+    }
+    if (minPerMeeting.present) {
+      map['min_per_meeting'] = Variable<int>(minPerMeeting.value);
+    }
+    if (maxPerMeeting.present) {
+      map['max_per_meeting'] = Variable<int>(maxPerMeeting.value);
+    }
+    if (appliesTo.present) {
+      map['applies_to'] = Variable<String>(
+        $PositionsTable.$converterappliesTo.toSql(appliesTo.value),
+      );
+    }
+    if (requiresPrivilege.present) {
+      map['requires_privilege'] = Variable<String>(
+        $PositionsTable.$converterrequiresPrivilegen.toSql(
+          requiresPrivilege.value,
+        ),
+      );
+    }
+    if (targetKind.present) {
+      map['target_kind'] = Variable<String>(
+        $PositionsTable.$convertertargetKind.toSql(targetKind.value),
+      );
+    }
+    if (rotation.present) {
+      map['rotation'] = Variable<String>(
+        $PositionsTable.$converterrotation.toSql(rotation.value),
+      );
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (sortIndex.present) {
+      map['sort_index'] = Variable<int>(sortIndex.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PositionsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('hlc: $hlc, ')
+          ..write('congregationId: $congregationId, ')
+          ..write('programTypeId: $programTypeId, ')
+          ..write('key: $key, ')
+          ..write('name: $name, ')
+          ..write('department: $department, ')
+          ..write('minPerMeeting: $minPerMeeting, ')
+          ..write('maxPerMeeting: $maxPerMeeting, ')
+          ..write('appliesTo: $appliesTo, ')
+          ..write('requiresPrivilege: $requiresPrivilege, ')
+          ..write('targetKind: $targetKind, ')
+          ..write('rotation: $rotation, ')
+          ..write('active: $active, ')
+          ..write('sortIndex: $sortIndex, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class _$PositionInsertable implements Insertable<Position> {
+  Position _object;
+  _$PositionInsertable(this._object);
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    return PositionsCompanion(
+      id: Value(_object.id),
+      createdAt: Value(_object.createdAt),
+      updatedAt: Value(_object.updatedAt),
+      deletedAt: Value(_object.deletedAt),
+      hlc: Value(_object.hlc),
+      congregationId: Value(_object.congregationId),
+      programTypeId: Value(_object.programTypeId),
+      key: Value(_object.key),
+      name: Value(_object.name),
+      department: Value(_object.department),
+      minPerMeeting: Value(_object.minPerMeeting),
+      maxPerMeeting: Value(_object.maxPerMeeting),
+      appliesTo: Value(_object.appliesTo),
+      requiresPrivilege: Value(_object.requiresPrivilege),
+      targetKind: Value(_object.targetKind),
+      rotation: Value(_object.rotation),
+      active: Value(_object.active),
+      sortIndex: Value(_object.sortIndex),
+    ).toColumns(false);
+  }
+}
+
+extension PositionToInsertable on Position {
+  _$PositionInsertable toInsertable() {
+    return _$PositionInsertable(this);
+  }
+}
+
 class $AssignmentRowsTable extends AssignmentRows
     with TableInfo<$AssignmentRowsTable, AssignmentRecord> {
   @override
@@ -5550,6 +6298,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PersonAbsencesTable personAbsences = $PersonAbsencesTable(this);
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $ProgramsTable programs = $ProgramsTable(this);
+  late final $PositionsTable positions = $PositionsTable(this);
   late final $AssignmentRowsTable assignmentRows = $AssignmentRowsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
@@ -5573,6 +6322,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'programs_project_idx',
     'CREATE INDEX programs_project_idx ON programs (project_id)',
   );
+  late final Index positionsCongregationIdx = Index(
+    'positions_congregation_idx',
+    'CREATE INDEX positions_congregation_idx ON positions (congregation_id)',
+  );
   late final Index assignmentsProgramIdx = Index(
     'assignments_program_idx',
     'CREATE INDEX assignments_program_idx ON assignments (program_id)',
@@ -5590,6 +6343,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     personAbsences,
     projects,
     programs,
+    positions,
     assignmentRows,
     outbox,
     syncState,
@@ -5598,6 +6352,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     personAbsencesPersonIdx,
     projectsCongregationIdx,
     programsProjectIdx,
+    positionsCongregationIdx,
     assignmentsProgramIdx,
   ];
   @override
@@ -5692,6 +6447,24 @@ final class $$CongregationsTableReferences
     ).filter((f) => f.congregationId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_projectsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PositionsTable, List<Position>>
+  _positionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.positions,
+    aliasName: 'congregations__id__positions__congregation_id',
+  );
+
+  $$PositionsTableProcessedTableManager get positionsRefs {
+    final manager = $$PositionsTableTableManager(
+      $_db,
+      $_db.positions,
+    ).filter((f) => f.congregationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_positionsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5818,6 +6591,31 @@ class $$CongregationsTableFilterComposer
           }) => $$ProjectsTableFilterComposer(
             $db: $db,
             $table: $db.projects,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> positionsRefs(
+    Expression<bool> Function($$PositionsTableFilterComposer f) f,
+  ) {
+    final $$PositionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.positions,
+      getReferencedColumn: (t) => t.congregationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PositionsTableFilterComposer(
+            $db: $db,
+            $table: $db.positions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5995,6 +6793,31 @@ class $$CongregationsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> positionsRefs<T extends Object>(
+    Expression<T> Function($$PositionsTableAnnotationComposer a) f,
+  ) {
+    final $$PositionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.positions,
+      getReferencedColumn: (t) => t.congregationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PositionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.positions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CongregationsTableTableManager
@@ -6014,6 +6837,7 @@ class $$CongregationsTableTableManager
             bool groupsRefs,
             bool peopleRefs,
             bool projectsRefs,
+            bool positionsRefs,
           })
         > {
   $$CongregationsTableTableManager(_$AppDatabase db, $CongregationsTable table)
@@ -6084,13 +6908,19 @@ class $$CongregationsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({groupsRefs = false, peopleRefs = false, projectsRefs = false}) {
+              ({
+                groupsRefs = false,
+                peopleRefs = false,
+                projectsRefs = false,
+                positionsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (groupsRefs) db.groups,
                     if (peopleRefs) db.people,
                     if (projectsRefs) db.projects,
+                    if (positionsRefs) db.positions,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -6158,6 +6988,27 @@ class $$CongregationsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (positionsRefs)
+                        await $_getPrefetchedData<
+                          CongregationRecord,
+                          $CongregationsTable,
+                          Position
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CongregationsTableReferences
+                              ._positionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CongregationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).positionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.congregationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6182,6 +7033,7 @@ typedef $$CongregationsTableProcessedTableManager =
         bool groupsRefs,
         bool peopleRefs,
         bool projectsRefs,
+        bool positionsRefs,
       })
     >;
 typedef $$GroupsTableCreateCompanionBuilder =
@@ -9139,6 +9991,589 @@ typedef $$ProgramsTableProcessedTableManager =
       ProgramRecord,
       PrefetchHooks Function({bool projectId, bool assignmentRowsRefs})
     >;
+typedef $$PositionsTableCreateCompanionBuilder =
+    PositionsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> hlc,
+      required String congregationId,
+      required String programTypeId,
+      required String key,
+      Value<String?> name,
+      required String department,
+      Value<int> minPerMeeting,
+      Value<int> maxPerMeeting,
+      Value<PositionAppliesTo> appliesTo,
+      Value<Role?> requiresPrivilege,
+      Value<SlotTarget> targetKind,
+      Value<PositionRotation> rotation,
+      Value<bool> active,
+      Value<int> sortIndex,
+      Value<int> rowid,
+    });
+typedef $$PositionsTableUpdateCompanionBuilder =
+    PositionsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String?> hlc,
+      Value<String> congregationId,
+      Value<String> programTypeId,
+      Value<String> key,
+      Value<String?> name,
+      Value<String> department,
+      Value<int> minPerMeeting,
+      Value<int> maxPerMeeting,
+      Value<PositionAppliesTo> appliesTo,
+      Value<Role?> requiresPrivilege,
+      Value<SlotTarget> targetKind,
+      Value<PositionRotation> rotation,
+      Value<bool> active,
+      Value<int> sortIndex,
+      Value<int> rowid,
+    });
+
+final class $$PositionsTableReferences
+    extends BaseReferences<_$AppDatabase, $PositionsTable, Position> {
+  $$PositionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CongregationsTable _congregationIdTable(_$AppDatabase db) => db
+      .congregations
+      .createAlias('positions__congregation_id__congregations__id');
+
+  $$CongregationsTableProcessedTableManager get congregationId {
+    final $_column = $_itemColumn<String>('congregation_id')!;
+
+    final manager = $$CongregationsTableTableManager(
+      $_db,
+      $_db.congregations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_congregationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PositionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PositionsTable> {
+  $$PositionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get programTypeId => $composableBuilder(
+    column: $table.programTypeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get minPerMeeting => $composableBuilder(
+    column: $table.minPerMeeting,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxPerMeeting => $composableBuilder(
+    column: $table.maxPerMeeting,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PositionAppliesTo, PositionAppliesTo, String>
+  get appliesTo => $composableBuilder(
+    column: $table.appliesTo,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Role?, Role, String> get requiresPrivilege =>
+      $composableBuilder(
+        column: $table.requiresPrivilege,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<SlotTarget, SlotTarget, String>
+  get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PositionRotation, PositionRotation, String>
+  get rotation => $composableBuilder(
+    column: $table.rotation,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortIndex => $composableBuilder(
+    column: $table.sortIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CongregationsTableFilterComposer get congregationId {
+    final $$CongregationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableFilterComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PositionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PositionsTable> {
+  $$PositionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hlc => $composableBuilder(
+    column: $table.hlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get programTypeId => $composableBuilder(
+    column: $table.programTypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get minPerMeeting => $composableBuilder(
+    column: $table.minPerMeeting,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxPerMeeting => $composableBuilder(
+    column: $table.maxPerMeeting,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appliesTo => $composableBuilder(
+    column: $table.appliesTo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get requiresPrivilege => $composableBuilder(
+    column: $table.requiresPrivilege,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetKind => $composableBuilder(
+    column: $table.targetKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rotation => $composableBuilder(
+    column: $table.rotation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortIndex => $composableBuilder(
+    column: $table.sortIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CongregationsTableOrderingComposer get congregationId {
+    final $$CongregationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PositionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PositionsTable> {
+  $$PositionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get hlc =>
+      $composableBuilder(column: $table.hlc, builder: (column) => column);
+
+  GeneratedColumn<String> get programTypeId => $composableBuilder(
+    column: $table.programTypeId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get department => $composableBuilder(
+    column: $table.department,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get minPerMeeting => $composableBuilder(
+    column: $table.minPerMeeting,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxPerMeeting => $composableBuilder(
+    column: $table.maxPerMeeting,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<PositionAppliesTo, String> get appliesTo =>
+      $composableBuilder(column: $table.appliesTo, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Role?, String> get requiresPrivilege =>
+      $composableBuilder(
+        column: $table.requiresPrivilege,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<SlotTarget, String> get targetKind =>
+      $composableBuilder(
+        column: $table.targetKind,
+        builder: (column) => column,
+      );
+
+  GeneratedColumnWithTypeConverter<PositionRotation, String> get rotation =>
+      $composableBuilder(column: $table.rotation, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get sortIndex =>
+      $composableBuilder(column: $table.sortIndex, builder: (column) => column);
+
+  $$CongregationsTableAnnotationComposer get congregationId {
+    final $$CongregationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.congregationId,
+      referencedTable: $db.congregations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CongregationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.congregations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PositionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PositionsTable,
+          Position,
+          $$PositionsTableFilterComposer,
+          $$PositionsTableOrderingComposer,
+          $$PositionsTableAnnotationComposer,
+          $$PositionsTableCreateCompanionBuilder,
+          $$PositionsTableUpdateCompanionBuilder,
+          (Position, $$PositionsTableReferences),
+          Position,
+          PrefetchHooks Function({bool congregationId})
+        > {
+  $$PositionsTableTableManager(_$AppDatabase db, $PositionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PositionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PositionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PositionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> hlc = const Value.absent(),
+                Value<String> congregationId = const Value.absent(),
+                Value<String> programTypeId = const Value.absent(),
+                Value<String> key = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String> department = const Value.absent(),
+                Value<int> minPerMeeting = const Value.absent(),
+                Value<int> maxPerMeeting = const Value.absent(),
+                Value<PositionAppliesTo> appliesTo = const Value.absent(),
+                Value<Role?> requiresPrivilege = const Value.absent(),
+                Value<SlotTarget> targetKind = const Value.absent(),
+                Value<PositionRotation> rotation = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> sortIndex = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PositionsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                congregationId: congregationId,
+                programTypeId: programTypeId,
+                key: key,
+                name: name,
+                department: department,
+                minPerMeeting: minPerMeeting,
+                maxPerMeeting: maxPerMeeting,
+                appliesTo: appliesTo,
+                requiresPrivilege: requiresPrivilege,
+                targetKind: targetKind,
+                rotation: rotation,
+                active: active,
+                sortIndex: sortIndex,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String?> hlc = const Value.absent(),
+                required String congregationId,
+                required String programTypeId,
+                required String key,
+                Value<String?> name = const Value.absent(),
+                required String department,
+                Value<int> minPerMeeting = const Value.absent(),
+                Value<int> maxPerMeeting = const Value.absent(),
+                Value<PositionAppliesTo> appliesTo = const Value.absent(),
+                Value<Role?> requiresPrivilege = const Value.absent(),
+                Value<SlotTarget> targetKind = const Value.absent(),
+                Value<PositionRotation> rotation = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> sortIndex = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PositionsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                hlc: hlc,
+                congregationId: congregationId,
+                programTypeId: programTypeId,
+                key: key,
+                name: name,
+                department: department,
+                minPerMeeting: minPerMeeting,
+                maxPerMeeting: maxPerMeeting,
+                appliesTo: appliesTo,
+                requiresPrivilege: requiresPrivilege,
+                targetKind: targetKind,
+                rotation: rotation,
+                active: active,
+                sortIndex: sortIndex,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$PositionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({congregationId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (congregationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.congregationId,
+                                referencedTable: $$PositionsTableReferences
+                                    ._congregationIdTable(db),
+                                referencedColumn: $$PositionsTableReferences
+                                    ._congregationIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PositionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PositionsTable,
+      Position,
+      $$PositionsTableFilterComposer,
+      $$PositionsTableOrderingComposer,
+      $$PositionsTableAnnotationComposer,
+      $$PositionsTableCreateCompanionBuilder,
+      $$PositionsTableUpdateCompanionBuilder,
+      (Position, $$PositionsTableReferences),
+      Position,
+      PrefetchHooks Function({bool congregationId})
+    >;
 typedef $$AssignmentRowsTableCreateCompanionBuilder =
     AssignmentRowsCompanion Function({
       required String id,
@@ -10083,6 +11518,8 @@ class $AppDatabaseManager {
       $$ProjectsTableTableManager(_db, _db.projects);
   $$ProgramsTableTableManager get programs =>
       $$ProgramsTableTableManager(_db, _db.programs);
+  $$PositionsTableTableManager get positions =>
+      $$PositionsTableTableManager(_db, _db.positions);
   $$AssignmentRowsTableTableManager get assignmentRows =>
       $$AssignmentRowsTableTableManager(_db, _db.assignmentRows);
   $$OutboxTableTableManager get outbox =>

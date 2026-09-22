@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/program_type.dart';
 import '../../models/group.dart';
 import '../../models/person.dart';
+import '../../models/position.dart';
 import '../../models/week_type.dart';
 import '../../models/hall.dart';
 import 'converters.dart';
@@ -14,6 +16,7 @@ import 'tables/groups.dart';
 import 'tables/outbox.dart';
 import 'tables/people.dart';
 import 'tables/person_absences.dart';
+import 'tables/positions.dart';
 import 'tables/programs.dart';
 import 'tables/projects.dart';
 
@@ -44,6 +47,14 @@ part 'app_database.g.dart';
 ///   v7: field service groups (design doc §4) — new `groups` table and the
 ///       membership columns on `people`. Additive: existing people keep a
 ///       null `group_id`, which the UI shows as "no group".
+///   v8: phase 1 of the multi-program work — `programs.period_start`,
+///       `period_end` and `revision`. The period is backfilled from
+///       `week_start` rather than left null, so no consumer carries a
+///       "derive it when missing" fallback.
+///   v9: phase 2 — the `positions` table, a congregation's own catalogue of
+///       posts. Additive and empty: nothing is seeded by the migration,
+///       because the seed belongs to whoever enables a program type and has
+///       to stay idempotent against a catalogue the congregation has pruned.
 @DriftDatabase(
   tables: [
     Congregations,
@@ -52,6 +63,7 @@ part 'app_database.g.dart';
     PersonAbsences,
     Projects,
     Programs,
+    Positions,
     AssignmentRows,
     Outbox,
     SyncState,
@@ -71,7 +83,7 @@ class AppDatabase extends _$AppDatabase {
   final String defaultCongregationName;
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +112,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) await _migrateV5ToV6(m);
       if (from < 7) await _migrateV6ToV7(m);
       if (from < 8) await _migrateV7ToV8(m);
+      if (from < 9) await _migrateV8ToV9(m);
     },
     beforeOpen: (details) async {
       // Runs after migrations: soft deletes make FK violations rare, but
@@ -123,6 +136,7 @@ class AppDatabase extends _$AppDatabase {
     await m.createTable(personAbsences);
     await m.createTable(projects);
     await m.createTable(programs);
+    await m.createTable(positions);
     await m.createTable(assignmentRows);
     await m.createTable(outbox);
     await m.createTable(syncState);
@@ -131,6 +145,7 @@ class AppDatabase extends _$AppDatabase {
     await m.createIndex(personAbsencesPersonIdx);
     await m.createIndex(projectsCongregationIdx);
     await m.createIndex(programsProjectIdx);
+    await m.createIndex(positionsCongregationIdx);
     await m.createIndex(assignmentsProgramIdx);
 
     final rows = await customSelect('SELECT * FROM participants').get();
@@ -271,5 +286,17 @@ class AppDatabase extends _$AppDatabase {
       "UPDATE programs SET period_start = week_start, "
       "period_end = date(week_start, '+6 days') WHERE week_start IS NOT NULL",
     );
+  }
+
+  /// v8 -> v9 (phase 2): the position catalogue. Additive, and deliberately
+  /// EMPTY — no congregation gets a seeded catalogue out of this.
+  ///
+  /// Seeding belongs to whoever enables a program type, because it has to be
+  /// idempotent against a catalogue the congregation has already pruned: a
+  /// congregation that removed `video` must not get it back. A migration runs
+  /// once per database and cannot make that promise for the next open.
+  Future<void> _migrateV8ToV9(Migrator m) async {
+    await m.createTable(positions);
+    await m.createIndex(positionsCongregationIdx);
   }
 }

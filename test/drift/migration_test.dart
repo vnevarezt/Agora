@@ -10,6 +10,7 @@
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
+import 'package:agora/domain/program_type.dart';
 import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/models/week_type.dart';
@@ -23,19 +24,22 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
-  // The two enum-backed columns default to a spelled-out string, because the
+  // The enum-backed columns default to a spelled-out string, because the
   // schema dump re-emits that expression into generated code that cannot see
-  // the enum. These two lines are the coupling that spelling gives up: rename
-  // a value and the default silently stops matching what the column stores.
+  // the enum. These lines are the coupling that spelling gives up: rename a
+  // value and the default silently stops matching what the column stores.
   test('the spelled-out column defaults still name a real enum value', () {
     expect(GroupRole.member.name, 'member');
     expect(WeekType.normal.name, 'normal');
+    expect(PositionAppliesTo.both.name, 'both');
+    expect(SlotTarget.person.name, 'person');
+    expect(PositionRotation.rotate.name, 'rotate');
   });
 
   test('empty v1 migrates to a valid current schema', () async {
     final connection = await verifier.startAt(1);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
 
     // No participants → no auto-created congregation.
     expect(await db.select(db.congregations).get(), isEmpty);
@@ -61,7 +65,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
 
     // The skeleton program survives with NULL content (the snapshot
     // service fills it on first open) and the defaults in place.
@@ -104,7 +108,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
 
     // One congregation, named after the dominant spelling of the top group.
     final congs = await db.select(db.congregations).get();
@@ -162,7 +166,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
 
     // The cursor is untouched and the new column reads as "nothing was ever
     // skipped here" without any backfill.
@@ -190,7 +194,7 @@ void main() {
         schema.newConnection(),
         defaultCongregationName: 'Mi congregación',
       );
-      await verifier.migrateAndValidate(db, 8);
+      await verifier.migrateAndValidate(db, 9);
 
       final congs = await db.select(db.congregations).get();
       expect(congs.single.name, 'Mi congregación');
@@ -218,7 +222,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 8);
+    await verifier.migrateAndValidate(db, 9);
 
     final program = await db.select(db.programs).getSingle();
     // The localized label stays: it is still what the PDF prints, and it is
@@ -250,7 +254,7 @@ void main() {
     ''');
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 8);
+      await verifier.migrateAndValidate(db, 9);
 
       // The person survives, unassigned: "no group" is null, not a sentinel.
       final person = await db.select(db.people).getSingle();
@@ -293,7 +297,7 @@ void main() {
     ''');
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 8);
+      await verifier.migrateAndValidate(db, 9);
 
       final programs = {
         for (final p in await db.select(db.programs).get()) p.id: p,
@@ -315,4 +319,65 @@ void main() {
       await db.close();
     },
   );
+
+  test('v8 gains an empty positions catalogue, not a seeded one', () async {
+    final schema = await verifier.schemaAt(8);
+    schema.rawDatabase.execute('''
+      INSERT INTO congregations (id, name, number, color, settings_json,
+        created_at, updated_at)
+      VALUES ('c1', 'Norte', '', 1, '{}',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+    ''');
+
+    final db = AppDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 9);
+
+    // Seeding is not the migration's job: it has to stay idempotent against a
+    // catalogue the congregation has pruned, and a migration runs once.
+    expect(await db.select(db.positions).get(), isEmpty);
+
+    // The congregation it will hang off survived the upgrade.
+    expect((await db.select(db.congregations).getSingle()).id, 'c1');
+    await db.close();
+  });
+
+  // _migrateV1ToV2 returns early and Migrator.createTable always uses the
+  // CURRENT table shape, so the v1 path is supposed to get `positions` for
+  // free. "Supposed to" is how this branch's defects have started, so the
+  // column defaults are read back rather than assumed.
+  test('the v1 path gets the positions table at its current shape', () async {
+    final connection = await verifier.startAt(1);
+    final db = AppDatabase(connection);
+    await verifier.migrateAndValidate(db, 9);
+
+    await db
+        .into(db.congregations)
+        .insert(
+          CongregationsCompanion.insert(
+            id: 'c1',
+            name: 'Norte',
+            color: 1,
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        );
+    await db.customStatement(
+      "INSERT INTO positions (id, congregation_id, program_type_id, key, "
+      "department, sort_index, created_at, updated_at) "
+      "VALUES ('p1', 'c1', 'mwb-s140', 'chairman', 'midweek-meeting', 0, "
+      "'2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')",
+    );
+
+    final row = await db.select(db.positions).getSingle();
+    expect(row.appliesTo, PositionAppliesTo.both);
+    expect(row.targetKind, SlotTarget.person);
+    expect(row.rotation, PositionRotation.rotate);
+    expect(row.active, isTrue);
+    expect(row.minPerMeeting, 1);
+    expect(row.maxPerMeeting, 1);
+
+    // Not renamed yet, so the seed's translated label still wins.
+    expect(row.name, isNull);
+    await db.close();
+  });
 }
