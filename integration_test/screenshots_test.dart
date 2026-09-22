@@ -127,6 +127,31 @@ const _targets = <Target>[
     insets: (top: 0, bottom: 0),
     screens: _tabletScreens,
   ),
+  // Landing only — nothing here is uploaded to a store, and the sizes come
+  // from one measurement rather than from a device. The hero column is 638 CSS
+  // pixels wide and gives a tablet about 1029 device pixels on a 3x display.
+  // At ipad11-landscape's 1210 logical pixels that is 0.85 device pixels per
+  // logical pixel — under 1:1, which is what "the screenshots look blurry"
+  // actually is. Raising the dpr does not touch it: the reduction was already
+  // a clean 2.35x and reducing from 4x looks identical at this size. What
+  // moves it is the logical width, so this lays out at 880 — inside the tablet
+  // breakpoint, still both panels, 1.17 device pixels per logical pixel — and
+  // the ratio is the plate's screen hole to within a tenth of a percent, so
+  // nothing is stretched on the way in.
+  (
+    name: 'landing-tablet',
+    size: Size(3520, 2456), // 880x614 logical
+    dpr: 4.0,
+    insets: (top: 0, bottom: 0),
+    screens: _tabletScreens,
+  ),
+  (
+    name: 'landing-phone',
+    size: Size(2640, 5736), // 440x956 logical, the same as iphone17-pro-max
+    dpr: 6.0,
+    insets: (top: 300, bottom: 0), // the island, at twice the store dpr
+    screens: _phoneScreens,
+  ),
   (
     name: 'web-hero',
     size: Size(2880, 1800),
