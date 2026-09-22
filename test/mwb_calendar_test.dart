@@ -156,4 +156,26 @@ void main() {
       expect(issuesForWeekStart('7-13 DE JULIO'), isEmpty);
     });
   });
+
+  group('weekEndFor', () {
+    test('closes the week on the Sunday six days later', () {
+      expect(weekEndFor('2026-07-06'), '2026-07-12');
+    });
+
+    // The same pair the v7 -> v8 migration produces in SQL. If these two ever
+    // disagree, a row's period depends on whether it was migrated or written.
+    test('a week that spans a month end rolls over', () {
+      expect(weekEndFor('2026-06-29'), '2026-07-05');
+    });
+
+    test('a week that spans a year end rolls over', () {
+      expect(weekEndFor('2026-12-28'), '2027-01-03');
+    });
+
+    test('an unusable week start has no end', () {
+      expect(weekEndFor(''), isNull);
+      expect(weekEndFor('2026-07'), isNull);
+      expect(weekEndFor('nope'), isNull);
+    });
+  });
 }

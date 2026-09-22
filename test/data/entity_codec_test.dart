@@ -90,6 +90,40 @@ void main() {
     expect(encoded['contentLang'], 'E');
   });
 
+  test('a payload from a peer that predates v8 applies cleanly', () async {
+    await seedProject();
+
+    // No periodStart, no periodEnd, no revision. The first two are nullable
+    // and arrive null; revision is NOT nullable, so a missing one has to read
+    // as the column's default rather than throwing on the cast — one bad cast
+    // rejects the doc, and one rejected doc fails the whole batch.
+    await codec.apply(SyncEntity.program, 'pg1', {
+      ...v5Payload(),
+      'weekStart': '2026-07-06',
+    }, 'hlc1');
+
+    final row = await db.select(db.programs).getSingle();
+    expect(row.periodStart, isNull);
+    expect(row.periodEnd, isNull);
+    expect(row.revision, 0);
+  });
+
+  test('the period and the revision round-trip', () async {
+    await seedProject();
+    await codec.apply(SyncEntity.program, 'pg1', {
+      ...v5Payload(),
+      'weekStart': '2026-07-06',
+      'periodStart': '2026-07-06',
+      'periodEnd': '2026-07-12',
+      'revision': 2,
+    }, 'hlc1');
+
+    final encoded = await codec.encode(SyncEntity.program, 'pg1');
+    expect(encoded!['periodStart'], '2026-07-06');
+    expect(encoded['periodEnd'], '2026-07-12');
+    expect(encoded['revision'], 2);
+  });
+
   test('a v6 payload keeps every field a v5 reader looks for', () async {
     await seedProject();
     await codec.apply(SyncEntity.program, 'pg1', v5Payload(), 'hlc1');

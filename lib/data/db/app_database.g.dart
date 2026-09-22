@@ -1165,7 +1165,7 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, Person> {
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: Constant(GroupRole.member.name),
+        defaultValue: const Constant('member'),
       ).withConverter<GroupRole>($PeopleTable.$convertergroupRole);
   static const VerificationMeta _groupSortIndexMeta = const VerificationMeta(
     'groupSortIndex',
@@ -2966,7 +2966,7 @@ class $ProgramsTable extends Programs
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
-        defaultValue: Constant(WeekType.normal.name),
+        defaultValue: const Constant('normal'),
       ).withConverter<WeekType>($ProgramsTable.$converterweekType);
   static const VerificationMeta _weekStartMeta = const VerificationMeta(
     'weekStart',
@@ -3044,6 +3044,40 @@ class $ProgramsTable extends Programs
         requiredDuringInsert: false,
         defaultValue: const Constant('{}'),
       );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
+  @override
+  late final GeneratedColumn<String> periodStart = GeneratedColumn<String>(
+    'period_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _periodEndMeta = const VerificationMeta(
+    'periodEnd',
+  );
+  @override
+  late final GeneratedColumn<String> periodEnd = GeneratedColumn<String>(
+    'period_end',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _startTimeMeta = const VerificationMeta(
     'startTime',
   );
@@ -3097,6 +3131,9 @@ class $ProgramsTable extends Programs
     contentJson,
     contentLang,
     titleOverridesJson,
+    periodStart,
+    periodEnd,
+    revision,
     startTime,
     durationMinutes,
     auxRoom,
@@ -3218,6 +3255,27 @@ class $ProgramsTable extends Programs
         ),
       );
     }
+    if (data.containsKey('period_start')) {
+      context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
+          _periodStartMeta,
+        ),
+      );
+    }
+    if (data.containsKey('period_end')) {
+      context.handle(
+        _periodEndMeta,
+        periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
     if (data.containsKey('start_time')) {
       context.handle(
         _startTimeMeta,
@@ -3310,6 +3368,18 @@ class $ProgramsTable extends Programs
         DriftSqlType.string,
         data['${effectivePrefix}title_overrides_json'],
       )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_start'],
+      ),
+      periodEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_end'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
       startTime: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}start_time'],
@@ -3353,6 +3423,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
   /// Stable id from the code registry ('mwb-s140'); never an enum in data
   /// so new program types don't require migrations.
   final String programTypeId;
+
+  /// Spelled out, not `WeekType.normal.name` — see the note on
+  /// `People.groupRole`.
   final WeekType weekType;
 
   /// ISO Monday the week starts on ('2026-07-06') — THE identity, and the
@@ -3387,6 +3460,22 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
   /// program row; assignments are the fine-grained ones).
   final String titleOverridesJson;
 
+  /// First and last day the program covers, ISO dates, both ends inclusive.
+  /// For `mwb-s140` they are the week's Monday and its Sunday; a monthly type
+  /// covers its month. The period, not [weekStart], is what a type-agnostic
+  /// caller can sort and filter on.
+  ///
+  /// Backfilled from [weekStart] by the v7 -> v8 migration rather than left
+  /// null, so no consumer needs a fallback forever. Null only where
+  /// [weekStart] itself is.
+  final String? periodStart;
+  final String? periodEnd;
+
+  /// Bumped by hand when a corrected sheet is printed, so a congregation can
+  /// tell which copy on the noticeboard is current. Printed in the sheet
+  /// header from phase 5 on.
+  final int revision;
+
   /// Per-program meeting config. Null = inherit the congregation settings
   /// (start time / aux room) or the app default (duration 105).
   final String? startTime;
@@ -3408,6 +3497,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
     this.contentJson,
     this.contentLang,
     required this.titleOverridesJson,
+    this.periodStart,
+    this.periodEnd,
+    required this.revision,
     this.startTime,
     this.durationMinutes,
     this.auxRoom,
@@ -3444,6 +3536,13 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
       map['content_lang'] = Variable<String>(contentLang);
     }
     map['title_overrides_json'] = Variable<String>(titleOverridesJson);
+    if (!nullToAbsent || periodStart != null) {
+      map['period_start'] = Variable<String>(periodStart);
+    }
+    if (!nullToAbsent || periodEnd != null) {
+      map['period_end'] = Variable<String>(periodEnd);
+    }
+    map['revision'] = Variable<int>(revision);
     if (!nullToAbsent || startTime != null) {
       map['start_time'] = Variable<String>(startTime);
     }
@@ -3481,6 +3580,13 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
           ? const Value.absent()
           : Value(contentLang),
       titleOverridesJson: Value(titleOverridesJson),
+      periodStart: periodStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(periodStart),
+      periodEnd: periodEnd == null && nullToAbsent
+          ? const Value.absent()
+          : Value(periodEnd),
+      revision: Value(revision),
       startTime: startTime == null && nullToAbsent
           ? const Value.absent()
           : Value(startTime),
@@ -3518,6 +3624,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
       titleOverridesJson: serializer.fromJson<String>(
         json['titleOverridesJson'],
       ),
+      periodStart: serializer.fromJson<String?>(json['periodStart']),
+      periodEnd: serializer.fromJson<String?>(json['periodEnd']),
+      revision: serializer.fromJson<int>(json['revision']),
       startTime: serializer.fromJson<String?>(json['startTime']),
       durationMinutes: serializer.fromJson<int?>(json['durationMinutes']),
       auxRoom: serializer.fromJson<bool?>(json['auxRoom']),
@@ -3544,6 +3653,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
       'contentJson': serializer.toJson<String?>(contentJson),
       'contentLang': serializer.toJson<String?>(contentLang),
       'titleOverridesJson': serializer.toJson<String>(titleOverridesJson),
+      'periodStart': serializer.toJson<String?>(periodStart),
+      'periodEnd': serializer.toJson<String?>(periodEnd),
+      'revision': serializer.toJson<int>(revision),
       'startTime': serializer.toJson<String?>(startTime),
       'durationMinutes': serializer.toJson<int?>(durationMinutes),
       'auxRoom': serializer.toJson<bool?>(auxRoom),
@@ -3566,6 +3678,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
     Value<String?> contentJson = const Value.absent(),
     Value<String?> contentLang = const Value.absent(),
     String? titleOverridesJson,
+    Value<String?> periodStart = const Value.absent(),
+    Value<String?> periodEnd = const Value.absent(),
+    int? revision,
     Value<String?> startTime = const Value.absent(),
     Value<int?> durationMinutes = const Value.absent(),
     Value<bool?> auxRoom = const Value.absent(),
@@ -3585,6 +3700,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
     contentJson: contentJson.present ? contentJson.value : this.contentJson,
     contentLang: contentLang.present ? contentLang.value : this.contentLang,
     titleOverridesJson: titleOverridesJson ?? this.titleOverridesJson,
+    periodStart: periodStart.present ? periodStart.value : this.periodStart,
+    periodEnd: periodEnd.present ? periodEnd.value : this.periodEnd,
+    revision: revision ?? this.revision,
     startTime: startTime.present ? startTime.value : this.startTime,
     durationMinutes: durationMinutes.present
         ? durationMinutes.value
@@ -3616,6 +3734,11 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
       titleOverridesJson: data.titleOverridesJson.present
           ? data.titleOverridesJson.value
           : this.titleOverridesJson,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
+      periodEnd: data.periodEnd.present ? data.periodEnd.value : this.periodEnd,
+      revision: data.revision.present ? data.revision.value : this.revision,
       startTime: data.startTime.present ? data.startTime.value : this.startTime,
       durationMinutes: data.durationMinutes.present
           ? data.durationMinutes.value
@@ -3642,6 +3765,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
           ..write('contentJson: $contentJson, ')
           ..write('contentLang: $contentLang, ')
           ..write('titleOverridesJson: $titleOverridesJson, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('periodEnd: $periodEnd, ')
+          ..write('revision: $revision, ')
           ..write('startTime: $startTime, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('auxRoom: $auxRoom')
@@ -3650,7 +3776,7 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -3666,10 +3792,13 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
     contentJson,
     contentLang,
     titleOverridesJson,
+    periodStart,
+    periodEnd,
+    revision,
     startTime,
     durationMinutes,
     auxRoom,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3689,6 +3818,9 @@ class ProgramRecord extends DataClass implements Insertable<ProgramRecord> {
           other.contentJson == this.contentJson &&
           other.contentLang == this.contentLang &&
           other.titleOverridesJson == this.titleOverridesJson &&
+          other.periodStart == this.periodStart &&
+          other.periodEnd == this.periodEnd &&
+          other.revision == this.revision &&
           other.startTime == this.startTime &&
           other.durationMinutes == this.durationMinutes &&
           other.auxRoom == this.auxRoom);
@@ -3710,6 +3842,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
   final Value<String?> contentJson;
   final Value<String?> contentLang;
   final Value<String> titleOverridesJson;
+  final Value<String?> periodStart;
+  final Value<String?> periodEnd;
+  final Value<int> revision;
   final Value<String?> startTime;
   final Value<int?> durationMinutes;
   final Value<bool?> auxRoom;
@@ -3730,6 +3865,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
     this.contentJson = const Value.absent(),
     this.contentLang = const Value.absent(),
     this.titleOverridesJson = const Value.absent(),
+    this.periodStart = const Value.absent(),
+    this.periodEnd = const Value.absent(),
+    this.revision = const Value.absent(),
     this.startTime = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.auxRoom = const Value.absent(),
@@ -3751,6 +3889,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
     this.contentJson = const Value.absent(),
     this.contentLang = const Value.absent(),
     this.titleOverridesJson = const Value.absent(),
+    this.periodStart = const Value.absent(),
+    this.periodEnd = const Value.absent(),
+    this.revision = const Value.absent(),
     this.startTime = const Value.absent(),
     this.durationMinutes = const Value.absent(),
     this.auxRoom = const Value.absent(),
@@ -3777,6 +3918,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
     Expression<String>? contentJson,
     Expression<String>? contentLang,
     Expression<String>? titleOverridesJson,
+    Expression<String>? periodStart,
+    Expression<String>? periodEnd,
+    Expression<int>? revision,
     Expression<String>? startTime,
     Expression<int>? durationMinutes,
     Expression<bool>? auxRoom,
@@ -3799,6 +3943,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
       if (contentLang != null) 'content_lang': contentLang,
       if (titleOverridesJson != null)
         'title_overrides_json': titleOverridesJson,
+      if (periodStart != null) 'period_start': periodStart,
+      if (periodEnd != null) 'period_end': periodEnd,
+      if (revision != null) 'revision': revision,
       if (startTime != null) 'start_time': startTime,
       if (durationMinutes != null) 'duration_minutes': durationMinutes,
       if (auxRoom != null) 'aux_room': auxRoom,
@@ -3822,6 +3969,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
     Value<String?>? contentJson,
     Value<String?>? contentLang,
     Value<String>? titleOverridesJson,
+    Value<String?>? periodStart,
+    Value<String?>? periodEnd,
+    Value<int>? revision,
     Value<String?>? startTime,
     Value<int?>? durationMinutes,
     Value<bool?>? auxRoom,
@@ -3843,6 +3993,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
       contentJson: contentJson ?? this.contentJson,
       contentLang: contentLang ?? this.contentLang,
       titleOverridesJson: titleOverridesJson ?? this.titleOverridesJson,
+      periodStart: periodStart ?? this.periodStart,
+      periodEnd: periodEnd ?? this.periodEnd,
+      revision: revision ?? this.revision,
       startTime: startTime ?? this.startTime,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       auxRoom: auxRoom ?? this.auxRoom,
@@ -3900,6 +4053,15 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
     if (titleOverridesJson.present) {
       map['title_overrides_json'] = Variable<String>(titleOverridesJson.value);
     }
+    if (periodStart.present) {
+      map['period_start'] = Variable<String>(periodStart.value);
+    }
+    if (periodEnd.present) {
+      map['period_end'] = Variable<String>(periodEnd.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
     if (startTime.present) {
       map['start_time'] = Variable<String>(startTime.value);
     }
@@ -3933,6 +4095,9 @@ class ProgramsCompanion extends UpdateCompanion<ProgramRecord> {
           ..write('contentJson: $contentJson, ')
           ..write('contentLang: $contentLang, ')
           ..write('titleOverridesJson: $titleOverridesJson, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('periodEnd: $periodEnd, ')
+          ..write('revision: $revision, ')
           ..write('startTime: $startTime, ')
           ..write('durationMinutes: $durationMinutes, ')
           ..write('auxRoom: $auxRoom, ')
@@ -8264,6 +8429,9 @@ typedef $$ProgramsTableCreateCompanionBuilder =
       Value<String?> contentJson,
       Value<String?> contentLang,
       Value<String> titleOverridesJson,
+      Value<String?> periodStart,
+      Value<String?> periodEnd,
+      Value<int> revision,
       Value<String?> startTime,
       Value<int?> durationMinutes,
       Value<bool?> auxRoom,
@@ -8286,6 +8454,9 @@ typedef $$ProgramsTableUpdateCompanionBuilder =
       Value<String?> contentJson,
       Value<String?> contentLang,
       Value<String> titleOverridesJson,
+      Value<String?> periodStart,
+      Value<String?> periodEnd,
+      Value<int> revision,
       Value<String?> startTime,
       Value<int?> durationMinutes,
       Value<bool?> auxRoom,
@@ -8409,6 +8580,21 @@ class $$ProgramsTableFilterComposer
 
   ColumnFilters<String> get titleOverridesJson => $composableBuilder(
     column: $table.titleOverridesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get periodEnd => $composableBuilder(
+    column: $table.periodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8555,6 +8741,21 @@ class $$ProgramsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get periodEnd => $composableBuilder(
+    column: $table.periodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get startTime => $composableBuilder(
     column: $table.startTime,
     builder: (column) => ColumnOrderings(column),
@@ -8652,6 +8853,17 @@ class $$ProgramsTableAnnotationComposer
     column: $table.titleOverridesJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get periodEnd =>
+      $composableBuilder(column: $table.periodEnd, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
 
   GeneratedColumn<String> get startTime =>
       $composableBuilder(column: $table.startTime, builder: (column) => column);
@@ -8756,6 +8968,9 @@ class $$ProgramsTableTableManager
                 Value<String?> contentJson = const Value.absent(),
                 Value<String?> contentLang = const Value.absent(),
                 Value<String> titleOverridesJson = const Value.absent(),
+                Value<String?> periodStart = const Value.absent(),
+                Value<String?> periodEnd = const Value.absent(),
+                Value<int> revision = const Value.absent(),
                 Value<String?> startTime = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<bool?> auxRoom = const Value.absent(),
@@ -8776,6 +8991,9 @@ class $$ProgramsTableTableManager
                 contentJson: contentJson,
                 contentLang: contentLang,
                 titleOverridesJson: titleOverridesJson,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                revision: revision,
                 startTime: startTime,
                 durationMinutes: durationMinutes,
                 auxRoom: auxRoom,
@@ -8798,6 +9016,9 @@ class $$ProgramsTableTableManager
                 Value<String?> contentJson = const Value.absent(),
                 Value<String?> contentLang = const Value.absent(),
                 Value<String> titleOverridesJson = const Value.absent(),
+                Value<String?> periodStart = const Value.absent(),
+                Value<String?> periodEnd = const Value.absent(),
+                Value<int> revision = const Value.absent(),
                 Value<String?> startTime = const Value.absent(),
                 Value<int?> durationMinutes = const Value.absent(),
                 Value<bool?> auxRoom = const Value.absent(),
@@ -8818,6 +9039,9 @@ class $$ProgramsTableTableManager
                 contentJson: contentJson,
                 contentLang: contentLang,
                 titleOverridesJson: titleOverridesJson,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                revision: revision,
                 startTime: startTime,
                 durationMinutes: durationMinutes,
                 auxRoom: auxRoom,

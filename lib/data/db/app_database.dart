@@ -71,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   final String defaultCongregationName;
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -99,6 +99,7 @@ class AppDatabase extends _$AppDatabase {
       // early with the current shape already in place.
       if (from < 6) await _migrateV5ToV6(m);
       if (from < 7) await _migrateV6ToV7(m);
+      if (from < 8) await _migrateV7ToV8(m);
     },
     beforeOpen: (details) async {
       // Runs after migrations: soft deletes make FK violations rare, but
@@ -252,5 +253,23 @@ class AppDatabase extends _$AppDatabase {
     await m.addColumn(people, people.groupId);
     await m.addColumn(people, people.groupRole);
     await m.addColumn(people, people.groupSortIndex);
+  }
+
+  /// v7 -> v8 (phase 1): the period a program covers and the revision of the
+  /// sheet printed from it. Additive.
+  ///
+  /// The period is BACKFILLED, not left null: `mwb-s140` is weekly, so its
+  /// period is the week's Monday through the Sunday six days later, and every
+  /// row that already knows its `weekStart` can say so. Leaving them null
+  /// would make "derive it from weekStart when it is missing" a fallback every
+  /// consumer carries forever.
+  Future<void> _migrateV7ToV8(Migrator m) async {
+    await m.addColumn(programs, programs.periodStart);
+    await m.addColumn(programs, programs.periodEnd);
+    await m.addColumn(programs, programs.revision);
+    await customStatement(
+      "UPDATE programs SET period_start = week_start, "
+      "period_end = date(week_start, '+6 days') WHERE week_start IS NOT NULL",
+    );
   }
 }

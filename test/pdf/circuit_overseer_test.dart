@@ -89,6 +89,7 @@ ProgramRecord _program(int i, WeekType type) => ProgramRecord(
   updatedAt: DateTime.utc(2026),
   projectId: 'proj',
   programTypeId: 'mwb-s140',
+  revision: 0,
   weekType: type,
   date: 'semana $i',
   sortIndex: i,

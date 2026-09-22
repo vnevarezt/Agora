@@ -296,6 +296,26 @@ void main() {
         '2026-06-01',
         reason: 'and the identity is recorded so the next edit is safe',
       );
+      // The repair writes the period with the identity: a row repaired on an
+      // edit must not end up different from one created knowing its week.
+      expect(after.periodStart, '2026-06-01');
+      expect(after.periodEnd, '2026-06-07');
     },
   );
+
+  test('a program created knowing its week carries its period', () async {
+    final projectId = await projects().create(
+      name: 'Julio',
+      congregationId: '',
+      weeks: const [(start: '2026-07-06', label: '6-12 DE JULIO')],
+    );
+
+    final program =
+        (await container.read(programsRepositoryProvider).byProject(projectId))
+            .single;
+
+    expect(program.periodStart, '2026-07-06');
+    expect(program.periodEnd, '2026-07-12');
+    expect(program.revision, 0);
+  });
 }

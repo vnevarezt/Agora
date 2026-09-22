@@ -192,4 +192,65 @@ void main() {
     expect(again.first.weekType, WeekType.circuitOverseerVisit);
     expect(again.last.weekType, WeekType.normal);
   });
+
+  test('setWeekStart records the period with the identity', () async {
+    final program = (await repo.byProject(projectId)).first;
+    expect(program.periodStart, isNull);
+
+    await repo.setWeekStart(program.id, '2026-07-06');
+
+    final after = (await repo.byProject(projectId)).first;
+    expect(after.periodStart, '2026-07-06');
+    expect(after.periodEnd, '2026-07-12');
+  });
+
+  test('setContent carries the period in with the snapshot', () async {
+    final program = (await repo.byProject(projectId)).first;
+    await repo.setContent(
+      program.id,
+      Week(
+        date: '6-12 DE JULIO',
+        weekStart: '2026-07-06',
+        parts: [
+          const Part(
+            section: Section.treasures,
+            number: 1,
+            title: 'T',
+            minutes: 10,
+          ),
+        ],
+      ),
+      'S',
+    );
+
+    final after = (await repo.byProject(projectId)).first;
+    expect(after.periodStart, '2026-07-06');
+    expect(after.periodEnd, '2026-07-12');
+  });
+
+  // The snapshot that leaves the identity alone must leave the period alone
+  // too, or a good period is traded for an empty one.
+  test('a snapshot with no date of its own leaves the period alone', () async {
+    final program = (await repo.byProject(projectId)).first;
+    await repo.setWeekStart(program.id, '2026-07-06');
+    await repo.setContent(
+      program.id,
+      Week(
+        date: '6-12 DE JULIO',
+        parts: [
+          const Part(
+            section: Section.treasures,
+            number: 1,
+            title: 'T',
+            minutes: 10,
+          ),
+        ],
+      ),
+      'S',
+    );
+
+    final after = (await repo.byProject(projectId)).first;
+    expect(after.periodStart, '2026-07-06');
+    expect(after.periodEnd, '2026-07-12');
+  });
 }

@@ -144,6 +144,18 @@ DateTime? _parseIsoDate(String? iso) {
 String _isoDate(DateTime d) =>
     '${_pad4(d.year)}-${_pad2(d.month)}-${_pad2(d.day)}';
 
+/// Last day of the workbook week that starts on ISO Monday [weekStart]: the
+/// Sunday six days later, as ISO text. Null when [weekStart] is not a date.
+///
+/// This is `mwb-s140`'s period end, and it has three callers that must agree —
+/// the v7 -> v8 migration's backfill (in SQL), the insert that creates a
+/// program, and the update that resolves a week's identity later. One
+/// derivation so a row's period never depends on which of them wrote it.
+String? weekEndFor(String weekStart) {
+  final monday = _parseIsoDate(weekStart);
+  return monday == null ? null : _isoDate(monday.add(const Duration(days: 6)));
+}
+
 /// Issue (`YYYYMM`) whose workbook carries the week starting on [weekStart].
 ///
 /// [issueForDate] alone is not enough: a workbook opens with the week that

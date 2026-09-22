@@ -8,6 +8,25 @@ import '../../models/week.dart';
 import '../../models/week_type.dart';
 import '../db/app_database.dart';
 import '../sync/sync_scribe.dart';
+import '../../domain/mwb_calendar.dart';
+
+/// The period a week-identified program covers, as the two column values.
+///
+/// `mwb-s140` is weekly, so the period is the week's Monday through the Sunday
+/// six days later. It is derived in ONE place because FOUR writes set
+/// `Programs.weekStart` — the insert, the identity repair in
+/// `ProjectsRepository.update`, [ProgramsRepository.setWeekStart] and
+/// [ProgramsRepository.setContent] — and a row whose period depends on which
+/// of them touched it last is no better than a row without one. The v7 -> v8
+/// migration backfills with the same rule, in SQL.
+///
+/// An empty [weekStart] yields absent values, so a write that must not
+/// overwrite a good identity with nothing does not overwrite its period
+/// either.
+({Value<String?> start, Value<String?> end}) weekPeriod(String weekStart) =>
+    weekStart.isEmpty
+    ? (start: const Value.absent(), end: const Value.absent())
+    : (start: Value(weekStart), end: Value(weekEndFor(weekStart)));
 
 /// Domain API over a project's programs and their assignments (phase 2,
 /// docs/PHASE2_PROGRAMS_IN_DB.md). THE write path, stamped with HLC +
@@ -58,6 +77,8 @@ class ProgramsRepository {
           weekStart: week.weekStart.isEmpty
               ? const Value.absent()
               : Value(week.weekStart),
+          periodStart: weekPeriod(week.weekStart).start,
+          periodEnd: weekPeriod(week.weekStart).end,
           hlc: Value(hlc),
         ),
       );
@@ -77,7 +98,12 @@ class ProgramsRepository {
       await (_db.update(
         _db.programs,
       )..where((t) => t.id.equals(programId))).write(
-        ProgramsCompanion(weekStart: Value(weekStart), hlc: Value(hlc)),
+        ProgramsCompanion(
+          weekStart: Value(weekStart),
+          periodStart: weekPeriod(weekStart).start,
+          periodEnd: weekPeriod(weekStart).end,
+          hlc: Value(hlc),
+        ),
       );
       await _scribe.enqueue(SyncEntity.program, programId, hlc);
     });

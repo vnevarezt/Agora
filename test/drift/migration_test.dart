@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/models/group.dart';
 import 'package:agora/models/person.dart';
+import 'package:agora/models/week_type.dart';
 
 import 'generated/schema.dart';
 
@@ -22,10 +23,19 @@ void main() {
     verifier = SchemaVerifier(GeneratedHelper());
   });
 
+  // The two enum-backed columns default to a spelled-out string, because the
+  // schema dump re-emits that expression into generated code that cannot see
+  // the enum. These two lines are the coupling that spelling gives up: rename
+  // a value and the default silently stops matching what the column stores.
+  test('the spelled-out column defaults still name a real enum value', () {
+    expect(GroupRole.member.name, 'member');
+    expect(WeekType.normal.name, 'normal');
+  });
+
   test('empty v1 migrates to a valid current schema', () async {
     final connection = await verifier.startAt(1);
     final db = AppDatabase(connection);
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     // No participants → no auto-created congregation.
     expect(await db.select(db.congregations).get(), isEmpty);
@@ -51,7 +61,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     // The skeleton program survives with NULL content (the snapshot
     // service fills it on first open) and the defaults in place.
@@ -94,7 +104,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     // One congregation, named after the dominant spelling of the top group.
     final congs = await db.select(db.congregations).get();
@@ -152,7 +162,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     // The cursor is untouched and the new column reads as "nothing was ever
     // skipped here" without any backfill.
@@ -180,7 +190,7 @@ void main() {
         schema.newConnection(),
         defaultCongregationName: 'Mi congregación',
       );
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
 
       final congs = await db.select(db.congregations).get();
       expect(congs.single.name, 'Mi congregación');
@@ -208,7 +218,7 @@ void main() {
     ''');
 
     final db = AppDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 7);
+    await verifier.migrateAndValidate(db, 8);
 
     final program = await db.select(db.programs).getSingle();
     // The localized label stays: it is still what the PDF prints, and it is
@@ -240,7 +250,7 @@ void main() {
     ''');
 
       final db = AppDatabase(schema.newConnection());
-      await verifier.migrateAndValidate(db, 7);
+      await verifier.migrateAndValidate(db, 8);
 
       // The person survives, unassigned: "no group" is null, not a sentinel.
       final person = await db.select(db.people).getSingle();
@@ -251,6 +261,57 @@ void main() {
 
       // The new table exists and is queryable.
       expect(await db.select(db.groups).get(), isEmpty);
+      await db.close();
+    },
+  );
+
+  test(
+    'v7 programs have their period backfilled from the week start',
+    () async {
+      final schema = await verifier.schemaAt(7);
+      schema.rawDatabase.execute('''
+      INSERT INTO congregations (id, name, number, color, settings_json,
+        created_at, updated_at)
+      VALUES ('c1', 'Norte', '', 1, '{}',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+      INSERT INTO projects (id, congregation_id, name, notes,
+        created_at, updated_at)
+      VALUES ('pr1', 'c1', 'Julio', '',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+      INSERT INTO programs (id, project_id, program_type_id, week_type,
+        week_start, date, sort_index, label, title_overrides_json,
+        created_at, updated_at)
+      VALUES ('pg1', 'pr1', 'mwb-s140', 'normal', '2026-07-06',
+        '6-12 DE JULIO', 0, '', '{}',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+      INSERT INTO programs (id, project_id, program_type_id, week_type,
+        date, sort_index, label, title_overrides_json,
+        created_at, updated_at)
+      VALUES ('pg2', 'pr1', 'mwb-s140', 'normal',
+        '13-19 DE JULIO', 1, '', '{}',
+        '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z');
+    ''');
+
+      final db = AppDatabase(schema.newConnection());
+      await verifier.migrateAndValidate(db, 8);
+
+      final programs = {
+        for (final p in await db.select(db.programs).get()) p.id: p,
+      };
+
+      // mwb-s140 is weekly, so the period is the Monday through the Sunday six
+      // days later. Backfilled rather than left for a consumer to derive.
+      expect(programs['pg1']!.periodStart, '2026-07-06');
+      expect(programs['pg1']!.periodEnd, '2026-07-12');
+
+      // A week whose start was never resolved has no period to compute. It
+      // stays null instead of being given an invented one.
+      expect(programs['pg2']!.weekStart, isNull);
+      expect(programs['pg2']!.periodStart, isNull);
+      expect(programs['pg2']!.periodEnd, isNull);
+
+      // Nothing has been reprinted yet.
+      expect(programs.values.every((p) => p.revision == 0), isTrue);
       await db.close();
     },
   );

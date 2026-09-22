@@ -7,6 +7,7 @@ import '../../models/program_type_ids.dart';
 import '../db/app_database.dart';
 import '../sync/sync_scribe.dart';
 import 'congregations_repository.dart';
+import 'programs_repository.dart';
 
 /// A project with its alive skeleton programs (phase 1: one row per picked
 /// week, slots/assignments arrive in phase 2).
@@ -214,6 +215,10 @@ class ProjectsRepository {
               weekStart: needsIdentity
                   ? Value(weeks[i].start)
                   : const Value.absent(),
+              periodStart: weekPeriod(
+                needsIdentity ? weeks[i].start : '',
+              ).start,
+              periodEnd: weekPeriod(needsIdentity ? weeks[i].start : '').end,
               hlc: Value(hlc),
             ),
           );
@@ -337,6 +342,8 @@ class ProjectsRepository {
             weekStart: week.start.isEmpty
                 ? const Value.absent()
                 : Value(week.start),
+            periodStart: weekPeriod(week.start).start,
+            periodEnd: weekPeriod(week.start).end,
             sortIndex: Value(sortIndex),
             createdAt: now,
             updatedAt: now,

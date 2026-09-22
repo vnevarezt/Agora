@@ -126,6 +126,9 @@ class EntityCodec {
           'weekType': r.weekType.name,
           'date': r.date,
           'weekStart': r.weekStart,
+          'periodStart': r.periodStart,
+          'periodEnd': r.periodEnd,
+          'revision': r.revision,
           'sortIndex': r.sortIndex,
           'label': r.label,
           'contentJson': r.contentJson,
@@ -272,6 +275,12 @@ class EntityCodec {
                 // payload without them, they arrive null, and the reconciler
                 // resolves them locally. No `v` bump, no coordinated rollout.
                 weekStart: payload['weekStart'] as String?,
+                periodStart: payload['periodStart'] as String?,
+                periodEnd: payload['periodEnd'] as String?,
+                // A peer that predates v8 sends no revision; 0 is what the
+                // column defaults to, so its programs read as never revised
+                // rather than throwing on the cast.
+                revision: payload['revision'] as int? ?? 0,
                 sortIndex: payload['sortIndex'] as int,
                 label: payload['label'] as String,
                 contentJson: payload['contentJson'] as String?,
