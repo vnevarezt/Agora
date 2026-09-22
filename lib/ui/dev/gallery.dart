@@ -1,10 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../domain/mwb_s140_type.dart';
+import '../../domain/program_type.dart';
 import '../../models/group.dart';
 import '../../models/person.dart';
+import '../../models/position.dart';
+import '../../models/program_type_ids.dart';
 import '../../models/week.dart';
 import '../../state/groups_provider.dart' show GroupWarning;
+import '../config/positions_card.dart' show PositionRow;
 import '../groups/group_card.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
@@ -308,7 +313,92 @@ List<GallerySection> galleryStructure() => [
       ),
     ],
   ),
+  (
+    label: 'PositionRow',
+    children: [
+      SizedBox(
+        width: 460,
+        child: Column(
+          children: [
+            // Named by its seed, one person, restricted: the shape most of
+            // the catalogue has.
+            PositionRow(
+              post: _galleryPosition('chairman'),
+              seed: _gallerySeed('chairman'),
+              first: true,
+              onDown: () {},
+              onConfigure: () {},
+              onActiveChanged: (_) {},
+            ),
+            // Renamed by the congregation, and a pair in one cell.
+            PositionRow(
+              post: _galleryPosition(
+                'student-assistant',
+                name: 'Estudiante y quien le ayuda',
+                maxPerMeeting: 2,
+              ),
+              seed: _gallerySeed('student-assistant'),
+              first: false,
+              onUp: () {},
+              onDown: () {},
+              onConfigure: () {},
+              onActiveChanged: (_) {},
+            ),
+            // Pruned: still listed, so it can be switched back on.
+            PositionRow(
+              post: _galleryPosition('speaker', active: false),
+              seed: _gallerySeed('speaker'),
+              first: false,
+              onUp: () {},
+              onConfigure: () {},
+              onActiveChanged: (_) {},
+            ),
+            // Read-only, as a member without the program-type capability
+            // sees it: every action is null, nothing is merely greyed.
+            PositionRow(
+              post: _galleryPosition('prayer'),
+              seed: _gallerySeed('prayer'),
+              first: false,
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
 ];
+
+Position _galleryPosition(
+  String key, {
+  String? name,
+  int maxPerMeeting = 1,
+  bool active = true,
+}) {
+  final seed = _gallerySeed(key);
+  return Position(
+    id: key,
+    congregationId: 'gallery',
+    programTypeId: ProgramTypeIds.mwbS140,
+    key: key,
+    name: name,
+    department: seed?.department.key ?? 'midweek-meeting',
+    minPerMeeting: 1,
+    maxPerMeeting: maxPerMeeting,
+    appliesTo: seed?.appliesTo ?? PositionAppliesTo.both,
+    requiresPrivilege: seed?.requiresPrivilege,
+    rotation: seed?.rotation ?? PositionRotation.rotate,
+    active: active,
+    sortIndex: seed?.sortIndex ?? 0,
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+  );
+}
+
+PositionSeed? _gallerySeed(String key) {
+  for (final s in const MwbS140Type().catalogSeed) {
+    if (s.key == key) return s;
+  }
+  return null;
+}
 
 /// A section's label above its variants. Shared with the goldens so a diff
 /// says which row moved.

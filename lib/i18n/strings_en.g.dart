@@ -852,6 +852,33 @@ class _Translations$positions$en extends Translations$positions$es {
 	@override String get conductorReader => 'Conductor and reader';
 	@override String get prayer => 'Prayer';
 	@override String get speaker => 'Speaker';
+	@override String get catalogueTitle => 'Position catalogue';
+	@override String get catalogueDesc => 'The posts this congregation fills. Remove the ones it does not use and rename the ones it calls something else.';
+	@override String get catalogueEmpty => 'The catalogue is created with the first program.';
+	@override String get pruned => 'Unused';
+	@override String get prune => 'Remove from the catalogue';
+	@override String get restore => 'Use again';
+	@override String get edit => 'Configure post';
+	@override String get moveUp => 'Move up';
+	@override String get moveDown => 'Move down';
+	@override String get nameLabel => 'Name';
+	@override String get nameHint => 'What the congregation calls it';
+	@override String get nameReset => 'Use the default name';
+	@override String get perMeeting => 'People per meeting';
+	@override String get minLabel => 'Minimum';
+	@override String get maxLabel => 'Maximum';
+	@override String capacity({required Object min, required Object max}) => '${min} to ${max} per meeting';
+	@override String get capacityOne => 'One person per meeting';
+	@override String get appliesToLabel => 'Which meetings';
+	@override String get appliesMidweek => 'Midweek';
+	@override String get appliesWeekend => 'Weekend';
+	@override String get appliesBoth => 'Both';
+	@override String get rotationLabel => 'Assignment';
+	@override String get rotationRotate => 'Rotate among those who can';
+	@override String get rotationRepeat => 'Repeat whoever held it';
+	@override String get privilegeLabel => 'Requires';
+	@override String get privilegeNone => 'Nobody in particular';
+	@override String get targetGroup => 'Assigned to a group';
 }
 
 // Path: groups
@@ -1618,6 +1645,33 @@ extension on TranslationsEn {
 			'positions.conductorReader' => 'Conductor and reader',
 			'positions.prayer' => 'Prayer',
 			'positions.speaker' => 'Speaker',
+			'positions.catalogueTitle' => 'Position catalogue',
+			'positions.catalogueDesc' => 'The posts this congregation fills. Remove the ones it does not use and rename the ones it calls something else.',
+			'positions.catalogueEmpty' => 'The catalogue is created with the first program.',
+			'positions.pruned' => 'Unused',
+			'positions.prune' => 'Remove from the catalogue',
+			'positions.restore' => 'Use again',
+			'positions.edit' => 'Configure post',
+			'positions.moveUp' => 'Move up',
+			'positions.moveDown' => 'Move down',
+			'positions.nameLabel' => 'Name',
+			'positions.nameHint' => 'What the congregation calls it',
+			'positions.nameReset' => 'Use the default name',
+			'positions.perMeeting' => 'People per meeting',
+			'positions.minLabel' => 'Minimum',
+			'positions.maxLabel' => 'Maximum',
+			'positions.capacity' => ({required Object min, required Object max}) => '${min} to ${max} per meeting',
+			'positions.capacityOne' => 'One person per meeting',
+			'positions.appliesToLabel' => 'Which meetings',
+			'positions.appliesMidweek' => 'Midweek',
+			'positions.appliesWeekend' => 'Weekend',
+			'positions.appliesBoth' => 'Both',
+			'positions.rotationLabel' => 'Assignment',
+			'positions.rotationRotate' => 'Rotate among those who can',
+			'positions.rotationRepeat' => 'Repeat whoever held it',
+			'positions.privilegeLabel' => 'Requires',
+			'positions.privilegeNone' => 'Nobody in particular',
+			'positions.targetGroup' => 'Assigned to a group',
 			'groups.roleMember' => 'Publisher',
 			'groups.roleOverseer' => 'Overseer',
 			'groups.roleAssistant' => 'Assistant',

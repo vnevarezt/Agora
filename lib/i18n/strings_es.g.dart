@@ -1766,6 +1766,87 @@ class Translations$positions$es {
 
 	/// es: 'Orador'
 	String get speaker => 'Orador';
+
+	/// es: 'Catálogo de posiciones'
+	String get catalogueTitle => 'Catálogo de posiciones';
+
+	/// es: 'Los puestos que esta congregación reparte. Quite los que no use y renombre los que llame de otra forma.'
+	String get catalogueDesc => 'Los puestos que esta congregación reparte. Quite los que no use y renombre los que llame de otra forma.';
+
+	/// es: 'El catálogo se crea con el primer programa.'
+	String get catalogueEmpty => 'El catálogo se crea con el primer programa.';
+
+	/// es: 'Sin usar'
+	String get pruned => 'Sin usar';
+
+	/// es: 'Quitar del catálogo'
+	String get prune => 'Quitar del catálogo';
+
+	/// es: 'Volver a usar'
+	String get restore => 'Volver a usar';
+
+	/// es: 'Configurar puesto'
+	String get edit => 'Configurar puesto';
+
+	/// es: 'Subir'
+	String get moveUp => 'Subir';
+
+	/// es: 'Bajar'
+	String get moveDown => 'Bajar';
+
+	/// es: 'Nombre'
+	String get nameLabel => 'Nombre';
+
+	/// es: 'Como lo llama la congregación'
+	String get nameHint => 'Como lo llama la congregación';
+
+	/// es: 'Usar el nombre por defecto'
+	String get nameReset => 'Usar el nombre por defecto';
+
+	/// es: 'Personas por reunión'
+	String get perMeeting => 'Personas por reunión';
+
+	/// es: 'Mínimo'
+	String get minLabel => 'Mínimo';
+
+	/// es: 'Máximo'
+	String get maxLabel => 'Máximo';
+
+	/// es: '{min} a {max} por reunión'
+	String capacity({required Object min, required Object max}) => '${min} a ${max} por reunión';
+
+	/// es: 'Una persona por reunión'
+	String get capacityOne => 'Una persona por reunión';
+
+	/// es: 'En qué reuniones'
+	String get appliesToLabel => 'En qué reuniones';
+
+	/// es: 'Entre semana'
+	String get appliesMidweek => 'Entre semana';
+
+	/// es: 'Fin de semana'
+	String get appliesWeekend => 'Fin de semana';
+
+	/// es: 'Las dos'
+	String get appliesBoth => 'Las dos';
+
+	/// es: 'Reparto'
+	String get rotationLabel => 'Reparto';
+
+	/// es: 'Rotar entre quienes puedan'
+	String get rotationRotate => 'Rotar entre quienes puedan';
+
+	/// es: 'Repetir a quien lo tuvo'
+	String get rotationRepeat => 'Repetir a quien lo tuvo';
+
+	/// es: 'Requiere'
+	String get privilegeLabel => 'Requiere';
+
+	/// es: 'Nadie en concreto'
+	String get privilegeNone => 'Nadie en concreto';
+
+	/// es: 'Se asigna a un grupo'
+	String get targetGroup => 'Se asigna a un grupo';
 }
 
 // Path: groups
@@ -2764,6 +2845,33 @@ extension on Translations {
 			'positions.conductorReader' => 'Conductor y lector',
 			'positions.prayer' => 'Oración',
 			'positions.speaker' => 'Orador',
+			'positions.catalogueTitle' => 'Catálogo de posiciones',
+			'positions.catalogueDesc' => 'Los puestos que esta congregación reparte. Quite los que no use y renombre los que llame de otra forma.',
+			'positions.catalogueEmpty' => 'El catálogo se crea con el primer programa.',
+			'positions.pruned' => 'Sin usar',
+			'positions.prune' => 'Quitar del catálogo',
+			'positions.restore' => 'Volver a usar',
+			'positions.edit' => 'Configurar puesto',
+			'positions.moveUp' => 'Subir',
+			'positions.moveDown' => 'Bajar',
+			'positions.nameLabel' => 'Nombre',
+			'positions.nameHint' => 'Como lo llama la congregación',
+			'positions.nameReset' => 'Usar el nombre por defecto',
+			'positions.perMeeting' => 'Personas por reunión',
+			'positions.minLabel' => 'Mínimo',
+			'positions.maxLabel' => 'Máximo',
+			'positions.capacity' => ({required Object min, required Object max}) => '${min} a ${max} por reunión',
+			'positions.capacityOne' => 'Una persona por reunión',
+			'positions.appliesToLabel' => 'En qué reuniones',
+			'positions.appliesMidweek' => 'Entre semana',
+			'positions.appliesWeekend' => 'Fin de semana',
+			'positions.appliesBoth' => 'Las dos',
+			'positions.rotationLabel' => 'Reparto',
+			'positions.rotationRotate' => 'Rotar entre quienes puedan',
+			'positions.rotationRepeat' => 'Repetir a quien lo tuvo',
+			'positions.privilegeLabel' => 'Requiere',
+			'positions.privilegeNone' => 'Nadie en concreto',
+			'positions.targetGroup' => 'Se asigna a un grupo',
 			'groups.roleMember' => 'Publicador',
 			'groups.roleOverseer' => 'Superintendente',
 			'groups.roleAssistant' => 'Auxiliar',

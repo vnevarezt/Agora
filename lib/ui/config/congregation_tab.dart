@@ -9,6 +9,7 @@ import '../../models/congregation_invite.dart';
 import '../../models/congregation_member.dart';
 import '../../models/congregation_settings.dart';
 import '../../models/member_capabilities.dart';
+import '../../models/program_type_ids.dart';
 import '../../state/dashboard_provider.dart';
 import '../../state/mwb_sync.dart';
 import '../../state/sync_provider.dart';
@@ -29,6 +30,7 @@ import 'join_congregation_modal.dart';
 import 'member_access_modal.dart';
 import 'new_congregation_modal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'positions_card.dart';
 import 'settings_card.dart';
 import 'user_row.dart';
 
@@ -152,7 +154,7 @@ class _CongregationTabState extends ConsumerState<CongregationTab> {
         else
           SettingsColumns(
             left: [_dataCard(), _scheduleCard()],
-            right: [_usersCard()],
+            right: [_usersCard(), _positionsCard()],
           ),
       ],
     );
@@ -192,6 +194,18 @@ class _CongregationTabState extends ConsumerState<CongregationTab> {
   bool get _canEditCongregation {
     final cid = _congregationId;
     return cid == null || ref.watch(rightsProvider(cid)).admin;
+  }
+
+  /// The catalogue is gated by the program-type capability, not by `admin`:
+  /// a post is a `position` doc, and the items rule accepts it from whoever
+  /// may edit that type's programs. Gating it wider would let a member write
+  /// a doc the server bounces, and one bounced doc fails the whole batch.
+  Widget _positionsCard() {
+    final cid = _congregationId;
+    final editable =
+        cid == null ||
+        ref.watch(rightsProvider(cid)).canEditProgram(ProgramTypeIds.mwbS140);
+    return PositionsCard(congregationId: cid, editable: editable);
   }
 
   Widget _dataCard() {

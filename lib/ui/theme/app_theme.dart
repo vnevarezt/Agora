@@ -206,9 +206,16 @@ ThemeData buildAppTheme(AppTokens t, Brightness brightness) {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: const WidgetStatePropertyAll(Colors.white),
-      trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? t.accent : t.border,
-      ),
+      // Disabled is resolved, not left to Material: this theme replaces the
+      // whole track colour, so without the branch a switch nobody may touch
+      // painted the full accent and read as operable. Same expression of
+      // "disabled" as AppButton — the resting colour at reduced alpha.
+      trackColor: WidgetStateProperty.resolveWith((s) {
+        final on = s.contains(WidgetState.selected) ? t.accent : t.border;
+        return s.contains(WidgetState.disabled)
+            ? on.withValues(alpha: 0.38)
+            : on;
+      }),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     ),

@@ -66,8 +66,10 @@ void main() {
         'structure_${mode.name}',
         // Taller than the other catalogue pages: GroupCard is the tallest
         // section here, and the old 520 cut it off the bottom of the frame
-        // entirely — a golden that never repaints is not coverage.
-        size: const Size(760, 840),
+        // entirely — a golden that never repaints is not coverage. Raised
+        // again for PositionRow's four variants, which the harness measured
+        // at 297px below an 840 fold.
+        size: const Size(760, 1140),
       );
     });
   }
