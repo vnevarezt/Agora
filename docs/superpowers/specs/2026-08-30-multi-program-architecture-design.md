@@ -167,8 +167,17 @@ Positions   id, congregationId, programTypeId, key, name,
             active, sortIndex                        + SyncColumns
 ```
 
+Shipped as schema v9. `name` is NULLABLE, which this list does not show:
+null means the congregation has not renamed the post, so the seed's
+translated label is used and an untouched catalogue follows the interface
+language instead of freezing in whichever locale seeded it.
+
 Seeded from a code preset the first time a congregation enables the type; from
-then on it is the congregation's data.
+then on it is the congregation's data. "Enables the type" means creating a
+project, since there is no per-type toggle. The seed skips any key the
+congregation already has for that type, **tombstones included** — a check that
+only looked at alive rows would insert a fresh post beside a tombstone and
+undo a deletion.
 
 - **Merging audio and video needs no dedicated operation**: deactivate `video`,
   rename `audio` to "Audio y vídeo". Rename plus deactivate covers every merge
@@ -187,6 +196,13 @@ then on it is the congregation's data.
 `Person.qualifications` is already `List<String>` of slot-kind ids. Those ids
 become the `Positions.key` values. No new table.
 
+**Structurally true, and it was practically false.** The field was declared,
+persisted and synced from the first schema and no write site in the app ever
+put a value in it — every one passed `const []`, so the column was empty in
+every row of every database that existed. Phase 2 gave it a writer
+(`QualificationPicker`, in the participant modal); without one this section's
+"nothing new" would have meant the hard filter below excluding everybody.
+
 ### Changes to existing tables
 
 ```
@@ -194,9 +210,13 @@ programs      + periodStart?, periodEnd?, revision
 assignments   + groupId?  (nullable FK to Groups)
 ```
 
-`periodStart` / `periodEnd` stay null for `mwb-s140`, whose period is derived
-from `weekStart` — the registry exposes `period` uniformly and each type says
-where its own comes from, so no state is written twice. `weekStart` keeps its
+`periodStart` / `periodEnd` are BACKFILLED for `mwb-s140` from `weekStart`,
+not left null. This design said the opposite; the implementation reversed it
+in schema v8 and the implementation is right — leaving them null makes
+"derive it from `weekStart` when it is missing" a fallback every consumer
+carries forever, which is the cost the uniform `period` exists to avoid. The
+registry still exposes `period` uniformly and each type still says where its
+own comes from; only the storage changed. `weekStart` keeps its
 current meaning and its current owner (the MWB reconciler); this design does
 not touch it.
 
@@ -439,8 +459,9 @@ assignments + groupId?  (FK Groups)
 `changesContact` goes into the congregation's `settingsJson`: JSON, so no
 migration.
 
-Existing `mwb-s140` programs keep `periodStart` null and take their period from
-`weekStart` — no rows touched. Existing people keep `groupId` null, which the UI
+Existing `mwb-s140` programs have `periodStart` / `periodEnd` filled in from
+`weekStart` by the migration (see the correction above); a row whose
+`weekStart` was never resolved has no period to compute and stays null. Existing people keep `groupId` null, which the UI
 shows as "no group".
 
 The three-step ritual from `CLAUDE.md` applies in full: bump `schemaVersion` to
