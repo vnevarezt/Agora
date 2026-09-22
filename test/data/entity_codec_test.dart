@@ -181,6 +181,54 @@ void main() {
     expect(row.groupSortIndex, 0);
   });
 
+  // The field is synced today and has NEVER carried a value: every write
+  // site passed `const []` until phase 2's catalogue screen. Nothing had
+  // therefore exercised this path with data in it.
+  test('the posts a person can hold cross the wire', () async {
+    await db
+        .into(db.congregations)
+        .insert(
+          CongregationsCompanion.insert(
+            id: 'c1',
+            name: 'Norte',
+            color: 1,
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 1),
+          ),
+        );
+    await db
+        .into(db.people)
+        .insert(
+          Person(
+            id: 'p1',
+            congregationId: 'c1',
+            firstName: 'Ana',
+            lastName: 'L.',
+            displayName: 'Ana L.',
+            gender: Gender.female,
+            privilege: Role.publisher,
+            qualifications: const ['chairman', 'student-assistant'],
+            originCongregation: '',
+            active: true,
+            notes: '',
+            createdAt: DateTime.utc(2026, 1, 1),
+            updatedAt: DateTime.utc(2026, 1, 2),
+          ).toInsertable(),
+        );
+
+    final payload = await codec.encode(SyncEntity.person, 'p1');
+    expect(payload!['qualifications'], ['chairman', 'student-assistant']);
+
+    await db.delete(db.people).go();
+    await codec.apply(SyncEntity.person, 'p1', payload, 'hlc-1');
+
+    expect((await db.select(db.people).getSingle()).qualifications, [
+      'chairman',
+      'student-assistant',
+    ]);
+    expect(await codec.encode(SyncEntity.person, 'p1'), payload);
+  });
+
   test('group round-trips through encode and apply', () async {
     await db
         .into(db.congregations)

@@ -879,6 +879,9 @@ class _Translations$positions$en extends Translations$positions$es {
 	@override String get privilegeLabel => 'Requires';
 	@override String get privilegeNone => 'Nobody in particular';
 	@override String get targetGroup => 'Assigned to a group';
+	@override String get canHold => 'Can hold';
+	@override String get canHoldDesc => 'The posts this person can be assigned to. With none ticked they are left out of every rota.';
+	@override String get canHoldEmpty => 'The catalogue is created with the first program.';
 }
 
 // Path: groups
@@ -1672,6 +1675,9 @@ extension on TranslationsEn {
 			'positions.privilegeLabel' => 'Requires',
 			'positions.privilegeNone' => 'Nobody in particular',
 			'positions.targetGroup' => 'Assigned to a group',
+			'positions.canHold' => 'Can hold',
+			'positions.canHoldDesc' => 'The posts this person can be assigned to. With none ticked they are left out of every rota.',
+			'positions.canHoldEmpty' => 'The catalogue is created with the first program.',
 			'groups.roleMember' => 'Publisher',
 			'groups.roleOverseer' => 'Overseer',
 			'groups.roleAssistant' => 'Assistant',

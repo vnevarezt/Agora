@@ -38,6 +38,37 @@ void main() {
     updatedAt: DateTime.utc(2026, 1, 1),
   );
 
+  // `Person.qualifications` was declared, persisted and synced from the
+  // start and NO write site ever put a value in it — every one passed
+  // `const []`, so the column was empty in every row of every database that
+  // exists. Phase 2's catalogue screen is the first writer, and phase 4's
+  // hard filter reads it as one of three rules: with an empty column that
+  // filter excludes everybody and autofill returns an empty sheet.
+  test('the posts a person can hold survive a save and a reload', () async {
+    final repo = container.read(peopleRepositoryProvider);
+    await repo.save(
+      person('p1', 'Ana').copyWith(qualifications: ['chairman', 'prayer']),
+    );
+
+    final saved = (await repo.all()).single;
+    expect(saved.qualifications, ['chairman', 'prayer']);
+
+    // And a reload from the same file, not from whatever the repository
+    // happened to keep in memory.
+    final reread = await (db.select(
+      db.people,
+    )..where((t) => t.id.equals('p1'))).getSingle();
+    expect(reread.qualifications, ['chairman', 'prayer']);
+  });
+
+  test('clearing every post writes an empty list, not a null', () async {
+    final repo = container.read(peopleRepositoryProvider);
+    await repo.save(person('p1', 'Ana').copyWith(qualifications: ['chairman']));
+    await repo.save((await repo.all()).single.copyWith(qualifications: []));
+
+    expect((await repo.all()).single.qualifications, isEmpty);
+  });
+
   test(
     'save resolves the empty congregation FK to one default congregation',
     () async {

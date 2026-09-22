@@ -23,6 +23,9 @@ import '../widgets/mini_chip.dart';
 import '../widgets/modal_shell.dart';
 import '../widgets/motion.dart';
 import '../widgets/segmented_control.dart';
+import '../../models/program_type_ids.dart';
+import '../../state/positions_provider.dart';
+import 'qualification_picker.dart';
 
 /// Description of each privilege in the modal radio cards.
 String _roleDesc(Role role, Translations tr) => switch (role) {
@@ -75,6 +78,10 @@ class _PersonModalState extends ConsumerState<PersonModal> {
   /// Origin congregation: only for visitors, '' = local member.
   late String _origin = widget.original?.originCongregation ?? '';
   late bool _active = widget.original?.active ?? true;
+
+  /// `Positions.key` values this person can be assigned to. Seeded from the
+  /// row, which until this screen existed was empty in every database.
+  late Set<String> _qualifications = {...?widget.original?.qualifications};
   bool _saving = false;
 
   /// Bump to re-seed the congregation field when tapping a chip.
@@ -118,7 +125,7 @@ class _PersonModalState extends ConsumerState<PersonModal> {
               displayName: _displayName.trim(),
               gender: _gender,
               privilege: _privilege,
-              qualifications: const [],
+              qualifications: _qualifications.toList()..sort(),
               originCongregation: _origin.trim(),
               active: _active,
               notes: '',
@@ -131,6 +138,9 @@ class _PersonModalState extends ConsumerState<PersonModal> {
               displayName: _displayName.trim(),
               gender: _gender,
               privilege: _privilege,
+              // Sorted so two devices that ticked the same posts in a
+              // different order do not look like a conflict to LWW.
+              qualifications: _qualifications.toList()..sort(),
               originCongregation: _origin.trim(),
               active: _active,
             );
@@ -328,6 +338,25 @@ class _PersonModalState extends ConsumerState<PersonModal> {
           role: _groupRole,
           onGroupChanged: (id) => setState(() => _groupId = id),
           onRoleChanged: (r) => setState(() => _groupRole = r),
+        ),
+        const SizedBox(height: Space.s14),
+        QualificationPicker(
+          catalogue: _congregationId == null
+              ? const []
+              : ref
+                        .watch(
+                          catalogueProvider((
+                            congregationId: _congregationId!,
+                            type: ProgramTypeIds.mwbS140,
+                          )),
+                        )
+                        .value ??
+                    const [],
+          seedFor: seedFor,
+          selected: _qualifications,
+          onChanged: !_canEdit
+              ? null
+              : (next) => setState(() => _qualifications = next),
         ),
         const SizedBox(height: Space.s18),
         _AvailableRow(

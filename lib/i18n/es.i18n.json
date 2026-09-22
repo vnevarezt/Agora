@@ -667,7 +667,10 @@
     "rotationRepeat": "Repetir a quien lo tuvo",
     "privilegeLabel": "Requiere",
     "privilegeNone": "Nadie en concreto",
-    "targetGroup": "Se asigna a un grupo"
+    "targetGroup": "Se asigna a un grupo",
+    "canHold": "Puede ocupar",
+    "canHoldDesc": "Los puestos para los que se le puede asignar. Sin ninguno marcado no entra en ningún reparto.",
+    "canHoldEmpty": "El catálogo se crea con el primer programa."
   },
   "groups": {
     "roleMember": "Publicador",

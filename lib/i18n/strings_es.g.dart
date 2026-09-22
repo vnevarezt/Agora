@@ -1847,6 +1847,15 @@ class Translations$positions$es {
 
 	/// es: 'Se asigna a un grupo'
 	String get targetGroup => 'Se asigna a un grupo';
+
+	/// es: 'Puede ocupar'
+	String get canHold => 'Puede ocupar';
+
+	/// es: 'Los puestos para los que se le puede asignar. Sin ninguno marcado no entra en ningún reparto.'
+	String get canHoldDesc => 'Los puestos para los que se le puede asignar. Sin ninguno marcado no entra en ningún reparto.';
+
+	/// es: 'El catálogo se crea con el primer programa.'
+	String get canHoldEmpty => 'El catálogo se crea con el primer programa.';
 }
 
 // Path: groups
@@ -2872,6 +2881,9 @@ extension on Translations {
 			'positions.privilegeLabel' => 'Requiere',
 			'positions.privilegeNone' => 'Nadie en concreto',
 			'positions.targetGroup' => 'Se asigna a un grupo',
+			'positions.canHold' => 'Puede ocupar',
+			'positions.canHoldDesc' => 'Los puestos para los que se le puede asignar. Sin ninguno marcado no entra en ningún reparto.',
+			'positions.canHoldEmpty' => 'El catálogo se crea con el primer programa.',
 			'groups.roleMember' => 'Publicador',
 			'groups.roleOverseer' => 'Superintendente',
 			'groups.roleAssistant' => 'Auxiliar',

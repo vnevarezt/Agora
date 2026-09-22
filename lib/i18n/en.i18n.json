@@ -667,7 +667,10 @@
     "rotationRepeat": "Repeat whoever held it",
     "privilegeLabel": "Requires",
     "privilegeNone": "Nobody in particular",
-    "targetGroup": "Assigned to a group"
+    "targetGroup": "Assigned to a group",
+    "canHold": "Can hold",
+    "canHoldDesc": "The posts this person can be assigned to. With none ticked they are left out of every rota.",
+    "canHoldEmpty": "The catalogue is created with the first program."
   },
   "groups": {
     "roleMember": "Publisher",
