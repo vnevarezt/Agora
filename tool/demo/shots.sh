@@ -12,6 +12,12 @@
 set -uo pipefail
 
 cd "$(dirname "$0")/../.."
+# The pin is not cosmetic here: an off-pin SDK fails to build the harness, and
+# because this script deliberately runs without `set -e` that failure scrolls
+# past and `collect` reports the previous run's captures as if nothing were
+# wrong. Every other script under tool/ sources this; so does this one now.
+. tool/sdk.sh
+
 out="build/demo/shots"
 mkdir -p "$out"
 
@@ -74,7 +80,7 @@ echo "never shown at all (locked screen, another Space), it hangs outright."
 echo "Do not run this in the background."
 echo
 
-flutter test integration_test/screenshots_test.dart -d macos \
+$FLUTTER test integration_test/screenshots_test.dart -d macos \
   --dart-define=SHOTS_TARGETS="${1:-}" \
   --dart-define=SHOTS_LOCALES="${2:-}"
 status=$?

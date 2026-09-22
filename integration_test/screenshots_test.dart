@@ -210,7 +210,8 @@ void main() {
 
       testWidgets('${target.name} in ${locale.languageCode}', (tester) async {
         await pdfrxFlutterInitialize();
-        final outDir = await _resolveOutDir(target.name);
+        final outDir = await _resolveOutDir(
+            target.name, locale.languageCode);
         LocaleSettings.setLocaleSync(locale);
 
         final db = AppDatabase(NativeDatabase.memory());
@@ -408,7 +409,7 @@ var _wiped = false;
 /// Clears the captures this run is about to replace, so a stale PNG from an
 /// earlier target list can never be collected as if it were current. A full
 /// run wipes everything once; a filtered one only drops its own target.
-Future<String> _resolveOutDir(String target) async {
+Future<String> _resolveOutDir(String target, String locale) async {
   final dir = await getApplicationDocumentsDirectory();
   final out = Directory('${dir.path}/agora-shots');
   final fullRun = _onlyTargets.isEmpty && _onlyLocales.isEmpty;
@@ -417,8 +418,15 @@ Future<String> _resolveOutDir(String target) async {
     if (!_wiped && out.existsSync()) out.deleteSync(recursive: true);
     _wiped = true;
   } else if (out.existsSync()) {
+    // Target AND locale. Clearing on the target alone looks right until a
+    // filtered run covers two languages: the second one runs this before its
+    // own captures exist and deletes the first one's, so the run reports every
+    // test passing and leaves half the files on disk.
     for (final f in out.listSync()) {
-      if (f is File && f.uri.pathSegments.last.startsWith('${target}_')) {
+      final name = f.uri.pathSegments.last;
+      if (f is File &&
+          name.startsWith('${target}_') &&
+          name.contains('_${locale}_')) {
         f.deleteSync();
       }
     }
