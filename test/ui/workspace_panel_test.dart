@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:agora/domain/schedule_rules.dart';
 import 'package:agora/i18n/strings.g.dart';
+import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week.dart';
 import 'package:agora/state/program_form.dart';
 import 'package:agora/ui/theme/app_theme.dart';
@@ -11,6 +12,11 @@ import 'package:agora/ui/theme/tokens.dart';
 import 'package:agora/ui/widgets/section_header.dart';
 import 'package:agora/ui/workspace/part_card.dart';
 import 'package:agora/ui/workspace/workspace_panel.dart';
+import 'package:agora/ui/widgets/app_button.dart';
+import 'package:agora/ui/widgets/empty_state.dart';
+import 'package:agora/state/weeks_provider.dart';
+
+import '../helpers/editor_programs.dart';
 
 final _week = Week(
   date: '7-13 DE JULIO',
@@ -69,6 +75,41 @@ Future<ProviderContainer> _pump(WidgetTester tester, {Size? size}) async {
   );
   await tester.pump();
   return container;
+}
+
+class _FixedWeeks extends WeeksController {
+  @override
+  Future<List<Week>> build() async => [_week];
+}
+
+/// Pumps the panel over the REAL scheduleProvider, so the type id the program
+/// carries decides what is rendered.
+Future<void> _pumpForType(WidgetTester tester, String typeId) async {
+  tester.view.physicalSize = const Size(900, 1400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
+  final container = ProviderContainer(
+    overrides: [
+      weeksProvider.overrideWith(_FixedWeeks.new),
+      weekProgramsProvider.overrideWithValue(fakePrograms(1, typeId: typeId)),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(weeksProvider.future);
+
+  await tester.pumpWidget(
+    TranslationProvider(
+      child: UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(pizarra.light, Brightness.light),
+          home: const Scaffold(body: SafeArea(child: WorkspacePanel())),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
 }
 
 List<String> _cardTitles(WidgetTester tester) => [
@@ -147,6 +188,35 @@ void main() {
     await tester.pump();
 
     expect(_counters(tester)[2], (done: 2, total: 4));
+  });
+
+  // A program type only a newer Agora knows arrives by sync. The panel must
+  // name it and stay read-only: a crash, a blank column or the notebook
+  // download CTA would all be wrong, and the last one is the one it used to
+  // fall through to.
+  testWidgets('an unknown program type is explained, not offered a download', (
+    tester,
+  ) async {
+    await _pumpForType(tester, 'attendants-av');
+
+    expect(find.byType(EmptyState), findsOneWidget);
+    expect(
+      find.textContaining('attendants-av', findRichText: true),
+      findsOneWidget,
+      reason: 'the placeholder has to say WHICH type it cannot open',
+    );
+    expect(find.byType(PartCard), findsNothing);
+    // The notebook empty state is the one with the import button on it.
+    expect(find.byType(AppButton), findsNothing);
+  });
+
+  testWidgets('the type this build does know renders its cards', (
+    tester,
+  ) async {
+    await _pumpForType(tester, ProgramTypeIds.mwbS140);
+
+    expect(find.byType(PartCard), findsWidgets);
+    expect(find.byType(EmptyState), findsNothing);
   });
 
   // The rows are built on demand, so a viewport shorter than the program has

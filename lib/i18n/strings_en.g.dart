@@ -759,6 +759,8 @@ class _Translations$workspace$en extends Translations$workspace$es {
 	@override String get auxRoom => 'Auxiliary classroom';
 	@override String get emptyTitle => 'The workbook downloads automatically.';
 	@override String get emptyMessage => 'It is usually ready automatically. If it still doesn\'t appear, look for it manually.';
+	@override String get unknownTypeTitle => 'This program cannot be edited here.';
+	@override String unknownTypeMessage({required Object id}) => 'It was made with a newer version of Agora (type "${id}"). Update the app to open it.';
 	@override String searchNotebook({required Object issue}) => 'Look for workbook ${issue}';
 	@override String get importNotebook => 'Import notebook (.epub)';
 	@override String get importWebMessage => 'In the browser the notebook cannot download itself: jw.org serves the file from a server that does not allow it. Download it from jw.org and open it here.';
@@ -1531,6 +1533,8 @@ extension on TranslationsEn {
 			'workspace.auxRoom' => 'Auxiliary classroom',
 			'workspace.emptyTitle' => 'The workbook downloads automatically.',
 			'workspace.emptyMessage' => 'It is usually ready automatically. If it still doesn\'t appear, look for it manually.',
+			'workspace.unknownTypeTitle' => 'This program cannot be edited here.',
+			'workspace.unknownTypeMessage' => ({required Object id}) => 'It was made with a newer version of Agora (type "${id}"). Update the app to open it.',
 			'workspace.searchNotebook' => ({required Object issue}) => 'Look for workbook ${issue}',
 			'workspace.importNotebook' => 'Import notebook (.epub)',
 			'workspace.importWebMessage' => 'In the browser the notebook cannot download itself: jw.org serves the file from a server that does not allow it. Download it from jw.org and open it here.',
@@ -1556,10 +1560,10 @@ extension on TranslationsEn {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Reader',
 			'workspace.slotStudent' => 'Student',
-			'workspace.slotAssistant' => 'Assistant',
-			'workspace.slotInCharge' => 'In charge',
 			_ => null,
 		} ?? switch (path) {
+			'workspace.slotAssistant' => 'Assistant',
+			'workspace.slotInCharge' => 'In charge',
 			'workspace.slotSpeaker' => 'Speaker',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Edit title',

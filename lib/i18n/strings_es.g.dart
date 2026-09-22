@@ -1544,6 +1544,12 @@ class Translations$workspace$es {
 	/// es: 'Normalmente está listo automáticamente. Si aún no aparece, búscalo manualmente.'
 	String get emptyMessage => 'Normalmente está listo automáticamente. Si aún no aparece, búscalo manualmente.';
 
+	/// es: 'Este programa no se puede editar aquí.'
+	String get unknownTypeTitle => 'Este programa no se puede editar aquí.';
+
+	/// es: 'Se creó con una versión más reciente de Agora (tipo «{id}»). Actualiza la app para abrirlo.'
+	String unknownTypeMessage({required Object id}) => 'Se creó con una versión más reciente de Agora (tipo «${id}»). Actualiza la app para abrirlo.';
+
 	/// es: 'Buscar cuaderno {issue}'
 	String searchNotebook({required Object issue}) => 'Buscar cuaderno ${issue}';
 
@@ -2657,6 +2663,8 @@ extension on Translations {
 			'workspace.auxRoom' => 'Sala auxiliar',
 			'workspace.emptyTitle' => 'El cuaderno se descarga solo.',
 			'workspace.emptyMessage' => 'Normalmente está listo automáticamente. Si aún no aparece, búscalo manualmente.',
+			'workspace.unknownTypeTitle' => 'Este programa no se puede editar aquí.',
+			'workspace.unknownTypeMessage' => ({required Object id}) => 'Se creó con una versión más reciente de Agora (tipo «${id}»). Actualiza la app para abrirlo.',
 			'workspace.searchNotebook' => ({required Object issue}) => 'Buscar cuaderno ${issue}',
 			'workspace.importNotebook' => 'Importar cuaderno (.epub)',
 			'workspace.importWebMessage' => 'En el navegador el cuaderno no se puede descargar solo: jw.org sirve el archivo desde un servidor que no lo permite. Descárgalo de jw.org y ábrelo aquí.',
@@ -2682,10 +2690,10 @@ extension on Translations {
 			'workspace.slotConductor' => 'Conductor',
 			'workspace.slotReader' => 'Lector',
 			'workspace.slotStudent' => 'Estudiante',
-			'workspace.slotAssistant' => 'Ayudante',
-			'workspace.slotInCharge' => 'Encargado',
 			_ => null,
 		} ?? switch (path) {
+			'workspace.slotAssistant' => 'Ayudante',
+			'workspace.slotInCharge' => 'Encargado',
 			'workspace.slotSpeaker' => 'Orador',
 			'workspace.slotAux' => ({required Object label}) => '${label} · Aux.',
 			'workspace.editTitle' => 'Editar título',

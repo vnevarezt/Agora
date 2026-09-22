@@ -355,6 +355,25 @@ final scheduleProvider = Provider<ProgramSchedule?>((ref) {
   return applyTitleOverrides(schedule, overrides);
 });
 
+/// The selected week's stored `programTypeId` when this build does not know
+/// it, else null.
+///
+/// A congregation that syncs from a peer running a newer Agora stores a type
+/// this version has never heard of. Without this the editor falls through to
+/// "the notebook has not been downloaded", which is a different problem and
+/// one no download would fix.
+final unknownProgramTypeProvider = Provider<String?>((ref) {
+  final weeks = ref.watch(weeksProvider).asData?.value;
+  if (weeks == null || weeks.isEmpty) return null;
+  final programs = ref.watch(weekProgramsProvider);
+  final i = ref
+      .watch(formProvider.select((f) => f.weekIndex))
+      .clamp(0, weeks.length - 1);
+  if (i >= programs.length) return null;
+  final id = programs[i].programTypeId;
+  return programTypes.knows(id) ? null : id;
+});
+
 /// Names as the PDF consumes them (derived from the form).
 final assignmentsProvider = Provider<Assignments>((ref) {
   final maps = ref.watch(formProvider.select((f) => (f.main, f.auxiliary)));

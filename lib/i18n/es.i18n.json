@@ -570,6 +570,8 @@
     "auxRoom": "Sala auxiliar",
     "emptyTitle": "El cuaderno se descarga solo.",
     "emptyMessage": "Normalmente está listo automáticamente. Si aún no aparece, búscalo manualmente.",
+    "unknownTypeTitle": "Este programa no se puede editar aquí.",
+    "unknownTypeMessage": "Se creó con una versión más reciente de Agora (tipo «{id}»). Actualiza la app para abrirlo.",
     "searchNotebook": "Buscar cuaderno {issue}",
     "importNotebook": "Importar cuaderno (.epub)",
     "importWebMessage": "En el navegador el cuaderno no se puede descargar solo: jw.org sirve el archivo desde un servidor que no lo permite. Descárgalo de jw.org y ábrelo aquí.",

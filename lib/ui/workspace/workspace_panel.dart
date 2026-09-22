@@ -31,6 +31,8 @@ class WorkspacePanel extends ConsumerWidget {
       if (ref.watch(weeksProvider).isLoading) {
         return const _WorkspaceSkeleton();
       }
+      final unknownType = ref.watch(unknownProgramTypeProvider);
+      if (unknownType != null) return _UnknownType(typeId: unknownType);
       return const _EmptyState();
     }
 
@@ -156,6 +158,26 @@ class _WorkspaceSkeleton extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A program built by a type this version does not have. Read-only, and it
+/// names the type: the row arrived by sync and the user did nothing to cause
+/// it, so the panel owes them an explanation rather than a blank column or a
+/// download button that would not help.
+class _UnknownType extends StatelessWidget {
+  const _UnknownType({required this.typeId});
+
+  final String typeId;
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = context.t;
+    return EmptyState(
+      icon: Icons.help_outline,
+      title: tr.workspace.unknownTypeTitle,
+      message: tr.workspace.unknownTypeMessage(id: typeId),
     );
   }
 }

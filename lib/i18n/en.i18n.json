@@ -570,6 +570,8 @@
     "auxRoom": "Auxiliary classroom",
     "emptyTitle": "The workbook downloads automatically.",
     "emptyMessage": "It is usually ready automatically. If it still doesn't appear, look for it manually.",
+    "unknownTypeTitle": "This program cannot be edited here.",
+    "unknownTypeMessage": "It was made with a newer version of Agora (type \"{id}\"). Update the app to open it.",
     "searchNotebook": "Look for workbook {issue}",
     "importNotebook": "Import notebook (.epub)",
     "importWebMessage": "In the browser the notebook cannot download itself: jw.org serves the file from a server that does not allow it. Download it from jw.org and open it here.",
