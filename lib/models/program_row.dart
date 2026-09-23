@@ -216,7 +216,12 @@ class Assignments {
 
   static const empty = Assignments({}, {});
 
-  List<String> main(ProgramRow r) => _fit(_main[r.id], r.slots);
+  List<String> main(ProgramRow r) => at(r.id, r.slots);
+
+  /// Names stored under [slotKey], padded or trimmed to [slots]. The rota
+  /// keys its cells by slot rather than by row, and the same trimming applies:
+  /// the SLOT decides how many names it holds.
+  List<String> at(String slotKey, int slots) => _fit(_main[slotKey], slots);
 
   List<String> auxiliary(ProgramRow r) => _fit(_auxiliary[r.id], r.auxSlots);
 

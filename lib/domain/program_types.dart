@@ -35,3 +35,46 @@ bool isWeekEditorProgramType(String programTypeId) {
   final definition = programTypes.resolve(programTypeId);
   return definition == null || definition.cadence == Cadence.weekly;
 }
+
+/// The seed a stored post came from, or null once the code no longer has one.
+///
+/// Takes ids rather than a `Position` so the PDF isolate can call it: only
+/// plain data crosses that boundary, and the label it resolves is translated
+/// there, against the locale of the moment.
+PositionSeed? seedOf(String programTypeId, String key) {
+  final definition = programTypes.resolve(programTypeId);
+  if (definition == null) return null;
+  for (final seed in definition.catalogSeed) {
+    if (seed.key == key) return seed;
+  }
+  return null;
+}
+
+/// The seeded department behind a stored department key, or null when the
+/// code no longer names it — then the stored key is the last thing left to
+/// call it, exactly as with a post.
+PositionDepartment? departmentOf(String programTypeId, String key) {
+  final definition = programTypes.resolve(programTypeId);
+  if (definition == null) return null;
+  for (final seed in definition.catalogSeed) {
+    if (seed.department.key == key) return seed.department;
+  }
+  return null;
+}
+
+/// Where [key] sits among the departments [programTypeId] seeds, or -1 when
+/// neither the type nor the department is one this build knows.
+///
+/// The sheet colours a band by this rather than by its position on the page:
+/// a congregation that prunes a whole department would otherwise recolour
+/// every band after it, and the colour is part of how a reader finds their
+/// department from across the hall.
+int departmentOrderOf(String programTypeId, String key) {
+  final definition = programTypes.resolve(programTypeId);
+  if (definition == null) return -1;
+  final seen = <String>[];
+  for (final seed in definition.catalogSeed) {
+    if (!seen.contains(seed.department.key)) seen.add(seed.department.key);
+  }
+  return seen.indexOf(key);
+}

@@ -218,6 +218,11 @@ final class ScheduleLayout extends ProgramLayout {
 /// count then holds from month to month when the hall adds a third attendant,
 /// and a reader looks for their name instead of a slot number.
 final class RotaLayout extends ProgramLayout {
+  /// The type that built it. Carried because a column stores a key and the
+  /// label it falls back to belongs to that type's seed — and the sheet
+  /// resolves labels in the render isolate, where only plain data arrives.
+  final String programTypeId;
+
   /// Departments in catalogue order, each with the columns it prints.
   final List<RotaBand> bands;
 
@@ -225,7 +230,11 @@ final class RotaLayout extends ProgramLayout {
   /// type whose emission covers several meetings.
   final List<RotaMeeting> meetings;
 
-  const RotaLayout({required this.bands, required this.meetings});
+  const RotaLayout({
+    required this.programTypeId,
+    required this.bands,
+    required this.meetings,
+  });
 }
 
 /// One department's band of columns, in the order the catalogue holds them.

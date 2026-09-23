@@ -632,6 +632,20 @@
     "sectionMinistry": "SEAMOS MEJORES MAESTROS",
     "sectionChristianLife": "NUESTRA VIDA CRISTIANA"
   },
+  "rota": {
+    "title": "Tareas de la congregación",
+    "notApplicable": "—",
+    "legend": "— El puesto no se asigna en esa reunión.",
+    "dayMonday": "LUN",
+    "dayTuesday": "MAR",
+    "dayWednesday": "MIÉ",
+    "dayThursday": "JUE",
+    "dayFriday": "VIE",
+    "daySaturday": "SÁB",
+    "daySunday": "DOM",
+    "dayColumn": "DÍA",
+    "revision": "REV. {n}"
+  },
   "positions": {
     "deptMidweek": "Reunión de entre semana",
     "chairman": "Presidente",

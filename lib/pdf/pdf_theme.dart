@@ -103,6 +103,53 @@ class S140 {
   static final PdfColor white = PdfColor.fromHex('FFFFFF');
 }
 
+/// The monthly rota's own metrics. The tokens are inherited from [S140] — the
+/// same Carlito, the same three colours, the same page — because the two
+/// sheets go on the same board and a congregation reads them as one system.
+/// What differs is the table: rows are meetings, columns are posts.
+class Rota {
+  Rota._();
+
+  /// Day column ("DOM 30" at [S140.footnote], bold, plus air).
+  static const double dayWidth = 46;
+
+  /// Name size. The design brief fixes it by reading distance: 10.5 pt for a
+  /// sheet held in the hand, 18 pt for the noticeboard version.
+  static const double name = 10.5;
+
+  /// Column heading and day label.
+  static const double label = S140.footnote;
+
+  /// Letter-spacing of a heading, the 0.07em of the source at [label] size.
+  static const double labelTracking = 0.56;
+
+  static const double bandPadH = 9;
+  static const double bandPadV = 3;
+  static const double bandGapTop = 14;
+  static const double bandGapBottom = 5;
+
+  static const double cellPadV = 3;
+  static const double cellPadH = 4;
+
+  /// Between two names stacked in one cell.
+  static const double nameGap = 1.5;
+
+  /// The rule under a row. Lighter than [S140.lineColor]: a closed grid
+  /// competes with the names, which are the data.
+  static final PdfColor rowRule = PdfColor.fromHex('EFEFEF');
+
+  static const double ruleWidth = 0.5;
+
+  /// Band colours in catalogue order, reused cyclically so a congregation
+  /// that adds a department still gets one. The first three are the source
+  /// sheet's: attendants gray, audio and video gold, the weekend maroon.
+  static List<PdfColor> get bandColors => [
+    S140.treasures,
+    S140.ministryColor,
+    S140.christianLife,
+  ];
+}
+
 /// The tunable layout metrics of one program block. [standard] mirrors the
 /// official S-140-S values in [S140]; [compact] is the two-per-sheet variant:
 /// tighter row/band spacing and the full width of the reduced page margins, so

@@ -632,6 +632,20 @@
     "sectionMinistry": "APPLY YOURSELF TO THE FIELD MINISTRY",
     "sectionChristianLife": "LIVING AS CHRISTIANS"
   },
+  "rota": {
+    "title": "Congregation duties",
+    "notApplicable": "—",
+    "legend": "— The post is not filled at that meeting.",
+    "dayMonday": "MON",
+    "dayTuesday": "TUE",
+    "dayWednesday": "WED",
+    "dayThursday": "THU",
+    "dayFriday": "FRI",
+    "daySaturday": "SAT",
+    "daySunday": "SUN",
+    "dayColumn": "DAY",
+    "revision": "REV. {n}"
+  },
   "positions": {
     "deptMidweek": "Midweek meeting",
     "chairman": "Chairman",

@@ -502,4 +502,55 @@ void main() {
       );
     });
   });
+
+  group('what the sheet resolves from ids alone', () {
+    // The PDF is built in a background isolate: only plain data crosses, so
+    // the label and the colour of a column have to be findable from the type
+    // id and the stored key.
+    test('a seed is found by its type and key', () {
+      expect(
+        seedOf(ProgramTypeIds.attendantsAv, positionSound)?.key,
+        positionSound,
+      );
+      expect(seedOf(ProgramTypeIds.attendantsAv, 'no-such-post'), isNull);
+      expect(seedOf('cleaning-rota', positionSound), isNull);
+    });
+
+    test('a department is found by its stored key', () {
+      expect(
+        departmentOf(
+          ProgramTypeIds.attendantsAv,
+          audioVideoDepartment.key,
+        )?.key,
+        audioVideoDepartment.key,
+      );
+      expect(departmentOf(ProgramTypeIds.attendantsAv, 'gone'), isNull);
+    });
+
+    test('a department keeps its place when another is pruned away', () {
+      // The sheet colours a band by this order. Colouring by the band's
+      // position on the page instead would recolour every band after a
+      // department the congregation stopped using, and a reader finds their
+      // department by that colour from across the hall.
+      expect(
+        departmentOrderOf(
+          ProgramTypeIds.attendantsAv,
+          attendantsDepartment.key,
+        ),
+        0,
+      );
+      expect(
+        departmentOrderOf(
+          ProgramTypeIds.attendantsAv,
+          audioVideoDepartment.key,
+        ),
+        1,
+      );
+      expect(
+        departmentOrderOf(ProgramTypeIds.attendantsAv, weekendDepartment.key),
+        2,
+      );
+      expect(departmentOrderOf(ProgramTypeIds.attendantsAv, 'gone'), -1);
+    });
+  });
 }

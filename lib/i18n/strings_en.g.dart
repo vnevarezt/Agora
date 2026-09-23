@@ -72,6 +72,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$workspace$en workspace = _Translations$workspace$en._(_root);
 	@override late final _Translations$relativeTime$en relativeTime = _Translations$relativeTime$en._(_root);
 	@override late final _Translations$program$en program = _Translations$program$en._(_root);
+	@override late final _Translations$rota$en rota = _Translations$rota$en._(_root);
 	@override late final _Translations$positions$en positions = _Translations$positions$en._(_root);
 	@override late final _Translations$groups$en groups = _Translations$groups$en._(_root);
 }
@@ -835,6 +836,27 @@ class _Translations$program$en extends Translations$program$es {
 	@override String get sectionTreasures => 'TREASURES FROM GOD\'S WORD';
 	@override String get sectionMinistry => 'APPLY YOURSELF TO THE FIELD MINISTRY';
 	@override String get sectionChristianLife => 'LIVING AS CHRISTIANS';
+}
+
+// Path: rota
+class _Translations$rota$en extends Translations$rota$es {
+	_Translations$rota$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Congregation duties';
+	@override String get notApplicable => '—';
+	@override String get legend => '— The post is not filled at that meeting.';
+	@override String get dayMonday => 'MON';
+	@override String get dayTuesday => 'TUE';
+	@override String get dayWednesday => 'WED';
+	@override String get dayThursday => 'THU';
+	@override String get dayFriday => 'FRI';
+	@override String get daySaturday => 'SAT';
+	@override String get daySunday => 'SUN';
+	@override String get dayColumn => 'DAY';
+	@override String revision({required Object n}) => 'REV. ${n}';
 }
 
 // Path: positions
@@ -1659,6 +1681,18 @@ extension on TranslationsEn {
 			'program.sectionTreasures' => 'TREASURES FROM GOD\'S WORD',
 			'program.sectionMinistry' => 'APPLY YOURSELF TO THE FIELD MINISTRY',
 			'program.sectionChristianLife' => 'LIVING AS CHRISTIANS',
+			'rota.title' => 'Congregation duties',
+			'rota.notApplicable' => '—',
+			'rota.legend' => '— The post is not filled at that meeting.',
+			'rota.dayMonday' => 'MON',
+			'rota.dayTuesday' => 'TUE',
+			'rota.dayWednesday' => 'WED',
+			'rota.dayThursday' => 'THU',
+			'rota.dayFriday' => 'FRI',
+			'rota.daySaturday' => 'SAT',
+			'rota.daySunday' => 'SUN',
+			'rota.dayColumn' => 'DAY',
+			'rota.revision' => ({required Object n}) => 'REV. ${n}',
 			'positions.deptMidweek' => 'Midweek meeting',
 			'positions.chairman' => 'Chairman',
 			'positions.part' => 'Program part',

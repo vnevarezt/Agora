@@ -73,6 +73,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$workspace$es workspace = Translations$workspace$es.internal(_root);
 	late final Translations$relativeTime$es relativeTime = Translations$relativeTime$es.internal(_root);
 	late final Translations$program$es program = Translations$program$es.internal(_root);
+	late final Translations$rota$es rota = Translations$rota$es.internal(_root);
 	late final Translations$positions$es positions = Translations$positions$es.internal(_root);
 	late final Translations$groups$es groups = Translations$groups$es.internal(_root);
 }
@@ -1735,6 +1736,51 @@ class Translations$program$es {
 	String get sectionChristianLife => 'NUESTRA VIDA CRISTIANA';
 }
 
+// Path: rota
+class Translations$rota$es {
+	Translations$rota$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Tareas de la congregación'
+	String get title => 'Tareas de la congregación';
+
+	/// es: '—'
+	String get notApplicable => '—';
+
+	/// es: '— El puesto no se asigna en esa reunión.'
+	String get legend => '— El puesto no se asigna en esa reunión.';
+
+	/// es: 'LUN'
+	String get dayMonday => 'LUN';
+
+	/// es: 'MAR'
+	String get dayTuesday => 'MAR';
+
+	/// es: 'MIÉ'
+	String get dayWednesday => 'MIÉ';
+
+	/// es: 'JUE'
+	String get dayThursday => 'JUE';
+
+	/// es: 'VIE'
+	String get dayFriday => 'VIE';
+
+	/// es: 'SÁB'
+	String get daySaturday => 'SÁB';
+
+	/// es: 'DOM'
+	String get daySunday => 'DOM';
+
+	/// es: 'DÍA'
+	String get dayColumn => 'DÍA';
+
+	/// es: 'REV. {n}'
+	String revision({required Object n}) => 'REV. ${n}';
+}
+
 // Path: positions
 class Translations$positions$es {
 	Translations$positions$es.internal(this._root);
@@ -2903,6 +2949,18 @@ extension on Translations {
 			'program.sectionTreasures' => 'TESOROS DE LA BIBLIA',
 			'program.sectionMinistry' => 'SEAMOS MEJORES MAESTROS',
 			'program.sectionChristianLife' => 'NUESTRA VIDA CRISTIANA',
+			'rota.title' => 'Tareas de la congregación',
+			'rota.notApplicable' => '—',
+			'rota.legend' => '— El puesto no se asigna en esa reunión.',
+			'rota.dayMonday' => 'LUN',
+			'rota.dayTuesday' => 'MAR',
+			'rota.dayWednesday' => 'MIÉ',
+			'rota.dayThursday' => 'JUE',
+			'rota.dayFriday' => 'VIE',
+			'rota.daySaturday' => 'SÁB',
+			'rota.daySunday' => 'DOM',
+			'rota.dayColumn' => 'DÍA',
+			'rota.revision' => ({required Object n}) => 'REV. ${n}',
 			'positions.deptMidweek' => 'Reunión de entre semana',
 			'positions.chairman' => 'Presidente',
 			'positions.part' => 'Parte del programa',

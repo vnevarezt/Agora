@@ -111,11 +111,4 @@ List<CatalogueSection> catalogueSections(List<Position> posts) {
 
 /// The seed a stored post came from, or null once the code no longer has one.
 /// It is what resolves the label of a post the congregation never renamed.
-PositionSeed? seedFor(Position p) {
-  final definition = programTypes.resolve(p.programTypeId);
-  if (definition == null) return null;
-  for (final s in definition.catalogSeed) {
-    if (s.key == p.key) return s;
-  }
-  return null;
-}
+PositionSeed? seedFor(Position p) => seedOf(p.programTypeId, p.key);

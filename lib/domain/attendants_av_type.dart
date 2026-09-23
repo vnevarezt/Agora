@@ -274,6 +274,7 @@ final class AttendantsAvType implements ProgramTypeDefinition {
           );
     }
     return RotaLayout(
+      programTypeId: id,
       // Insertion order, which is the catalogue's order: a department the
       // congregation moved moves with its posts, and one the code no longer
       // names still prints under its stored key.
