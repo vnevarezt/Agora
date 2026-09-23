@@ -197,11 +197,11 @@ void main() {
   testWidgets('an unknown program type is explained, not offered a download', (
     tester,
   ) async {
-    await _pumpForType(tester, 'attendants-av');
+    await _pumpForType(tester, 'cleaning-rota');
 
     expect(find.byType(EmptyState), findsOneWidget);
     expect(
-      find.textContaining('attendants-av', findRichText: true),
+      find.textContaining('cleaning-rota', findRichText: true),
       findsOneWidget,
       reason: 'the placeholder has to say WHICH type it cannot open',
     );

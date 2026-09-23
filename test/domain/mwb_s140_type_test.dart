@@ -254,11 +254,10 @@ void main() {
   group('the registry', () {
     test('resolves the stored id to this type', () {
       expect(programTypes.resolve(ProgramTypeIds.mwbS140), isA<MwbS140Type>());
-      expect(programTypes.all.length, 1);
     });
 
     test('a type this build has never heard of resolves to nothing', () {
-      expect(programTypes.resolve('attendants-av'), isNull);
+      expect(programTypes.resolve('cleaning-rota'), isNull);
     });
 
     test('it is weekly, and its sheet is replaced weekly', () {

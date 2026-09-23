@@ -1767,6 +1767,63 @@ class Translations$positions$es {
 	/// es: 'Orador'
 	String get speaker => 'Orador';
 
+	/// es: 'Acomodadores'
+	String get deptAttendants => 'Acomodadores';
+
+	/// es: 'Audio y video'
+	String get deptAudioVideo => 'Audio y video';
+
+	/// es: 'Programa del fin de semana'
+	String get deptWeekend => 'Programa del fin de semana';
+
+	/// es: 'Entrada'
+	String get entranceAttendant => 'Entrada';
+
+	/// es: 'Auditorio'
+	String get auditoriumAttendant => 'Auditorio';
+
+	/// es: 'Estacionamiento'
+	String get parkingAttendant => 'Estacionamiento';
+
+	/// es: 'Seguridad adicional'
+	String get security => 'Seguridad adicional';
+
+	/// es: 'Audio'
+	String get sound => 'Audio';
+
+	/// es: 'Video'
+	String get video => 'Video';
+
+	/// es: 'Micrófono 1'
+	String get microphone1 => 'Micrófono 1';
+
+	/// es: 'Micrófono 2'
+	String get microphone2 => 'Micrófono 2';
+
+	/// es: 'Plataforma'
+	String get platform => 'Plataforma';
+
+	/// es: 'Videoconferencia'
+	String get videoConference => 'Videoconferencia';
+
+	/// es: 'Presidente'
+	String get weekendChairman => 'Presidente';
+
+	/// es: 'Oración inicial'
+	String get openingPrayer => 'Oración inicial';
+
+	/// es: 'Orador'
+	String get publicTalkSpeaker => 'Orador';
+
+	/// es: 'Conductor de La Atalaya'
+	String get watchtowerConductor => 'Conductor de La Atalaya';
+
+	/// es: 'Lector de La Atalaya'
+	String get watchtowerReader => 'Lector de La Atalaya';
+
+	/// es: 'Oración final'
+	String get closingPrayer => 'Oración final';
+
 	/// es: 'Catálogo de posiciones'
 	String get catalogueTitle => 'Catálogo de posiciones';
 
@@ -2854,6 +2911,25 @@ extension on Translations {
 			'positions.conductorReader' => 'Conductor y lector',
 			'positions.prayer' => 'Oración',
 			'positions.speaker' => 'Orador',
+			'positions.deptAttendants' => 'Acomodadores',
+			'positions.deptAudioVideo' => 'Audio y video',
+			'positions.deptWeekend' => 'Programa del fin de semana',
+			'positions.entranceAttendant' => 'Entrada',
+			'positions.auditoriumAttendant' => 'Auditorio',
+			'positions.parkingAttendant' => 'Estacionamiento',
+			'positions.security' => 'Seguridad adicional',
+			'positions.sound' => 'Audio',
+			'positions.video' => 'Video',
+			'positions.microphone1' => 'Micrófono 1',
+			'positions.microphone2' => 'Micrófono 2',
+			'positions.platform' => 'Plataforma',
+			'positions.videoConference' => 'Videoconferencia',
+			'positions.weekendChairman' => 'Presidente',
+			'positions.openingPrayer' => 'Oración inicial',
+			'positions.publicTalkSpeaker' => 'Orador',
+			'positions.watchtowerConductor' => 'Conductor de La Atalaya',
+			'positions.watchtowerReader' => 'Lector de La Atalaya',
+			'positions.closingPrayer' => 'Oración final',
 			'positions.catalogueTitle' => 'Catálogo de posiciones',
 			'positions.catalogueDesc' => 'Los puestos que esta congregación reparte. Quite los que no use y renombre los que llame de otra forma.',
 			'positions.catalogueEmpty' => 'El catálogo se crea con el primer programa.',

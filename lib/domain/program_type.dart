@@ -215,8 +215,15 @@ enum ReplacementCadence { weekly, monthly }
 /// Who the sheet is for. Decides whether two programs can share paper.
 enum PrintAudience { congregation, department }
 
-/// What a printed row is indexed by: the meeting's clock, or the post.
-enum PrintRowAxis { time, position }
+/// What a printed row is indexed by.
+///
+/// [time] is the clock inside one meeting (the S-140's parts), [meeting] is
+/// the meetings of a period (the monthly rota's days) and [position] is the
+/// post. The first two are both dates of a sort and would collapse into one
+/// value, which is exactly the comparison the paper guide's third test makes:
+/// a sheet whose rows are "reuniones del mes" does not share paper with one
+/// whose rows are "partes de una semana".
+enum PrintRowAxis { time, meeting, position }
 
 /// Whether two programs' sheets can share one piece of paper: they can when
 /// every field matches and the result still fits, which `sheet_fit` measures
