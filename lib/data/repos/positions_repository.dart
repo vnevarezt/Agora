@@ -76,6 +76,20 @@ class PositionsRepository {
             ]))
           .watch();
 
+  /// Every alive post of every congregation on this device.
+  ///
+  /// For the dashboard, which is already a whole-database view: sizing a
+  /// month's rota needs the catalogue it is drawn from, and the cards span
+  /// congregations.
+  Stream<List<Position>> watchEvery() =>
+      (_db.select(_db.positions)
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.sortIndex),
+              (t) => OrderingTerm.asc(t.key),
+            ]))
+          .watch();
+
   /// Writes [definition]'s preset into [congregationId]'s catalogue, once.
   ///
   /// **Idempotent, and that is the whole contract.** A congregation that

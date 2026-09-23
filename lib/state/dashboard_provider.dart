@@ -7,12 +7,14 @@ import '../data/db/app_database.dart';
 import '../data/repos/congregations_repository.dart';
 import '../data/repos/positions_repository.dart';
 import '../data/repos/projects_repository.dart';
+import '../domain/meeting_calendar.dart';
 import '../domain/meeting_language.dart';
 import '../i18n/strings.g.dart';
 import '../models/congregation.dart';
 import '../models/congregation_settings.dart';
 import '../models/hall.dart';
 import '../models/notebook.dart';
+import '../models/position.dart';
 import '../models/project.dart';
 import '../models/reminder.dart';
 import '../models/week.dart';
@@ -225,6 +227,13 @@ final _assignmentCountsProvider = StreamProvider<Map<(String, Hall), int>>(
   (ref) => ref.watch(projectsRepositoryProvider).watchAssignmentCounts(),
 );
 
+/// Every congregation's catalogue, for the cards that need one to size a
+/// program. A type that derives its slots from the catalogue has no content
+/// snapshot to count instead.
+final _everyPositionProvider = StreamProvider<List<Position>>(
+  (ref) => ref.watch(positionsRepositoryProvider).watchEvery(),
+);
+
 /// Synchronous project cards derived from the DB rows: progress/status/
 /// edited label are computed, never stored (docs/PHASE1_LOCAL_PERSISTENCE.md).
 final projectsProvider = Provider<List<Project>>((ref) {
@@ -233,9 +242,24 @@ final projectsProvider = Provider<List<Project>>((ref) {
   final congregations = ref.watch(congregationsProvider);
   final settingsById = {for (final c in congregations) c.id: c.settings};
   final slotTotals = ref.watch(_slotTotalsProvider);
+  // A program whose slots come from the catalogue cannot be sized without it.
+  final catalogues = <(String, String), List<Position>>{};
+  for (final post
+      in ref.watch(_everyPositionProvider).asData?.value ??
+          const <Position>[]) {
+    catalogues
+        .putIfAbsent((post.congregationId, post.programTypeId), () => [])
+        .add(post);
+  }
   final cards = [
     for (final d in data)
-      _toCard(d, counts, settingsById[d.project.congregationId], slotTotals),
+      _toCard(
+        d,
+        counts,
+        settingsById[d.project.congregationId],
+        slotTotals,
+        catalogues,
+      ),
   ];
   slotTotals.retainAll({
     for (final d in data)
@@ -257,19 +281,32 @@ typedef _ProgramSlots = ({int base, int aux});
 
 class _SlotTotals {
   final _cache =
-      <String, ({String? content, WeekType type, _ProgramSlots slots})>{};
+      <
+        String,
+        ({String? content, WeekType type, int catalogue, _ProgramSlots slots})
+      >{};
 
-  _ProgramSlots of(ProgramRecord program) {
+  _ProgramSlots of(
+    ProgramRecord program, {
+    required CongregationSettings settings,
+    required List<Position> catalogue,
+  }) {
+    // The catalogue joins the key because a rota's size comes from it: pruning
+    // a post has to move the meter, and `Position` equality is (id, updatedAt)
+    // so this hash changes on any edit that matters.
+    final fingerprint = Object.hashAll(catalogue);
     final hit = _cache[program.id];
     if (hit != null &&
         hit.content == program.contentJson &&
-        hit.type == program.weekType) {
+        hit.type == program.weekType &&
+        hit.catalogue == fingerprint) {
       return hit.slots;
     }
-    final slots = _compute(program);
+    final slots = _compute(program, settings, catalogue);
     _cache[program.id] = (
       content: program.contentJson,
       type: program.weekType,
+      catalogue: fingerprint,
       slots: slots,
     );
     return slots;
@@ -278,13 +315,11 @@ class _SlotTotals {
   void retainAll(Set<String> programIds) =>
       _cache.removeWhere((id, _) => !programIds.contains(id));
 
-  static _ProgramSlots _compute(ProgramRecord program) {
-    if (program.contentJson == null) {
-      return (base: _partsPerWeek, aux: 0);
-    }
-    final week = Week.fromJson(
-      jsonDecode(program.contentJson!) as Map<String, dynamic>,
-    );
+  static _ProgramSlots _compute(
+    ProgramRecord program,
+    CongregationSettings settings,
+    List<Position> catalogue,
+  ) {
     // Resolved, not assumed: a program synced from a peer running a newer
     // Agora carries a type this build has never heard of, and a dashboard is
     // the first place it would surface. It counts as unknown-sized rather
@@ -292,18 +327,32 @@ class _SlotTotals {
     final definition = programTypes.resolve(program.programTypeId);
     if (definition == null) return (base: _partsPerWeek, aux: 0);
 
+    // A type that snapshots its content and has none yet is still downloading
+    // its notebook, and the S-140's usual size keeps the meter plausible in
+    // the meantime. A type that never snapshots is not waiting for anything:
+    // its slots come from the catalogue and the month's meetings, both of
+    // which are here.
+    final content = program.contentJson;
+    if (content == null && definition.cadence == Cadence.weekly) {
+      return (base: _partsPerWeek, aux: 0);
+    }
+
     // Slot counts do not depend on the start time or the duration, so the
     // defaults stand in for the project's real config here as they always
     // have.
     final slots = definition.buildSlots(
       ProgramContext(
         programId: program.id,
-        anchorDate: program.weekStart ?? '',
+        anchorDate: program.weekStart ?? program.periodStart ?? '',
         weekType: program.weekType,
-        content: week,
+        content: content == null
+            ? null
+            : Week.fromJson(jsonDecode(content) as Map<String, dynamic>),
         startMinutes: 18 * 60,
         durationMinutes: 105,
         auxRoom: false,
+        meetings: _meetingsOf(program, settings),
+        positions: catalogue,
       ),
     );
 
@@ -321,6 +370,23 @@ class _SlotTotals {
   }
 }
 
+/// The meetings a program covers, from the period it was written with.
+///
+/// A weekly program gets none: its slots come from its week's parts, and its
+/// meeting key is stamped by the editor, which knows the week.
+List<MeetingOccurrence> _meetingsOf(
+  ProgramRecord program,
+  CongregationSettings settings,
+) {
+  final start = program.periodStart;
+  final end = program.periodEnd;
+  if (start == null || end == null) return const [];
+  final from = DateTime.tryParse(start);
+  final to = DateTime.tryParse(end);
+  if (from == null || to == null) return const [];
+  return meetingsBetween(from, to, settings);
+}
+
 /// Fallback when a program has no content snapshot yet.
 const _partsPerWeek = 14;
 
@@ -333,6 +399,7 @@ Project _toCard(
   Map<(String, Hall), int> counts,
   CongregationSettings? congregationSettings,
   _SlotTotals slotTotals,
+  Map<(String, String), List<Position>> catalogues,
 ) {
   final weeks = [
     for (final p in d.programs) (start: p.weekStart ?? '', label: p.date),
@@ -345,7 +412,13 @@ Project _toCard(
     final mainCount = counts[(program.id, Hall.main)] ?? 0;
     final auxCount = auxRoom ? (counts[(program.id, Hall.aux)] ?? 0) : 0;
 
-    final slots = slotTotals.of(program);
+    final slots = slotTotals.of(
+      program,
+      settings: congregationSettings ?? const CongregationSettings(),
+      catalogue:
+          catalogues[(d.project.congregationId, program.programTypeId)] ??
+          const [],
+    );
     final programTotal = slots.base + (auxRoom ? slots.aux : 0);
     final programDone = min(mainCount + auxCount, programTotal);
     weekProgress.add((

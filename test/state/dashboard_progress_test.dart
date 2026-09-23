@@ -9,11 +9,15 @@
 // the riverpod/drift stream graph, not in the production code, which the
 // editor-session and repository tests also cover.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
+import 'package:agora/domain/program_types.dart';
+import 'package:agora/models/congregation_settings.dart';
 import 'package:agora/models/hall.dart';
+import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/project.dart';
 import 'package:agora/models/week.dart';
 import 'package:agora/models/week_type.dart';
@@ -153,5 +157,66 @@ void main() {
 
     await programs.setWeekType(program.id, WeekType.normal);
     expect((await settled()).total, 4);
+  });
+
+  test('a month\'s rota is sized by its catalogue, not by a week', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final container = ProviderContainer(
+      overrides: [dbProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+
+    final congregations = container.read(congregationsRepositoryProvider);
+    final congregationId = await congregations.ensureDefault();
+    // Friday midweek, Sunday weekend: August 2026 is four and five.
+    await congregations.update(
+      congregationId,
+      name: 'Valle Verde',
+      number: '101',
+      settings: const CongregationSettings(midweekDay: 4, weekendDay: 6),
+    );
+    final projects = container.read(projectsRepositoryProvider);
+    final projectId = await projects.create(
+      name: 'Agosto 2026',
+      congregationId: congregationId,
+      weeks: const [],
+    );
+    final rota = programTypes.resolve(ProgramTypeIds.attendantsAv)!;
+    await container
+        .read(positionsRepositoryProvider)
+        .seed(congregationId, rota);
+    await db
+        .into(db.programs)
+        .insert(
+          ProgramsCompanion.insert(
+            id: 'rota-august',
+            projectId: projectId,
+            programTypeId: ProgramTypeIds.attendantsAv,
+            date: 'AGOSTO 2026',
+            periodStart: const Value('2026-08-01'),
+            periodEnd: const Value('2026-08-31'),
+            createdAt: DateTime.utc(2026, 7, 20),
+            updatedAt: DateTime.utc(2026, 7, 20),
+          ),
+        );
+
+    final sub = container.listen(projectsProvider, (_, _) {});
+    addTearDown(sub.close);
+    Future<Project> settled() async {
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      return container.read(projectsProvider).single;
+    }
+
+    // Ten posts cover both meetings and six only the weekend, and entrance
+    // and auditorium hold up to three names each. The number `_partsPerWeek`
+    // would have claimed is 14 — a week's worth of an S-140 this program is
+    // not.
+    final card = await settled();
+    expect(card.total, 4 * 14 + 5 * 20);
+    expect(card.done, 0);
+    expect(card.status, ProjectStatus.draft);
   });
 }
