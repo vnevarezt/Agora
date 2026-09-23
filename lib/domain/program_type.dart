@@ -208,6 +208,79 @@ final class ScheduleLayout extends ProgramLayout {
   const ScheduleLayout(this.schedule);
 }
 
+/// The monthly rota: **a row per meeting and a column per post**, grouped
+/// into one band per department.
+///
+/// That way round because the source sheet is (`html/01-tareas-agosto.html`)
+/// and because of the rule the paper guide states: one post is one column and
+/// people stack inside the cell, never "Entrada 1 / Entrada 2". The column
+/// count then holds from month to month when the hall adds a third attendant,
+/// and a reader looks for their name instead of a slot number.
+final class RotaLayout extends ProgramLayout {
+  /// Departments in catalogue order, each with the columns it prints.
+  final List<RotaBand> bands;
+
+  /// The rows, in date order. A month, not a week: this is the layout of a
+  /// type whose emission covers several meetings.
+  final List<RotaMeeting> meetings;
+
+  const RotaLayout({required this.bands, required this.meetings});
+}
+
+/// One department's band of columns, in the order the catalogue holds them.
+class RotaBand {
+  /// Stored on the post, not derived from the seed: a department the code no
+  /// longer names still prints, under its stored key.
+  final String departmentKey;
+
+  final List<RotaColumn> columns;
+
+  const RotaBand({required this.departmentKey, required this.columns});
+}
+
+/// One post as the sheet prints it. Carries the key and the congregation's
+/// own name rather than a resolved label, because the fallback label is
+/// translated and the layout is built outside the widget tree.
+class RotaColumn {
+  final String positionKey;
+
+  /// Null while the congregation has not renamed the post — the renderer
+  /// falls back to the seed's translated label, as the catalogue screen does.
+  final String? name;
+
+  final int capacityMin;
+  final int capacityMax;
+
+  /// A column the row's meeting is not covered by prints empty rather than
+  /// disappearing: the weekend posts keep their columns on a midweek row so
+  /// the table stays rectangular.
+  final PositionAppliesTo appliesTo;
+
+  const RotaColumn({
+    required this.positionKey,
+    required this.capacityMin,
+    required this.capacityMax,
+    this.name,
+    this.appliesTo = PositionAppliesTo.both,
+  });
+}
+
+/// One meeting of the period, which is one row of the rota.
+class RotaMeeting {
+  /// `<yyyy-MM-dd>|<midweek|weekend>`, the same key the slots carry, so a
+  /// cell resolves to its assignment without translation.
+  final String key;
+
+  final DateTime date;
+  final MeetingKind kind;
+
+  const RotaMeeting({
+    required this.key,
+    required this.date,
+    required this.kind,
+  });
+}
+
 /// How often the printed paper is replaced, which is not how often the program
 /// is emitted: a weekly program can share a monthly sheet.
 enum ReplacementCadence { weekly, monthly }

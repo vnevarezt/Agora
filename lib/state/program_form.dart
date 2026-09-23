@@ -324,10 +324,17 @@ ProgramSchedule? scheduleOfWeek(
       auxRoom: false,
     ),
   );
-  // Exhaustive over the sealed layout: phase 3's rota is a compile error here,
-  // not a blank editor.
+  // Exhaustive over the sealed layout, which is what took this function to
+  // the rota when it landed.
   return switch (layout) {
     ScheduleLayout(:final schedule) => schedule,
+    // A rota is a month of meetings and this editor is indexed by week, so
+    // there is no schedule to hand back. Null makes the panel fall through to
+    // "the notebook has not been downloaded", which is the wrong answer for
+    // this type and the one `95eda5e` removed for unknown types — the rota's
+    // own surface is what replaces it. Nothing creates a rota program before
+    // that lands.
+    RotaLayout() => null,
   };
 }
 
