@@ -16,8 +16,18 @@
 // instruction.
 
 import '../i18n/strings.g.dart';
+import '../models/hall.dart';
+import '../models/position.dart';
 import '../models/program_type_ids.dart';
 import 'program_type.dart';
+
+/// A slot's identity inside one month: the meeting it belongs to and the post
+/// it fills. Built in one place because `assignments` stores this string and
+/// the sheet reads it back — phase 1 minted a key the assignments row did not
+/// use, and the two halves have to be derived from the same function to stay
+/// the same string.
+String rotaSlotKey(String meetingKey, String positionKey) =>
+    '$meetingKey|$positionKey';
 
 /// Position keys for the posts this program fills. Stable: they are stored.
 const positionEntranceAttendant = 'entrance-attendant';
@@ -223,13 +233,69 @@ final class AttendantsAvType implements ProgramTypeDefinition {
     ),
   ];
 
+  /// One slot per active post per meeting the post covers.
+  ///
+  /// Both halves come from the context: the meetings because they need the
+  /// congregation's weekdays, the posts because they are the congregation's
+  /// own catalogue. A month with five midweek meetings is five rows, and a
+  /// post the congregation pruned is none.
   @override
-  List<ProgramSlot> buildSlots(ProgramContext c) =>
-      throw UnimplementedError('attendants-av slots arrive with task 3');
+  List<ProgramSlot> buildSlots(ProgramContext c) => [
+    for (final meeting in c.meetings)
+      for (final post in _postsOf(c))
+        if (post.appliesTo.covers(meeting.kind))
+          ProgramSlot(
+            slotKey: rotaSlotKey(meeting.key, post.key),
+            positionKey: post.key,
+            // No auxiliary room on this sheet. Which meeting a slot belongs
+            // to is [ProgramSlot.meetingKey] and never the hall.
+            hall: Hall.main,
+            capacityMin: post.minPerMeeting,
+            capacityMax: post.maxPerMeeting,
+            meetingKey: meeting.key,
+            target: post.targetKind,
+          ),
+  ];
 
   @override
-  ProgramLayout buildLayout(ProgramContext c) =>
-      throw UnimplementedError('attendants-av layout arrives with task 2');
+  ProgramLayout buildLayout(ProgramContext c) {
+    final bands = <String, List<RotaColumn>>{};
+    for (final post in _postsOf(c)) {
+      bands
+          .putIfAbsent(post.department, () => [])
+          .add(
+            RotaColumn(
+              positionKey: post.key,
+              name: post.name,
+              capacityMin: post.minPerMeeting,
+              capacityMax: post.maxPerMeeting,
+              appliesTo: post.appliesTo,
+            ),
+          );
+    }
+    return RotaLayout(
+      // Insertion order, which is the catalogue's order: a department the
+      // congregation moved moves with its posts, and one the code no longer
+      // names still prints under its stored key.
+      bands: [
+        for (final entry in bands.entries)
+          RotaBand(departmentKey: entry.key, columns: entry.value),
+      ],
+      meetings: [
+        for (final meeting in c.meetings)
+          RotaMeeting(key: meeting.key, date: meeting.date, kind: meeting.kind),
+      ],
+    );
+  }
+
+  /// The catalogue rows this type prints: its own, alive and not pruned.
+  ///
+  /// The type id is checked rather than assumed. The catalogue is keyed by
+  /// (congregation, type, key), so a caller handing over the wrong type's
+  /// rows would silently print the S-140's posts as rota columns.
+  Iterable<Position> _postsOf(ProgramContext c) => c.positions.where(
+    (p) => p.programTypeId == id && p.active && p.deletedAt == null,
+  );
 
   /// One sheet a month for the whole congregation, its rows the month's
   /// meetings. Everything that shares its cadence, its readers and that axis

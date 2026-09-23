@@ -9,6 +9,8 @@ import 'package:agora/domain/meeting_calendar.dart';
 import 'package:agora/domain/program_type.dart';
 import 'package:agora/domain/program_types.dart';
 import 'package:agora/i18n/strings.g.dart';
+import 'package:agora/models/congregation_settings.dart';
+import 'package:agora/models/position.dart';
 import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week_type.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,65 @@ ProgramContext _context({String anchorDate = '2026-08-01'}) => ProgramContext(
   startMinutes: 19 * 60 + 30,
   durationMinutes: 105,
   auxRoom: false,
+);
+
+// Friday midweek, Sunday weekend, which is the congregation the design
+// package's computed month was built for.
+const _settings = CongregationSettings(midweekDay: 4, weekendDay: 6);
+
+/// August 2026: five Sundays and four Fridays, the nine meetings
+/// `generadores/month.json` fills.
+List<MeetingOccurrence> _august() => meetingsBetween(
+  DateTime.utc(2026, 8, 1),
+  DateTime.utc(2026, 8, 31),
+  _settings,
+);
+
+/// A catalogue as seeding leaves it: one row per seeded post, all alive.
+Position _post(
+  PositionSeed seed, {
+  bool active = true,
+  String? name,
+  int? minPerMeeting,
+  int? maxPerMeeting,
+  String? programTypeId,
+}) => Position(
+  id: 'pos-${seed.key}',
+  congregationId: 'c1',
+  programTypeId: programTypeId ?? ProgramTypeIds.attendantsAv,
+  key: seed.key,
+  name: name,
+  department: seed.department.key,
+  sortIndex: seed.sortIndex,
+  minPerMeeting: minPerMeeting ?? seed.minPerMeeting,
+  maxPerMeeting: maxPerMeeting ?? seed.maxPerMeeting,
+  appliesTo: seed.appliesTo,
+  requiresPrivilege: seed.requiresPrivilege,
+  targetKind: seed.target,
+  rotation: seed.rotation,
+  active: active,
+  createdAt: DateTime.utc(2026, 7, 1),
+  updatedAt: DateTime.utc(2026, 7, 1),
+);
+
+List<Position> _catalogue({Set<String> pruned = const {}}) => [
+  for (final seed in _type.catalogSeed)
+    _post(seed, active: !pruned.contains(seed.key)),
+];
+
+ProgramContext _month({
+  List<MeetingOccurrence>? meetings,
+  List<Position>? positions,
+}) => ProgramContext(
+  programId: 'pg1',
+  anchorDate: '2026-08-01',
+  weekType: WeekType.normal,
+  content: null,
+  startMinutes: 19 * 60 + 30,
+  durationMinutes: 105,
+  auxRoom: false,
+  meetings: meetings ?? _august(),
+  positions: positions ?? _catalogue(),
 );
 
 void main() {
@@ -228,6 +289,216 @@ void main() {
         () =>
             ProgramTypeRegistry(const [AttendantsAvType(), AttendantsAvType()]),
         throwsArgumentError,
+      );
+    });
+  });
+
+  group('buildSlots over a month', () {
+    test('August is nine meetings and every one of them carries slots', () {
+      final slots = _type.buildSlots(_month());
+      final keys = slots.map((s) => s.meetingKey).toSet();
+
+      expect(_august(), hasLength(9));
+      expect(keys, hasLength(9));
+      expect(keys, contains('2026-08-02|weekend'));
+      expect(keys, contains('2026-08-07|midweek'));
+      expect(keys, contains('2026-08-30|weekend'));
+    });
+
+    test('a month with five midweek meetings carries five of them', () {
+      // January 2026 opens on a Thursday, so it holds five Fridays. The count
+      // is the month's, never four-because-a-month-has-four-weeks.
+      final january = meetingsBetween(
+        DateTime.utc(2026, 1, 1),
+        DateTime.utc(2026, 1, 31),
+        _settings,
+      );
+      final slots = _type.buildSlots(_month(meetings: january));
+      final midweek = slots
+          .where((s) => s.meetingKey!.endsWith('|midweek'))
+          .map((s) => s.meetingKey)
+          .toSet();
+
+      expect(midweek, hasLength(5));
+    });
+
+    test('a weekend post gets no slot on a midweek meeting', () {
+      final slots = _type.buildSlots(_month());
+      final chairman = slots.where(
+        (s) => s.positionKey == positionWeekendChairman,
+      );
+
+      expect(chairman, hasLength(5));
+      expect(chairman.every((s) => s.meetingKey!.endsWith('|weekend')), isTrue);
+    });
+
+    test('an attendant gets a slot at every meeting of the month', () {
+      final slots = _type.buildSlots(_month());
+
+      expect(
+        slots.where((s) => s.positionKey == positionEntranceAttendant),
+        hasLength(9),
+      );
+    });
+
+    test('the whole month is four midweek rows and five weekend ones', () {
+      final slots = _type.buildSlots(_month());
+      // Ten posts cover both meetings, six only the weekend.
+      expect(slots, hasLength(4 * 10 + 5 * 16));
+    });
+
+    test('a pruned post yields no slot, and un-pruning brings it back', () {
+      final without = _type.buildSlots(
+        _month(positions: _catalogue(pruned: {positionSecurity})),
+      );
+      final with_ = _type.buildSlots(_month());
+
+      expect(without.where((s) => s.positionKey == positionSecurity), isEmpty);
+      // The post covers both meetings, so restoring it is worth nine slots.
+      expect(with_.length - without.length, 9);
+    });
+
+    test('a tombstoned row is not a pruned one and still yields nothing', () {
+      final positions = [
+        for (final seed in _type.catalogSeed)
+          if (seed.key == positionParkingAttendant)
+            _post(seed).copyWith(deletedAt: DateTime.utc(2026, 7, 2))
+          else
+            _post(seed),
+      ];
+
+      expect(
+        _type
+            .buildSlots(_month(positions: positions))
+            .where((s) => s.positionKey == positionParkingAttendant),
+        isEmpty,
+      );
+    });
+
+    test('capacity comes from the congregation row, not from the seed', () {
+      final positions = [
+        for (final seed in _type.catalogSeed)
+          if (seed.key == positionEntranceAttendant)
+            _post(seed, minPerMeeting: 2, maxPerMeeting: 2)
+          else
+            _post(seed),
+      ];
+      final entrance = _type
+          .buildSlots(_month(positions: positions))
+          .firstWhere((s) => s.positionKey == positionEntranceAttendant);
+
+      expect(entrance.capacityMin, 2);
+      expect(entrance.capacityMax, 2);
+    });
+
+    test('another type\'s catalogue is not printed as rota columns', () {
+      final positions = [
+        for (final seed in _type.catalogSeed)
+          _post(seed, programTypeId: ProgramTypeIds.mwbS140),
+      ];
+
+      expect(_type.buildSlots(_month(positions: positions)), isEmpty);
+    });
+
+    test('a slot key is unique across the whole month', () {
+      final slots = _type.buildSlots(_month());
+      final keys = slots.map((s) => (s.slotKey, s.hall)).toSet();
+
+      expect(keys, hasLength(slots.length));
+    });
+
+    test('the slot key is the meeting and the post, in that order', () {
+      final slots = _type.buildSlots(_month());
+      final first = slots.first;
+
+      expect(first.slotKey, rotaSlotKey(first.meetingKey!, first.positionKey));
+      expect(first.slotKey, startsWith(first.meetingKey!));
+    });
+
+    test('a month whose meetings could not be resolved has no slots', () {
+      expect(_type.buildSlots(_month(meetings: const [])), isEmpty);
+    });
+
+    test('an empty catalogue is no slots rather than the seed', () {
+      // The seed is a starting point for a congregation's catalogue, never a
+      // fallback for one: printing it would put back posts somebody removed.
+      expect(_type.buildSlots(_month(positions: const [])), isEmpty);
+    });
+  });
+
+  group('buildLayout', () {
+    test('the bands are the three departments, in catalogue order', () {
+      final layout = _type.buildLayout(_month()) as RotaLayout;
+
+      expect(layout.bands.map((b) => b.departmentKey), [
+        attendantsDepartment.key,
+        audioVideoDepartment.key,
+        weekendDepartment.key,
+      ]);
+      expect(layout.bands.map((b) => b.columns.length), [4, 6, 6]);
+    });
+
+    test('the rows are the meetings of the month, in date order', () {
+      final layout = _type.buildLayout(_month()) as RotaLayout;
+
+      expect(layout.meetings, hasLength(9));
+      expect(layout.meetings.first.key, '2026-08-02|weekend');
+      expect(layout.meetings.last.key, '2026-08-30|weekend');
+      expect(layout.meetings[1].kind, MeetingKind.midweek);
+    });
+
+    test('a column carries the name only once the congregation renamed it', () {
+      final positions = [
+        for (final seed in _type.catalogSeed)
+          if (seed.key == positionSound)
+            _post(seed, name: 'Consola')
+          else
+            _post(seed),
+      ];
+      final layout =
+          _type.buildLayout(_month(positions: positions)) as RotaLayout;
+      final columns = layout.bands
+          .firstWhere((b) => b.departmentKey == audioVideoDepartment.key)
+          .columns;
+
+      expect(
+        columns.firstWhere((c) => c.positionKey == positionSound).name,
+        'Consola',
+      );
+      expect(
+        columns.firstWhere((c) => c.positionKey == positionVideo).name,
+        isNull,
+      );
+    });
+
+    test('a pruned post loses its column, not just its cells', () {
+      final layout =
+          _type.buildLayout(
+                _month(positions: _catalogue(pruned: {positionSecurity})),
+              )
+              as RotaLayout;
+      final attendants = layout.bands.firstWhere(
+        (b) => b.departmentKey == attendantsDepartment.key,
+      );
+
+      expect(attendants.columns, hasLength(3));
+      expect(
+        attendants.columns.map((c) => c.positionKey),
+        isNot(contains(positionSecurity)),
+      );
+    });
+
+    test('a weekend column keeps its place on a midweek row', () {
+      // The table stays rectangular: the column says which meetings it
+      // covers, and the renderer prints an empty cell rather than dropping it.
+      final layout = _type.buildLayout(_month()) as RotaLayout;
+      final weekend = layout.bands.firstWhere(
+        (b) => b.departmentKey == weekendDepartment.key,
+      );
+
+      expect(
+        weekend.columns.every((c) => c.appliesTo == PositionAppliesTo.weekend),
+        isTrue,
       );
     });
   });

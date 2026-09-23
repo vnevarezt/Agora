@@ -51,6 +51,64 @@ DateTime? meetingDateFor(
 String meetingKeyOn(DateTime date, MeetingKind kind) =>
     '${_isoDate(date)}|${kind.name}';
 
+/// One meeting on the congregation's calendar. The key is derived from the
+/// pair rather than stored beside it, so the two can never drift apart.
+class MeetingOccurrence {
+  final DateTime date;
+  final MeetingKind kind;
+
+  const MeetingOccurrence(this.date, this.kind);
+
+  String get key => meetingKeyOn(date, kind);
+}
+
+/// Every meeting from [start] to [end] inclusive, in date order, midweek
+/// before weekend on a day that somehow holds both.
+///
+/// This is what a program covering more than one meeting is handed: a monthly
+/// rota has no week to ask about, and deriving the dates itself would mean
+/// reading the congregation's settings, which is exactly what a program type
+/// must not do.
+///
+/// Empty when the configured weekdays are outside 0..6, for the same reason
+/// [meetingKeyFor] returns null rather than guessing: a rota built on the
+/// wrong days is worse than one that does not build.
+List<MeetingOccurrence> meetingsBetween(
+  DateTime start,
+  DateTime end,
+  CongregationSettings settings,
+) {
+  if (end.isBefore(start)) return const [];
+  final offsets = <MeetingKind, int>{};
+  for (final kind in MeetingKind.values) {
+    final offset = _weekdayOffset(settings, kind);
+    if (offset == null) return const [];
+    offsets[kind] = offset;
+  }
+
+  final from = DateTime.utc(start.year, start.month, start.day);
+  final to = DateTime.utc(end.year, end.month, end.day);
+  // ISO Monday of the week [from] falls in. `weekday` is 1..7 with Monday 1,
+  // so this lands on Monday for any day of the week.
+  var monday = from.subtract(Duration(days: from.weekday - 1));
+
+  final meetings = <MeetingOccurrence>[];
+  while (!monday.isAfter(to)) {
+    for (final kind in MeetingKind.values) {
+      final date = monday.add(Duration(days: offsets[kind]!));
+      if (!date.isBefore(from) && !date.isAfter(to)) {
+        meetings.add(MeetingOccurrence(date, kind));
+      }
+    }
+    monday = monday.add(const Duration(days: 7));
+  }
+  meetings.sort((a, b) {
+    final byDate = a.date.compareTo(b.date);
+    return byDate != 0 ? byDate : a.kind.index.compareTo(b.kind.index);
+  });
+  return meetings;
+}
+
 /// Reads a key back, or null if it is not one this library produced —
 /// including a date that is real but not written canonically, because the key
 /// is a storage format and two spellings of one meeting would not match.

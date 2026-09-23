@@ -4,6 +4,7 @@
 // the one `buildSchedule` has always returned.
 
 import 'package:agora/domain/mwb_s140_type.dart';
+import 'package:agora/domain/meeting_calendar.dart';
 import 'package:agora/domain/program_type.dart';
 import 'package:agora/domain/program_types.dart';
 import 'package:agora/domain/schedule_rules.dart';
@@ -51,7 +52,7 @@ ProgramContext _context({
   int durationMinutes = 105,
   Object? content,
   String anchorDate = '2026-08-03',
-  String? meetingKey,
+  List<MeetingOccurrence> meetings = const [],
 }) => ProgramContext(
   programId: 'pg1',
   anchorDate: anchorDate,
@@ -60,7 +61,7 @@ ProgramContext _context({
   startMinutes: startMinutes,
   durationMinutes: durationMinutes,
   auxRoom: false,
-  meetingKey: meetingKey,
+  meetings: meetings,
 );
 
 void _expectSameSchedule(ProgramSchedule actual, ProgramSchedule expected) {
@@ -205,9 +206,23 @@ void main() {
 
     test('the meeting key rides on every slot', () {
       final slots = _type.buildSlots(
-        _context(meetingKey: '2026-08-04|midweek'),
+        _context(
+          meetings: [
+            MeetingOccurrence(DateTime.utc(2026, 8, 4), MeetingKind.midweek),
+          ],
+        ),
       );
       expect(slots.every((s) => s.meetingKey == '2026-08-04|midweek'), isTrue);
+    });
+
+    test('a week handed no meeting stamps no key', () {
+      // The context derives the key from the meetings it was handed, so a
+      // caller that could not resolve them leaves the slots unkeyed rather
+      // than pointing them at a day nobody met.
+      expect(
+        _type.buildSlots(_context()).every((s) => s.meetingKey == null),
+        isTrue,
+      );
     });
 
     // The dashboard counts chairman + row.slots + row.auxSlots. The slots have

@@ -10,6 +10,7 @@
 import '../i18n/strings.g.dart';
 import '../models/hall.dart';
 import '../models/person.dart';
+import '../models/position.dart';
 import '../models/program_row.dart';
 import '../models/week_type.dart';
 import 'meeting_calendar.dart';
@@ -327,11 +328,24 @@ class ProgramContext {
 
   final WeekType weekType;
 
-  /// The meeting this emission belongs to, from `meeting_calendar.dart`.
-  /// Derived by the caller because it needs the congregation's configured
-  /// meeting weekday, which is settings a program type has no business
-  /// reading. Null when the anchor date or those settings are unusable.
-  final String? meetingKey;
+  /// Every meeting this emission covers, in date order, from
+  /// `meeting_calendar.dart`. Derived by the caller because it needs the
+  /// congregation's configured meeting weekdays, which is settings a program
+  /// type has no business reading. Empty when the anchor date or those
+  /// settings are unusable.
+  ///
+  /// One entry for a weekly type, a month of them for a monthly one. It is
+  /// the only place meeting dates live in a context: [meetingKey] reads off
+  /// it rather than being passed beside it, so the two cannot disagree.
+  final List<MeetingOccurrence> meetings;
+
+  /// The congregation's own catalogue for this type, in catalogue order and
+  /// including the posts it has pruned — `active` is the type's to read, so a
+  /// pruned post can be told from one that was never seeded.
+  ///
+  /// Handed over rather than looked up for the same reason as [meetings]: it
+  /// is a table, and this layer has no database.
+  final List<Position> positions;
 
   /// The type's own decoded content snapshot — a `Week` for `mwb-s140`.
   final Object? content;
@@ -348,8 +362,14 @@ class ProgramContext {
     required this.startMinutes,
     required this.durationMinutes,
     required this.auxRoom,
-    this.meetingKey,
+    this.meetings = const [],
+    this.positions = const [],
   });
+
+  /// The one meeting this emission belongs to, for a type that has exactly
+  /// one. Null for a type covering several — a rota's slots carry their own
+  /// meeting, and a single key would name the wrong one.
+  String? get meetingKey => meetings.length == 1 ? meetings.single.key : null;
 }
 
 /// One program type, resolved from [id].
