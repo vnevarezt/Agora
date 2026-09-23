@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/db/app_database.dart';
 import '../data/mwb_cache.dart';
 import '../data/mwb_repository.dart';
+import '../domain/program_types.dart';
 import '../models/week.dart';
 import 'dashboard_provider.dart';
 import 'editor_session.dart';
@@ -22,9 +23,17 @@ final repositoryProvider = Provider(
 /// Week i and program i are the same program — that is what makes it safe to
 /// ask program i which type built week i. Anything that indexes one by the
 /// other reads this rather than assuming it.
-final weekProgramsProvider = Provider<List<ProgramRecord>>(
-  (ref) => ref.watch(editorProgramsProvider).asData?.value ?? const [],
-);
+final weekProgramsProvider = Provider<List<ProgramRecord>>((ref) {
+  final programs = ref.watch(editorProgramsProvider).asData?.value ?? const [];
+  // A project can hold programs that are not weeks — a month's rota is one
+  // row covering nine meetings. Walking it here would put a phantom week in
+  // the editor offering to download a notebook for it, and would break the
+  // index alignment `weeksProvider` depends on.
+  return [
+    for (final p in programs)
+      if (isWeekEditorProgramType(p.programTypeId)) p,
+  ];
+});
 
 /// Weeks the editor is working on, derived from the open project's program
 /// snapshots. Reactive to the background fill, so the editor completes itself
@@ -45,8 +54,13 @@ class WeeksController extends AsyncNotifier<List<Week>> {
     // with one — and it read the Spanish EPUB unconditionally, so the one way
     // to reach it would have shown an English congregation a Spanish program.
     ref.watch(editorContentFillProvider);
-    final programs = ref.watch(editorProgramsProvider).asData?.value;
-    if (programs == null) return const [];
+    if (ref.watch(editorProgramsProvider).asData?.value == null) {
+      return const [];
+    }
+    // The same filtered list [weekProgramsProvider] hands out: week i and
+    // program i are the same program, and anything indexing one by the other
+    // reads both.
+    final programs = ref.watch(weekProgramsProvider);
     return [
       for (final p in programs)
         p.contentJson == null

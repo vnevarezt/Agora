@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/program_type.dart';
-import '../../domain/program_types.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/person.dart';
 import '../../models/position.dart';
-import '../../models/program_type_ids.dart';
 import '../../state/dashboard_provider.dart';
 import '../../state/positions_provider.dart';
 import '../theme/app_theme.dart';
@@ -42,8 +40,6 @@ class PositionsCard extends ConsumerWidget {
   /// bounce their write, and one bounced doc fails the whole push batch.
   final bool editable;
 
-  static const _type = ProgramTypeIds.mwbS140;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tr = context.t;
@@ -56,7 +52,7 @@ class PositionsCard extends ConsumerWidget {
           _empty(context)
         else
           ref
-              .watch(catalogueProvider((congregationId: cid, type: _type)))
+              .watch(congregationCatalogueProvider(cid))
               .when(
                 loading: () => const Padding(
                   padding: EdgeInsets.symmetric(vertical: Space.s18),
@@ -68,7 +64,7 @@ class PositionsCard extends ConsumerWidget {
                 error: (e, _) => _empty(context),
                 data: (posts) => posts.isEmpty
                     ? _empty(context)
-                    : _departments(context, ref, posts),
+                    : _sections(context, ref, posts),
               ),
       ],
     );
@@ -79,14 +75,15 @@ class PositionsCard extends ConsumerWidget {
     message: context.t.positions.catalogueEmpty,
   );
 
-  Widget _departments(
-    BuildContext context,
-    WidgetRef ref,
-    List<Position> posts,
-  ) {
+  /// Every department of every program type the congregation runs.
+  ///
+  /// There is no heading per program type above the departments: a department
+  /// already names the work ("Acomodadores", "Audio y video"), and the person
+  /// pruning a post is looking for the post, not for which program declares
+  /// it.
+  Widget _sections(BuildContext context, WidgetRef ref, List<Position> posts) {
     final tr = context.t;
-    final definition = programTypes.resolve(_type);
-    final groups = byDepartment(posts, definition);
+    final groups = catalogueSections(posts);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -125,12 +122,16 @@ class PositionsCard extends ConsumerWidget {
     );
   }
 
-  /// Moves [post] one place inside the whole catalogue order and writes the
-  /// result. The list handed to `reorder` is the FULL catalogue: sortIndex is
-  /// per congregation and type, so reindexing one department alone would
-  /// collide with the next.
+  /// Moves [post] one place inside its own type's catalogue and writes the
+  /// result. The list handed to `reorder` is that type's FULL catalogue:
+  /// sortIndex is per congregation and type, so reindexing one department
+  /// alone would collide with the next — and reindexing across types would
+  /// renumber a catalogue nobody touched.
   void _move(WidgetRef ref, List<Position> posts, Position post, int delta) {
-    final next = [...posts];
+    final next = [
+      for (final p in posts)
+        if (p.programTypeId == post.programTypeId) p,
+    ];
     final from = next.indexWhere((p) => p.id == post.id);
     final to = from + delta;
     if (from < 0 || to < 0 || to >= next.length) return;

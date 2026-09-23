@@ -23,7 +23,6 @@ import '../widgets/mini_chip.dart';
 import '../widgets/modal_shell.dart';
 import '../widgets/motion.dart';
 import '../widgets/segmented_control.dart';
-import '../../models/program_type_ids.dart';
 import '../../state/positions_provider.dart';
 import 'qualification_picker.dart';
 
@@ -343,13 +342,10 @@ class _PersonModalState extends ConsumerState<PersonModal> {
         QualificationPicker(
           catalogue: _congregationId == null
               ? const []
+              // Every type the congregation runs: a person can be an
+              // attendant and a reader, and one list is where that is said.
               : ref
-                        .watch(
-                          catalogueProvider((
-                            congregationId: _congregationId!,
-                            type: ProgramTypeIds.mwbS140,
-                          )),
-                        )
+                        .watch(congregationCatalogueProvider(_congregationId!))
                         .value ??
                     const [],
           seedFor: seedFor,

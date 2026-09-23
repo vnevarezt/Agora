@@ -57,6 +57,25 @@ class PositionsRepository {
             ]))
           .watch();
 
+  /// Every alive post of one congregation, all program types.
+  ///
+  /// Ordered by type first so a congregation running several programs reads
+  /// one catalogue per program rather than an interleaved list. Within a type
+  /// the order is the catalogue's own, which is what [reorder] writes.
+  Stream<List<Position>> watchAll(String congregationId) =>
+      (_db.select(_db.positions)
+            ..where(
+              (t) =>
+                  t.congregationId.equals(congregationId) &
+                  t.deletedAt.isNull(),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.programTypeId),
+              (t) => OrderingTerm.asc(t.sortIndex),
+              (t) => OrderingTerm.asc(t.key),
+            ]))
+          .watch();
+
   /// Writes [definition]'s preset into [congregationId]'s catalogue, once.
   ///
   /// **Idempotent, and that is the whole contract.** A congregation that

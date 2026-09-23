@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/repos/positions_repository.dart';
+import 'package:agora/domain/attendants_av_type.dart';
 import 'package:agora/domain/mwb_s140_type.dart';
 import 'package:agora/domain/program_types.dart';
 import 'package:agora/i18n/strings.g.dart';
@@ -82,7 +83,7 @@ void main() {
         child: ProviderScope(
           overrides: [
             dbProvider.overrideWithValue(db),
-            catalogueProvider.overrideWith(
+            congregationCatalogueProvider.overrideWith(
               (ref, key) => Stream.value(snapshot),
             ),
           ],
@@ -223,5 +224,63 @@ void main() {
       // bounced doc fails the whole push batch.
       expect(s.onChanged, isNull);
     }
+  });
+
+  testWidgets('a congregation running two programs sees both catalogues', (
+    tester,
+  ) async {
+    final rota = programTypes.resolve(ProgramTypeIds.attendantsAv)!;
+    await tester.runAsync(() => repo.seed(cid, rota));
+    final both = (await tester.runAsync(() => repo.watchAll(cid).first))!;
+
+    await pump(tester, posts: both);
+
+    // Four departments, one heading each: the S-140's one chunk plus the
+    // rota's three. The card has no heading per program type — a department
+    // already names the work.
+    for (final label in [
+      midweekMeetingDepartment.label(es),
+      attendantsDepartment.label(es),
+      audioVideoDepartment.label(es),
+      weekendDepartment.label(es),
+    ]) {
+      expect(find.text(label.toUpperCase()), findsOneWidget, reason: label);
+    }
+    expect(find.byType(PositionRow), findsNWidgets(both.length));
+  });
+
+  testWidgets('a post is reordered inside its own type, not across them', (
+    tester,
+  ) async {
+    final rota = programTypes.resolve(ProgramTypeIds.attendantsAv)!;
+    await tester.runAsync(() => repo.seed(cid, rota));
+    final before = (await tester.runAsync(() => repo.watchAll(cid).first))!;
+    await pump(tester, posts: before);
+
+    // sortIndex is per congregation AND type, so moving a rota post must
+    // renumber the rota alone — renumbering across types would rewrite a
+    // catalogue nobody touched.
+    final auditorium = before.firstWhere(
+      (p) => p.key == positionAuditoriumAttendant,
+    );
+    await tester.tap(
+      find.descendant(
+        of: rowOf(auditorium.label(seedFor(auditorium), es)),
+        matching: find.byTooltip(es.positions.moveUp),
+      ),
+    );
+    await tester.pump();
+
+    final after = (await tester.runAsync(() => repo.watchAll(cid).first))!;
+    final mwb = after.where((p) => p.programTypeId == ProgramTypeIds.mwbS140);
+    expect(
+      mwb.map((p) => p.sortIndex).toList(),
+      before
+          .where((p) => p.programTypeId == ProgramTypeIds.mwbS140)
+          .map((p) => p.sortIndex)
+          .toList(),
+    );
+    final moved = after.firstWhere((p) => p.key == positionAuditoriumAttendant);
+    expect(moved.sortIndex, 0);
   });
 }

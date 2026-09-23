@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agora/data/db/app_database.dart';
 import 'package:agora/data/repos/positions_repository.dart';
+import 'package:agora/domain/attendants_av_type.dart';
 import 'package:agora/domain/mwb_s140_type.dart';
 import 'package:agora/domain/program_types.dart';
 import 'package:agora/i18n/strings.g.dart';
@@ -154,5 +155,91 @@ void main() {
       reordered.map((p) => p.key).toList(),
       original.reversed.map((p) => p.key).toList(),
     );
+  });
+
+  group('a congregation that runs two programs', () {
+    final rota = programTypes.resolve(ProgramTypeIds.attendantsAv)!;
+
+    test('a project of weeks alone does not seed the rota', () async {
+      await newProject('Agosto');
+
+      // Which programs a congregation runs is said by the programs it makes.
+      // Seeding every registered type would put sixteen posts nobody asked
+      // for into the settings of a congregation that only prints the S-140.
+      expect(await repo.byType(congregationId, rota.id), isEmpty);
+      expect(await repo.byType(congregationId, definition.id), isNotEmpty);
+    });
+
+    test('enabling the second type leaves the first catalogue alone', () async {
+      await newProject('Agosto');
+      final speaker = (await repo.byType(
+        congregationId,
+        definition.id,
+      )).firstWhere((p) => p.key == positionSpeaker);
+      await repo.setActive(speaker, false);
+      final before = await repo.byType(congregationId, definition.id);
+
+      expect(await repo.seed(congregationId, rota), rota.catalogSeed.length);
+
+      final after = await repo.byType(congregationId, definition.id);
+      expect(after.map((p) => p.id).toList(), before.map((p) => p.id).toList());
+      // Including the pruning, which is the answer a congregation gave.
+      expect(after.firstWhere((p) => p.key == positionSpeaker).active, isFalse);
+    });
+
+    test('seeding the second type twice adds nothing', () async {
+      await newProject('Agosto');
+      await repo.seed(congregationId, rota);
+
+      expect(await repo.seed(congregationId, rota), 0);
+      expect(
+        await repo.byType(congregationId, rota.id),
+        hasLength(rota.catalogSeed.length),
+      );
+    });
+
+    test(
+      'watchAll hands back both catalogues, each in its own order',
+      () async {
+        await newProject('Agosto');
+        await repo.seed(congregationId, rota);
+
+        final all = await repo.watchAll(congregationId).first;
+
+        expect(all, hasLength(definition.catalogSeed.length + 16));
+        final mwbKeys = [
+          for (final p in all)
+            if (p.programTypeId == definition.id) p.key,
+        ];
+        final rotaKeys = [
+          for (final p in all)
+            if (p.programTypeId == rota.id) p.key,
+        ];
+        expect(mwbKeys, definition.catalogSeed.map((s) => s.key).toList());
+        expect(rotaKeys, rota.catalogSeed.map((s) => s.key).toList());
+      },
+    );
+
+    test('a post of one type is not a post of the other', () async {
+      await newProject('Agosto');
+      await repo.seed(congregationId, rota);
+
+      final entrance = (await repo.byType(
+        congregationId,
+        rota.id,
+      )).firstWhere((p) => p.key == positionEntranceAttendant);
+      await repo.setActive(entrance, false);
+
+      // The catalogue is keyed by (congregation, type, key): pruning in one
+      // must not reach into the other, and neither must a re-seed.
+      expect(await repo.seed(congregationId, definition), 0);
+      expect(
+        (await repo.byType(
+          congregationId,
+          definition.id,
+        )).every((p) => p.active),
+        isTrue,
+      );
+    });
   });
 }

@@ -2,6 +2,7 @@
 // programs per picked week, id-stable week diffing on update (phase 2 hangs
 // slots/assignments off those ids) and the soft-delete cascade.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -317,5 +318,115 @@ void main() {
     expect(program.periodStart, '2026-07-06');
     expect(program.periodEnd, '2026-07-12');
     expect(program.revision, 0);
+  });
+
+  group('a project that holds more than weeks', () {
+    // Inserted by hand because nothing creates one yet; the row is what a
+    // month's rota looks like: one program for nine meetings, no weekStart.
+    Future<String> addRota(String projectId) async {
+      const id = 'rota-august';
+      await db
+          .into(db.programs)
+          .insert(
+            ProgramsCompanion.insert(
+              id: id,
+              projectId: projectId,
+              programTypeId: ProgramTypeIds.attendantsAv,
+              date: 'AGOSTO 2026',
+              periodStart: const Value('2026-08-01'),
+              periodEnd: const Value('2026-08-31'),
+              createdAt: DateTime.utc(2026, 7, 20),
+              updatedAt: DateTime.utc(2026, 7, 20),
+            ),
+          );
+      return id;
+    }
+
+    Future<List<ProgramRecord>> programsOf(String projectId) async =>
+        (await (db.select(
+              db.programs,
+            )..where((t) => t.projectId.equals(projectId))).get())
+            .where((p) => p.deletedAt == null)
+            .toList();
+
+    test('editing the weeks does not tombstone the rota', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+      );
+      final rotaId = await addRota(projectId);
+
+      // No WeekRef will ever match a month, so a diff that looked at every
+      // program in the project would delete the rota on the first edit.
+      await projects().update(
+        projectId,
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [
+          (start: '2026-08-03', label: '3-9 DE AGOSTO'),
+          (start: '2026-08-10', label: '10-16 DE AGOSTO'),
+        ],
+      );
+
+      final after = await programsOf(projectId);
+      expect(after.map((p) => p.id), contains(rotaId));
+      expect(
+        after.where((p) => p.programTypeId == ProgramTypeIds.mwbS140),
+        hasLength(2),
+      );
+    });
+
+    test('removing every week still leaves the rota', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+      );
+      final rotaId = await addRota(projectId);
+
+      await projects().update(
+        projectId,
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: const [],
+      );
+
+      expect((await programsOf(projectId)).map((p) => p.id), [rotaId]);
+    });
+
+    test(
+      'creating a project seeds the catalogue of the types it carries',
+      () async {
+        final cong = await congs().create(name: 'Norte', number: '101');
+        final projectId = await projects().create(
+          name: 'Agosto 2026',
+          congregationId: cong.id,
+          weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+        );
+        final repo = container.read(positionsRepositoryProvider);
+
+        expect(await repo.byType(cong.id, ProgramTypeIds.mwbS140), isNotEmpty);
+        expect(
+          await repo.byType(cong.id, ProgramTypeIds.attendantsAv),
+          isEmpty,
+        );
+
+        // The rota's catalogue arrives with the rota, and not before.
+        await addRota(projectId);
+        await projects().create(
+          name: 'Septiembre 2026',
+          congregationId: cong.id,
+          weeks: [(start: '2026-09-07', label: '7-13 DE SEPTIEMBRE')],
+        );
+
+        expect(
+          await repo.byType(cong.id, ProgramTypeIds.attendantsAv),
+          isEmpty,
+        );
+      },
+    );
   });
 }

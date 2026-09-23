@@ -72,11 +72,13 @@ final editorContentFillProvider = Provider<void>((ref) {
 
 /// Whether this user may edit what the editor currently has open.
 ///
-/// Gated per PROJECT, not per slot: every program in a project shares its
-/// type today, and the slot widgets have no cheap route back to their own
-/// program record. Defaults to true while the project or its programs are
-/// still loading — the push filter and the rules are the real backstops, and
-/// a momentarily read-only editor would read as a bug.
+/// Gated per PROJECT, not per slot: the slot widgets have no cheap route back
+/// to their own program record. A project that mixes types therefore needs
+/// the right to edit **all** of them — a member who may edit the S-140 but
+/// not the rota sees the whole project read-only, which is the conservative
+/// way round and not the kind one. Defaults to true while the project or its
+/// programs are still loading — the push filter and the rules are the real
+/// backstops, and a momentarily read-only editor would read as a bug.
 final canEditOpenProgramProvider = Provider<bool>((ref) {
   final projectId = ref.watch(editorProjectProvider);
   if (projectId == null) return true;

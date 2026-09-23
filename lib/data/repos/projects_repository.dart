@@ -120,24 +120,39 @@ class ProjectsRepository {
       await _scribe.enqueue(SyncEntity.project, projectId, hlc);
       await _insertPrograms(projectId, weeks, now, hlc);
     });
-    await _seedCatalogues(congId);
+    await _seedCatalogues(projectId, congId);
     return projectId;
   }
 
-  /// Creating a project is what "enabling a program type" means today: there
-  /// is no per-type toggle, and `_insertProgram` gives every program the one
-  /// type this build ships. So the catalogue is seeded here, for the types
-  /// the project's programs actually use.
+  /// Putting a program in a project is what "enabling its type" means: there
+  /// is no per-type toggle, because which programs a congregation runs is
+  /// already said by the programs it makes. So the catalogue is seeded for
+  /// the types this project's programs actually carry, and a congregation
+  /// that never makes a rota never sees the rota's posts in its settings.
   ///
   /// Outside the project transaction on purpose. [PositionsRepository.seed]
   /// opens its own, and it is idempotent, so a crash between the two costs a
   /// catalogue that appears on the next project instead of a half-written
   /// one — while nesting it would tie a failure in the catalogue to losing
   /// the project the user asked for.
-  Future<void> _seedCatalogues(String congregationId) async {
-    final definition = programTypes.resolve(ProgramTypeIds.mwbS140);
-    if (definition == null) return;
-    await _positions.seed(congregationId, definition);
+  Future<void> _seedCatalogues(String projectId, String congregationId) async {
+    final rows =
+        await (_db.selectOnly(_db.programs, distinct: true)
+              ..addColumns([_db.programs.programTypeId])
+              ..where(
+                _db.programs.projectId.equals(projectId) &
+                    _db.programs.deletedAt.isNull(),
+              ))
+            .get();
+    for (final row in rows) {
+      final id = row.read(_db.programs.programTypeId);
+      // An id this build does not know seeds nothing: the catalogue it would
+      // need is declared by code that is not here. Its posts arrive by sync
+      // from the peer that made them.
+      final definition = id == null ? null : programTypes.resolve(id);
+      if (definition == null) continue;
+      await _positions.seed(congregationId, definition);
+    }
   }
 
   /// Week diffing keeps the surviving programs' ids stable — phase 2 hangs
@@ -165,9 +180,16 @@ class ProjectsRepository {
       );
       await _scribe.enqueue(SyncEntity.project, id, hlc);
 
-      final existing = await (_db.select(
-        _db.programs,
-      )..where((t) => t.projectId.equals(id) & t.deletedAt.isNull())).get();
+      // Only the programs this week list speaks for. A project can also hold
+      // a month's rota, which no WeekRef will ever match — leaving it in here
+      // would tombstone it on the first edit of the project's weeks, and the
+      // same goes for a type this build cannot read at all.
+      final existing = [
+        for (final p in await (_db.select(
+          _db.programs,
+        )..where((t) => t.projectId.equals(id) & t.deletedAt.isNull())).get())
+          if (isWeeklyProgramType(p.programTypeId)) p,
+      ];
 
       // Match on the language-free identity first and fall back to the printed
       // label. Both halves are load-bearing: matching only on the label loses
