@@ -9,7 +9,6 @@ import '../../models/congregation_invite.dart';
 import '../../models/congregation_member.dart';
 import '../../models/congregation_settings.dart';
 import '../../models/member_capabilities.dart';
-import '../../models/program_type_ids.dart';
 import '../../state/dashboard_provider.dart';
 import '../../state/mwb_sync.dart';
 import '../../state/sync_provider.dart';
@@ -200,12 +199,16 @@ class _CongregationTabState extends ConsumerState<CongregationTab> {
   /// a post is a `position` doc, and the items rule accepts it from whoever
   /// may edit that type's programs. Gating it wider would let a member write
   /// a doc the server bounces, and one bounced doc fails the whole batch.
+  ///
+  /// Asked per type, because the card shows every type the congregation runs
+  /// and the capability is held per type.
   Widget _positionsCard() {
     final cid = _congregationId;
-    final editable =
-        cid == null ||
-        ref.watch(rightsProvider(cid)).canEditProgram(ProgramTypeIds.mwbS140);
-    return PositionsCard(congregationId: cid, editable: editable);
+    final rights = cid == null ? null : ref.watch(rightsProvider(cid));
+    return PositionsCard(
+      congregationId: cid,
+      editable: (typeId) => rights == null || rights.canEditProgram(typeId),
+    );
   }
 
   Widget _dataCard() {

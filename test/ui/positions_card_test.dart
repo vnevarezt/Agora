@@ -91,7 +91,10 @@ void main() {
             theme: buildAppTheme(pizarra.light, Brightness.light),
             home: Scaffold(
               body: SingleChildScrollView(
-                child: PositionsCard(congregationId: cid, editable: editable),
+                child: PositionsCard(
+                  congregationId: cid,
+                  editable: (_) => editable,
+                ),
               ),
             ),
           ),

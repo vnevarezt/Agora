@@ -648,7 +648,10 @@
     "weeksTab": "Semanas",
     "emptyTitle": "Esta hoja todavía no se puede armar.",
     "emptyMessage": "Falta el mes que cubre o los días de reunión de la congregación.",
-    "noPosts": "El catálogo de esta congregación no tiene puestos activos para este programa."
+    "noPosts": "El catálogo de esta congregación no tiene puestos activos para este programa.",
+    "configureTitle": "¿Falta un puesto o sobra uno?",
+    "configureDesc": "El catálogo de la congregación decide qué columnas lleva esta hoja.",
+    "configure": "Configurar el catálogo"
   },
   "programTypes": {
     "mwbS140": "Reunión de entre semana",

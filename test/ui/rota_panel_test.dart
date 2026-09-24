@@ -14,8 +14,12 @@ import 'package:agora/models/position.dart';
 import 'package:agora/models/program_row.dart';
 import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week_type.dart';
+import 'package:agora/models/member_capabilities.dart';
 import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/rota_form.dart';
+import 'package:agora/state/sync_provider.dart';
+import 'package:agora/state/ui_state.dart';
+import 'package:agora/ui/widgets/app_button.dart';
 import 'package:agora/ui/theme/app_theme.dart';
 import 'package:agora/ui/theme/tokens.dart';
 import 'package:agora/ui/workspace/assignee_button.dart';
@@ -87,26 +91,36 @@ RotaLayout _august() =>
 void main() {
   final es = AppLocale.es.buildSync();
 
+  late ProviderContainer container;
+
   Future<void> pump(
     WidgetTester tester, {
     Assignments assignments = Assignments.empty,
     bool canEdit = true,
     RotaLayout? layout,
+    MemberCapabilities rights = MemberCapabilities.founder,
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
+    container = ProviderContainer(
+      overrides: [
+        rotaLayoutProvider.overrideWithValue(layout ?? _august()),
+        rotaAssignmentsProvider.overrideWith(
+          (ref) => Stream.value(assignments),
+        ),
+        canEditOpenProgramProvider.overrideWithValue(canEdit),
+        editorCongregationIdProvider.overrideWithValue('c1'),
+        rightsProvider.overrideWith((ref, id) => rights),
+      ],
+    );
+    addTearDown(container.dispose);
+
     await tester.pumpWidget(
       TranslationProvider(
-        child: ProviderScope(
-          overrides: [
-            rotaLayoutProvider.overrideWithValue(layout ?? _august()),
-            rotaAssignmentsProvider.overrideWith(
-              (ref) => Stream.value(assignments),
-            ),
-            canEditOpenProgramProvider.overrideWithValue(canEdit),
-          ],
+        child: UncontrolledProviderScope(
+          container: container,
           child: MaterialApp(
             theme: buildAppTheme(pizarra.light, Brightness.light),
             home: const Scaffold(body: RotaPanel()),
@@ -248,5 +262,38 @@ void main() {
     await tester.pump();
 
     expect(find.text(es.rota.emptyTitle), findsOneWidget);
+  });
+
+  testWidgets('the sheet is where the catalogue is configured from', (
+    tester,
+  ) async {
+    await pump(tester, layout: _oneMeeting(MeetingKind.midweek));
+
+    // The spec puts configuration where the work is: somebody finds a post
+    // missing while filling the month in, not while reading settings.
+    final link = find.widgetWithText(AppButton, es.rota.configure);
+    expect(link, findsOneWidget);
+    expect(container.read(appSectionProvider), AppSection.home);
+
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pump();
+
+    expect(container.read(appSectionProvider), AppSection.settings);
+    expect(container.read(settingsTabProvider), SettingsTab.congregation);
+  });
+
+  testWidgets('a member without the capability is not offered it', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      layout: _oneMeeting(MeetingKind.midweek),
+      rights: const MemberCapabilities(editTypes: ['mwb-s140']),
+    );
+
+    // They would only reach a read-only card: the catalogue screen is gated
+    // by the same capability, per program type.
+    expect(find.widgetWithText(AppButton, es.rota.configure), findsNothing);
   });
 }

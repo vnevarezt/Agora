@@ -862,6 +862,9 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get emptyTitle => 'This sheet cannot be built yet.';
 	@override String get emptyMessage => 'Its month or the congregation\'s meeting days are missing.';
 	@override String get noPosts => 'This congregation\'s catalogue has no active posts for this program.';
+	@override String get configureTitle => 'A post missing, or one too many?';
+	@override String get configureDesc => 'The congregation\'s catalogue decides which columns this sheet carries.';
+	@override String get configure => 'Configure the catalogue';
 }
 
 // Path: programTypes
@@ -1715,6 +1718,9 @@ extension on TranslationsEn {
 			'rota.emptyTitle' => 'This sheet cannot be built yet.',
 			'rota.emptyMessage' => 'Its month or the congregation\'s meeting days are missing.',
 			'rota.noPosts' => 'This congregation\'s catalogue has no active posts for this program.',
+			'rota.configureTitle' => 'A post missing, or one too many?',
+			'rota.configureDesc' => 'The congregation\'s catalogue decides which columns this sheet carries.',
+			'rota.configure' => 'Configure the catalogue',
 			'programTypes.mwbS140' => 'Midweek meeting',
 			'programTypes.attendantsAv' => 'Attendants and audio/video',
 			'programTypes.include' => 'Programs in this project',

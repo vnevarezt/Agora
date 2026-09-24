@@ -1792,6 +1792,15 @@ class Translations$rota$es {
 
 	/// es: 'El catálogo de esta congregación no tiene puestos activos para este programa.'
 	String get noPosts => 'El catálogo de esta congregación no tiene puestos activos para este programa.';
+
+	/// es: '¿Falta un puesto o sobra uno?'
+	String get configureTitle => '¿Falta un puesto o sobra uno?';
+
+	/// es: 'El catálogo de la congregación decide qué columnas lleva esta hoja.'
+	String get configureDesc => 'El catálogo de la congregación decide qué columnas lleva esta hoja.';
+
+	/// es: 'Configurar el catálogo'
+	String get configure => 'Configurar el catálogo';
 }
 
 // Path: programTypes
@@ -2999,6 +3008,9 @@ extension on Translations {
 			'rota.emptyTitle' => 'Esta hoja todavía no se puede armar.',
 			'rota.emptyMessage' => 'Falta el mes que cubre o los días de reunión de la congregación.',
 			'rota.noPosts' => 'El catálogo de esta congregación no tiene puestos activos para este programa.',
+			'rota.configureTitle' => '¿Falta un puesto o sobra uno?',
+			'rota.configureDesc' => 'El catálogo de la congregación decide qué columnas lleva esta hoja.',
+			'rota.configure' => 'Configurar el catálogo',
 			'programTypes.mwbS140' => 'Reunión de entre semana',
 			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
 			'programTypes.include' => 'Programas del proyecto',

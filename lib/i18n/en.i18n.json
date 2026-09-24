@@ -648,7 +648,10 @@
     "weeksTab": "Weeks",
     "emptyTitle": "This sheet cannot be built yet.",
     "emptyMessage": "Its month or the congregation's meeting days are missing.",
-    "noPosts": "This congregation's catalogue has no active posts for this program."
+    "noPosts": "This congregation's catalogue has no active posts for this program.",
+    "configureTitle": "A post missing, or one too many?",
+    "configureDesc": "The congregation's catalogue decides which columns this sheet carries.",
+    "configure": "Configure the catalogue"
   },
   "programTypes": {
     "mwbS140": "Midweek meeting",

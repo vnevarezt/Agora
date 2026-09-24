@@ -36,9 +36,12 @@ class PositionsCard extends ConsumerWidget {
 
   final String? congregationId;
 
-  /// False for a member without the program-type capability. The rules would
-  /// bounce their write, and one bounced doc fails the whole push batch.
-  final bool editable;
+  /// Whether this member may edit the posts of one program type. Asked per
+  /// type, not once for the card: the catalogue now shows every type the
+  /// congregation runs, and a member may hold the capability for one and not
+  /// the other. The rules would bounce a write they do not hold, and one
+  /// bounced doc fails the whole push batch.
+  final bool Function(String programTypeId) editable;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,16 +105,16 @@ class PositionsCard extends ConsumerWidget {
               first: i == 0,
               // Reorder is within the department, so the ends of the
               // department are the ends of the arrows.
-              onUp: editable && i > 0
+              onUp: editable(d.programTypeId) && i > 0
                   ? () => _move(ref, posts, d.posts[i], -1)
                   : null,
-              onDown: editable && i < d.posts.length - 1
+              onDown: editable(d.programTypeId) && i < d.posts.length - 1
                   ? () => _move(ref, posts, d.posts[i], 1)
                   : null,
-              onConfigure: editable
+              onConfigure: editable(d.programTypeId)
                   ? () => showPositionModal(context, d.posts[i])
                   : null,
-              onActiveChanged: !editable
+              onActiveChanged: !editable(d.programTypeId)
                   ? null
                   : (v) => ref
                         .read(positionsRepositoryProvider)

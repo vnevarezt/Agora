@@ -11,11 +11,14 @@ import '../../models/program_row.dart';
 import '../../state/editor_session.dart';
 import '../../state/people_provider.dart';
 import '../../state/rota_form.dart';
+import '../../state/sync_provider.dart';
+import '../../state/ui_state.dart';
 import '../picker/person_picker.dart';
 import '../responsive.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
 import '../theme/tokens.dart';
+import '../widgets/app_button.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/section_header.dart';
 import 'assignee_button.dart';
@@ -52,11 +55,76 @@ class RotaPanel extends ConsumerWidget {
     final side = context.isMobile ? 14.0 : 18.0;
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(side, side, side, Space.s24),
-      itemCount: layout.meetings.length,
-      itemBuilder: (context, i) => _MeetingBlock(
-        layout: layout,
-        meeting: layout.meetings[i],
-        first: i == 0,
+      // One past the meetings: the catalogue link sits under the last of
+      // them, where somebody has just found the post they wanted and did not
+      // have.
+      itemCount: layout.meetings.length + 1,
+      itemBuilder: (context, i) => i == layout.meetings.length
+          ? _CatalogueLink(programTypeId: layout.programTypeId)
+          : _MeetingBlock(
+              layout: layout,
+              meeting: layout.meetings[i],
+              first: i == 0,
+            ),
+    );
+  }
+}
+
+/// The way into the position catalogue from the sheet it shapes.
+///
+/// Here rather than only in the settings because the spec puts configuration
+/// where the work is: somebody finds a post missing while filling the month
+/// in, not while reading a settings screen. It leaves the editor, because the
+/// catalogue belongs to the congregation and not to this project.
+class _CatalogueLink extends ConsumerWidget {
+  const _CatalogueLink({required this.programTypeId});
+
+  final String programTypeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.t;
+    final t = context.tokens;
+    final congregationId = ref.watch(editorCongregationIdProvider);
+    // The same capability the catalogue screen itself is gated by: a member
+    // who cannot edit this type's posts would only reach a read-only card.
+    final allowed = ref
+        .watch(rightsProvider(congregationId))
+        .canEditProgram(programTypeId);
+    if (!allowed) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: Space.s24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr.rota.configureTitle,
+            style: TextStyle(
+              fontSize: AppText.body,
+              fontWeight: FontWeight.w700,
+              color: t.text,
+            ),
+          ),
+          const SizedBox(height: Space.s4),
+          Text(
+            tr.rota.configureDesc,
+            style: TextStyle(fontSize: AppText.small, color: t.textMute),
+          ),
+          const SizedBox(height: Space.s10),
+          AppButton(
+            label: tr.rota.configure,
+            icon: Icons.tune,
+            variant: AppButtonVariant.ghost,
+            onPressed: () {
+              ref
+                  .read(settingsTabProvider.notifier)
+                  .select(SettingsTab.congregation);
+              ref.read(appSectionProvider.notifier).select(AppSection.settings);
+              Navigator.of(context).maybePop();
+            },
+          ),
+        ],
       ),
     );
   }
