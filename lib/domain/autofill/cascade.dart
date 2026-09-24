@@ -105,57 +105,77 @@ AutofillProposal autofill({
   final filled = <AutofillFilled>[];
   final unfilled = <ProgramSlot>[];
 
+  // One meeting at a time, in date order, and within a meeting the posts that
+  // fewest people may fill first. Otherwise a post with six eligible is left
+  // empty because a post with fourteen took the names both could have used —
+  // and the wide post is the one the catalogue happens to order first.
+  final byMeeting = <String, List<ProgramSlot>>{};
   for (final slot in slots) {
-    final meetingKey = slot.meetingKey;
     final post = postByKey[slot.positionKey];
     // A slot with no post is a catalogue the caller filtered differently from
     // the type that built the slots; a group-target slot needs
     // `assignments.groupId`, which is schema v10 and nothing seeds one. Neither
     // is "could not fill": there is nothing here to fill with a person.
     if (post == null || slot.target != SlotTarget.person) continue;
+    final meetingKey = slot.meetingKey;
     if (meetingKey == null) {
       unfilled.add(slot);
       continue;
     }
+    byMeeting.putIfAbsent(meetingKey, () => []).add(slot);
+  }
 
-    // What the slot still wants. `capacityMin` and not `capacityMax`: the
-    // minimum is what the congregation said it needs, and the room above it is
-    // there for a hand edit. Three dashed boxes under every attendant post
-    // would read as three jobs nobody has done.
-    final held = state.heldAt(meetingKey, slot.positionKey);
-    var wanted = slot.capacityMin - held;
-    if (wanted <= 0) continue;
+  final meetingsInOrder = byMeeting.keys.toList()
+    ..sort(
+      (a, b) => (ordinalOf[a] ?? _never).compareTo(ordinalOf[b] ?? _never),
+    );
 
+  for (final meetingKey in meetingsInOrder) {
     final ordinal = ordinalOf[meetingKey] ?? _never;
-    while (wanted > 0) {
-      final candidates = [
-        for (final person in eligibility.forPost(post, meetingKey))
-          // One person, one post per meeting — the rule the audited sheet was
-          // missing. Enforced here as well as checked afterwards, because a
-          // cascade that can propose a clash is a cascade whose output has to
-          // be corrected by hand.
-          if (!state.isBusyAt(meetingKey, person.id)) person,
-      ];
-      if (candidates.isEmpty) {
-        unfilled.add(slot);
-        break;
+    final queue = _mostConstrainedFirst(
+      slots: byMeeting[meetingKey]!,
+      meetingKey: meetingKey,
+      postByKey: postByKey,
+      eligibility: eligibility,
+      state: state,
+    );
+
+    for (final slot in queue) {
+      final post = postByKey[slot.positionKey]!;
+      // What the slot still wants. `capacityMin` and not `capacityMax`: the
+      // minimum is what the congregation said it needs, and the room above it
+      // is there for a hand edit. Three dashed boxes under every attendant post
+      // would read as three jobs nobody has done.
+      var wanted =
+          slot.capacityMin - state.heldAt(meetingKey, slot.positionKey);
+      while (wanted > 0) {
+        final candidates = _available(
+          post: post,
+          meetingKey: meetingKey,
+          eligibility: eligibility,
+          state: state,
+        );
+        if (candidates.isEmpty) {
+          unfilled.add(slot);
+          break;
+        }
+        final chosen = _pick(
+          candidates: candidates,
+          twoWeeksBefore: _isoDay(_dayOf(meetingKey).subtract(_twoWeeks)),
+          week: _weekOf(meetingKey),
+          positionKey: slot.positionKey,
+          state: state,
+          rosterIndex: rosterIndex,
+        );
+        state.record(
+          personId: chosen.id,
+          meetingKey: meetingKey,
+          positionKey: slot.positionKey,
+          ordinal: ordinal,
+        );
+        filled.add(AutofillFilled(slot, chosen.id));
+        wanted--;
       }
-      final chosen = _pick(
-        candidates: candidates,
-        twoWeeksBefore: _isoDay(_dayOf(meetingKey).subtract(_twoWeeks)),
-        week: _weekOf(meetingKey),
-        positionKey: slot.positionKey,
-        state: state,
-        rosterIndex: rosterIndex,
-      );
-      state.record(
-        personId: chosen.id,
-        meetingKey: meetingKey,
-        positionKey: slot.positionKey,
-        ordinal: ordinal,
-      );
-      filled.add(AutofillFilled(slot, chosen.id));
-      wanted--;
     }
   }
 
@@ -167,6 +187,56 @@ AutofillProposal autofill({
     },
   );
 }
+
+/// This meeting's slots, fewest eligible people first.
+///
+/// Counted against the meeting the slots belong to rather than against the
+/// catalogue, so a post whose people are away that day is treated as the narrow
+/// one it has become. Ties keep the order they arrived in, which is the
+/// catalogue's, so the same month comes out the same way twice.
+List<ProgramSlot> _mostConstrainedFirst({
+  required List<ProgramSlot> slots,
+  required String meetingKey,
+  required Map<String, Position> postByKey,
+  required Eligibility eligibility,
+  required _State state,
+}) {
+  final counted = <({ProgramSlot slot, int candidates, int index})>[];
+  for (var i = 0; i < slots.length; i++) {
+    counted.add((
+      slot: slots[i],
+      candidates: _available(
+        post: postByKey[slots[i].positionKey]!,
+        meetingKey: meetingKey,
+        eligibility: eligibility,
+        state: state,
+      ).length,
+      index: i,
+    ));
+  }
+  counted.sort((a, b) {
+    final byCandidates = a.candidates.compareTo(b.candidates);
+    return byCandidates != 0 ? byCandidates : a.index.compareTo(b.index);
+  });
+  return [for (final entry in counted) entry.slot];
+}
+
+/// Everybody who may take [post] at this meeting and is not already on another
+/// one.
+///
+/// One person, one post per meeting — the rule the audited sheet was missing.
+/// Applied while choosing and not only checked afterwards, because a cascade
+/// that can propose a clash is a cascade whose output has to be corrected by
+/// hand.
+List<Person> _available({
+  required Position post,
+  required String meetingKey,
+  required Eligibility eligibility,
+  required _State state,
+}) => [
+  for (final person in eligibility.forPost(post, meetingKey))
+    if (!state.isBusyAt(meetingKey, person.id)) person,
+];
 
 /// The six rules, first one that finds somebody wins.
 ///
