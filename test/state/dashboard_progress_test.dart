@@ -218,5 +218,17 @@ void main() {
     expect(card.total, 4 * 14 + 5 * 20);
     expect(card.done, 0);
     expect(card.status, ProjectStatus.draft);
+
+    // Moving the midweek meeting to Saturday gives August 2026 five of them
+    // instead of four, so the meter has to move with it. The totals are cached
+    // across rebuilds and a rota snapshots nothing, so the meeting weekdays
+    // are the only part of this key that can change.
+    await congregations.update(
+      congregationId,
+      name: 'Valle Verde',
+      number: '101',
+      settings: const CongregationSettings(midweekDay: 5, weekendDay: 6),
+    );
+    expect((await settled()).total, 5 * 14 + 5 * 20);
   });
 }

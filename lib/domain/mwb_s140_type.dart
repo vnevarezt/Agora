@@ -13,6 +13,7 @@ import '../models/program_row.dart';
 import '../models/program_type_ids.dart';
 import '../models/week.dart';
 import '../models/week_type.dart';
+import 'meeting_calendar.dart';
 import 'mwb_calendar.dart';
 import 'program_type.dart';
 import 'schedule_rules.dart';
@@ -62,6 +63,12 @@ final class MwbS140Type implements ProgramTypeDefinition {
 
   @override
   Cadence get cadence => Cadence.weekly;
+
+  /// Everything this sheet prints is the midweek meeting — every seeded post
+  /// below is `appliesTo: midweek` — so one emission is one meeting, and that
+  /// is the meeting its slots stamp.
+  @override
+  MeetingKind? get meetingKind => MeetingKind.midweek;
 
   @override
   DateRange? periodOf(ProgramContext c) {

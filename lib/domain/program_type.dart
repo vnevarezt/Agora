@@ -393,6 +393,16 @@ abstract interface class ProgramTypeDefinition {
 
   Cadence get cadence;
 
+  /// Which of the congregation's two meetings one emission of this type is
+  /// about, or null for a type whose emission covers several.
+  ///
+  /// Declared rather than inferred from [catalogSeed]'s
+  /// [PositionSeed.appliesTo], because the caller needs it before there is a
+  /// catalogue to read: it is what decides whether the type is handed one
+  /// meeting or a month of them, and a weekly type handed both of its week's
+  /// meetings stamps null on every slot it builds.
+  MeetingKind? get meetingKind;
+
   /// The days this emission covers, for `programs.periodStart`/`periodEnd`,
   /// or null when the program's own date is not resolved yet.
   DateRange? periodOf(ProgramContext c);

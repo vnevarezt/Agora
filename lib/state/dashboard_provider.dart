@@ -7,8 +7,8 @@ import '../data/db/app_database.dart';
 import '../data/repos/congregations_repository.dart';
 import '../data/repos/positions_repository.dart';
 import '../data/repos/projects_repository.dart';
-import '../domain/meeting_calendar.dart';
 import '../domain/meeting_language.dart';
+import '../domain/program_emission.dart';
 import '../i18n/strings.g.dart';
 import '../models/congregation.dart';
 import '../models/congregation_settings.dart';
@@ -283,7 +283,13 @@ class _SlotTotals {
   final _cache =
       <
         String,
-        ({String? content, WeekType type, int catalogue, _ProgramSlots slots})
+        ({
+          String? content,
+          WeekType type,
+          int catalogue,
+          int meetingDays,
+          _ProgramSlots slots,
+        })
       >{};
 
   _ProgramSlots of(
@@ -295,11 +301,19 @@ class _SlotTotals {
     // a post has to move the meter, and `Position` equality is (id, updatedAt)
     // so this hash changes on any edit that matters.
     final fingerprint = Object.hashAll(catalogue);
+    // So do the meeting weekdays, for the same reason one step further back: a
+    // rota's rows are the month's meetings, and a month holds five Fridays or
+    // four depending on which day the congregation meets. Nothing else in the
+    // key moves when that setting does — a rota snapshots nothing and its week
+    // type never changes — so without this the meter kept the count of a
+    // calendar the congregation no longer has.
+    final meetingDays = Object.hash(settings.midweekDay, settings.weekendDay);
     final hit = _cache[program.id];
     if (hit != null &&
         hit.content == program.contentJson &&
         hit.type == program.weekType &&
-        hit.catalogue == fingerprint) {
+        hit.catalogue == fingerprint &&
+        hit.meetingDays == meetingDays) {
       return hit.slots;
     }
     final slots = _compute(program, settings, catalogue);
@@ -307,6 +321,7 @@ class _SlotTotals {
       content: program.contentJson,
       type: program.weekType,
       catalogue: fingerprint,
+      meetingDays: meetingDays,
       slots: slots,
     );
     return slots;
@@ -341,17 +356,17 @@ class _SlotTotals {
     // defaults stand in for the project's real config here as they always
     // have.
     final slots = definition.buildSlots(
-      ProgramContext(
+      programContextFor(
+        definition: definition,
         programId: program.id,
         anchorDate: program.weekStart ?? program.periodStart ?? '',
         weekType: program.weekType,
+        settings: settings,
         content: content == null
             ? null
             : Week.fromJson(jsonDecode(content) as Map<String, dynamic>),
         startMinutes: 18 * 60,
         durationMinutes: 105,
-        auxRoom: false,
-        meetings: _meetingsOf(program, settings),
         positions: catalogue,
       ),
     );
@@ -368,23 +383,6 @@ class _SlotTotals {
     }
     return (base: base, aux: aux);
   }
-}
-
-/// The meetings a program covers, from the period it was written with.
-///
-/// A weekly program gets none: its slots come from its week's parts, and its
-/// meeting key is stamped by the editor, which knows the week.
-List<MeetingOccurrence> _meetingsOf(
-  ProgramRecord program,
-  CongregationSettings settings,
-) {
-  final start = program.periodStart;
-  final end = program.periodEnd;
-  if (start == null || end == null) return const [];
-  final from = DateTime.tryParse(start);
-  final to = DateTime.tryParse(end);
-  if (from == null || to == null) return const [];
-  return meetingsBetween(from, to, settings);
 }
 
 /// Fallback when a program has no content snapshot yet.

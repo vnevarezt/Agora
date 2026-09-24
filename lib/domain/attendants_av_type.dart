@@ -19,6 +19,7 @@ import '../i18n/strings.g.dart';
 import '../models/hall.dart';
 import '../models/position.dart';
 import '../models/program_type_ids.dart';
+import 'meeting_calendar.dart';
 import 'program_type.dart';
 
 /// A slot's identity inside one month: the meeting it belongs to and the post
@@ -95,6 +96,12 @@ final class AttendantsAvType implements ProgramTypeDefinition {
 
   @override
   Cadence get cadence => Cadence.monthly;
+
+  /// None: a month's rota covers both meetings, several times over. Its slots
+  /// carry a meeting each, and one kind for the whole emission would name the
+  /// wrong one.
+  @override
+  MeetingKind? get meetingKind => null;
 
   /// The whole calendar month [ProgramContext.anchorDate] falls in, so a
   /// program anchored anywhere inside August covers all of August. UTC, like

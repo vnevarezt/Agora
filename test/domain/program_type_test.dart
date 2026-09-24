@@ -4,6 +4,7 @@
 // has to be "I don't know it", not an exception. A throw here takes the editor
 // down for a row the user cannot even see.
 
+import 'package:agora/domain/meeting_calendar.dart';
 import 'package:agora/domain/program_type.dart';
 import 'package:agora/i18n/strings.g.dart';
 import 'package:agora/models/hall.dart';
@@ -22,6 +23,9 @@ class _FakeType implements ProgramTypeDefinition {
 
   @override
   Cadence get cadence => Cadence.weekly;
+
+  @override
+  MeetingKind? get meetingKind => MeetingKind.midweek;
 
   @override
   DateRange periodOf(ProgramContext c) =>

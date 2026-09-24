@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
 import '../domain/attendants_av_type.dart';
-import '../domain/meeting_calendar.dart';
+import '../domain/program_emission.dart';
 import '../domain/program_type.dart';
 import '../domain/program_types.dart';
 import '../models/hall.dart';
@@ -81,11 +81,7 @@ final rotaLayoutProvider = Provider<RotaLayout?>((ref) {
   if (program == null) return null;
   final definition = programTypes.resolve(program.programTypeId);
   final start = program.periodStart;
-  final end = program.periodEnd;
-  if (definition == null || start == null || end == null) return null;
-  final from = DateTime.tryParse(start);
-  final to = DateTime.tryParse(end);
-  if (from == null || to == null) return null;
+  if (definition == null || start == null) return null;
 
   final congregationId = ref.watch(editorCongregationIdProvider);
   final settings = ref
@@ -106,15 +102,12 @@ final rotaLayoutProvider = Provider<RotaLayout?>((ref) {
   if (catalogue == null) return null;
 
   final layout = definition.buildLayout(
-    ProgramContext(
+    programContextFor(
+      definition: definition,
       programId: program.id,
       anchorDate: start,
       weekType: program.weekType,
-      content: null,
-      startMinutes: 0,
-      durationMinutes: 0,
-      auxRoom: false,
-      meetings: meetingsBetween(from, to, settings),
+      settings: settings,
       positions: catalogue,
     ),
   );
