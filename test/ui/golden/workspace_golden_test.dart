@@ -1,12 +1,23 @@
+import 'package:agora/domain/attendants_av_type.dart';
+import 'package:agora/domain/meeting_calendar.dart';
+import 'package:agora/domain/program_type.dart';
+import 'package:agora/models/member_capabilities.dart';
 import 'package:agora/models/person.dart';
+import 'package:agora/models/position.dart';
+import 'package:agora/models/program_row.dart';
+import 'package:agora/models/program_type_ids.dart';
+import 'package:agora/models/week_type.dart';
 import 'package:agora/state/assignment_ops.dart';
 import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/people_provider.dart';
+import 'package:agora/state/rota_form.dart';
+import 'package:agora/state/sync_provider.dart';
 import 'package:agora/ui/picker/person_picker_panel.dart';
 import 'package:agora/ui/theme/dimens.dart';
 import 'package:agora/ui/workspace/part_card.dart';
 import 'package:agora/ui/workspace/part_presentation.dart';
+import 'package:agora/ui/workspace/rota_panel.dart';
 import 'package:flutter/material.dart';
 // Override is not on flutter_riverpod's main entrypoint.
 import 'package:flutter_riverpod/misc.dart';
@@ -18,6 +29,8 @@ import 'catalog.dart';
 /// providers rather than taking everything as arguments. They are plain
 /// `Provider`s, so a value override is the whole fixture — no database, no
 /// workbook, no form.
+final _sunday = DateTime.utc(2026, 8, 2);
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -81,6 +94,53 @@ void main() {
     fixedTag: 'Cántico',
   );
 
+  // One Sunday of the rota: every department has posts at a weekend meeting,
+  // which is the row with the most on it.
+  const rotaType = AttendantsAvType();
+  Position post(PositionSeed seed) => Position(
+    id: 'pos-${seed.key}',
+    congregationId: 'c1',
+    programTypeId: ProgramTypeIds.attendantsAv,
+    key: seed.key,
+    department: seed.department.key,
+    sortIndex: seed.sortIndex,
+    minPerMeeting: seed.minPerMeeting,
+    maxPerMeeting: seed.maxPerMeeting,
+    appliesTo: seed.appliesTo,
+    targetKind: seed.target,
+    rotation: seed.rotation,
+    createdAt: now,
+    updatedAt: now,
+  );
+  final rotaLayout =
+      rotaType.buildLayout(
+            ProgramContext(
+              programId: 'pg1',
+              anchorDate: '2026-08-01',
+              weekType: WeekType.normal,
+              content: null,
+              startMinutes: 0,
+              durationMinutes: 0,
+              auxRoom: false,
+              meetings: [MeetingOccurrence(_sunday, MeetingKind.weekend)],
+              positions: [
+                for (final seed in rotaType.catalogSeed)
+                  if (seed.department.key == attendantsDepartment.key)
+                    post(seed),
+              ],
+            ),
+          )
+          as RotaLayout;
+  final rotaNames = Assignments({
+    rotaSlotKey('2026-08-02|weekend', positionEntranceAttendant): const [
+      'Ana Rodríguez',
+      'Bruno Silva',
+    ],
+    rotaSlotKey('2026-08-02|weekend', positionAuditoriumAttendant): const [
+      'Carla Méndez',
+    ],
+  }, const {});
+
   for (final mode in [
     (name: 'light', brightness: Brightness.light),
     (name: 'dark', brightness: Brightness.dark),
@@ -102,6 +162,33 @@ void main() {
         ),
         'workspace_${mode.name}',
         size: const Size(600, 420),
+      );
+    });
+
+    testWidgets('rota · ${mode.name}', (tester) async {
+      await expectGolden(
+        tester,
+        GoldenPage(
+          brightness: mode.brightness,
+          overrides: [
+            ...overrides(),
+            rotaLayoutProvider.overrideWithValue(rotaLayout),
+            rotaAssignmentsProvider.overrideWith(
+              (ref) => Stream.value(rotaNames),
+            ),
+            editorCongregationIdProvider.overrideWithValue('c1'),
+            rightsProvider.overrideWith(
+              (ref, id) => MemberCapabilities.founder,
+            ),
+          ],
+          children: [
+            goldenRow('RotaPanel · one meeting, partly filled', [
+              const SizedBox(width: 520, height: 700, child: RotaPanel()),
+            ]),
+          ],
+        ),
+        'rota_${mode.name}',
+        size: const Size(600, 820),
       );
     });
 
