@@ -213,6 +213,18 @@ class ProgramsRepository {
             ..orderBy([(t) => OrderingTerm.asc(t.position)]))
           .watch();
 
+  /// Every alive assignment on the device, reactive.
+  ///
+  /// Whole-database on purpose, like `PositionsRepository.watchEvery`: the
+  /// question it answers is whether one person is on two posts at one meeting,
+  /// and the two posts can live in two programs of two types in two different
+  /// projects. A per-project stream could not see the clash the sheet prints.
+  Stream<List<AssignmentRecord>> watchEveryAssignment() =>
+      (_db.select(_db.assignmentRows)
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .watch();
+
   Future<List<AssignmentRecord>> assignmentsByPrograms(
     List<String> programIds,
   ) {
