@@ -21,6 +21,7 @@ import '../data/background.dart';
 import '../domain/attendants_av_type.dart';
 import '../domain/program_type.dart';
 import '../domain/program_types.dart';
+import '../domain/rota_labels.dart';
 import '../i18n/strings.g.dart';
 import '../models/program_row.dart';
 import 'pdf_theme.dart';
@@ -184,7 +185,6 @@ pw.Widget _band(Translations tr, RotaEntry entry, RotaBand band) {
   final color =
       Rota.bandColors[(order < 0 ? layout.bands.indexOf(band) : order) %
           Rota.bandColors.length];
-  final department = departmentOf(layout.programTypeId, band.departmentKey);
   // Wrapped in a Container on purpose: MultiPage splits a bare Column between
   // faces, which left the coloured bar alone at the foot of one face with its
   // table overleaf. A Container is not splittable, so the whole band moves.
@@ -205,7 +205,7 @@ pw.Widget _band(Translations tr, RotaEntry entry, RotaBand band) {
               child: pw.Text(
                 // A department the code no longer names still prints, under its
                 // stored key: a post must not vanish because its group did.
-                (department?.label(tr) ?? band.departmentKey).toUpperCase(),
+                rotaBandLabel(tr, layout.programTypeId, band).toUpperCase(),
                 style: pw.TextStyle(
                   fontSize: Rota.label,
                   fontWeight: pw.FontWeight.bold,
@@ -277,7 +277,7 @@ pw.TableRow _headingRow(Translations tr, RotaLayout layout, RotaBand band) =>
       children: [
         _headingCell(tr.rota.dayColumn),
         for (final column in band.columns)
-          _headingCell(_columnLabel(tr, layout.programTypeId, column)),
+          _headingCell(rotaColumnLabel(tr, layout.programTypeId, column)),
       ],
     );
 
@@ -309,7 +309,7 @@ pw.TableRow _meetingRow(
     ),
   ),
   children: [
-    _headingCell('${_dayLabel(tr, meeting.date)} ${meeting.date.day}'),
+    _headingCell(rotaMeetingLabel(tr, meeting)),
     for (final column in band.columns) _cell(tr, entry, column, meeting),
   ],
 );
@@ -365,18 +365,3 @@ pw.Widget _legend(Translations tr) => pw.Text(
   tr.rota.legend,
   style: pw.TextStyle(fontSize: Rota.label, color: S140.labelColor),
 );
-
-String _columnLabel(Translations tr, String programTypeId, RotaColumn column) =>
-    column.name ??
-    seedOf(programTypeId, column.positionKey)?.label(tr) ??
-    column.positionKey;
-
-String _dayLabel(Translations tr, DateTime date) => switch (date.weekday) {
-  DateTime.monday => tr.rota.dayMonday,
-  DateTime.tuesday => tr.rota.dayTuesday,
-  DateTime.wednesday => tr.rota.dayWednesday,
-  DateTime.thursday => tr.rota.dayThursday,
-  DateTime.friday => tr.rota.dayFriday,
-  DateTime.saturday => tr.rota.daySaturday,
-  _ => tr.rota.daySunday,
-};

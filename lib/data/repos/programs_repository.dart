@@ -202,6 +202,17 @@ class ProgramsRepository {
     return (weekStarts: weekStarts, anyUnidentified: anyUnidentified);
   }
 
+  /// One program's alive assignments, reactive.
+  ///
+  /// The week editor hydrates its form once and writes back; a rota has no
+  /// form — its cells read straight from here, so a name written on one
+  /// device shows up on another as soon as sync lands it.
+  Stream<List<AssignmentRecord>> watchAssignments(String programId) =>
+      (_db.select(_db.assignmentRows)
+            ..where((t) => t.programId.equals(programId) & t.deletedAt.isNull())
+            ..orderBy([(t) => OrderingTerm.asc(t.position)]))
+          .watch();
+
   Future<List<AssignmentRecord>> assignmentsByPrograms(
     List<String> programIds,
   ) {

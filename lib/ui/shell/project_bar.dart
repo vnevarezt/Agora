@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/rota_labels.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/congregation.dart';
 import '../../models/project.dart';
@@ -8,6 +9,7 @@ import '../../state/app_settings.dart';
 import '../../state/dashboard_provider.dart';
 import '../../state/preview_provider.dart';
 import '../../state/program_form.dart';
+import '../../state/rota_form.dart';
 import '../../state/progress_provider.dart';
 import '../../state/ui_state.dart';
 import '../../state/weeks_provider.dart';
@@ -15,6 +17,7 @@ import '../responsive.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
 import '../theme/tokens.dart';
+import '../widgets/filter_pill.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_switch.dart';
 import '../widgets/export_actions.dart';
@@ -69,6 +72,7 @@ class ProjectBar extends ConsumerWidget {
           showLabel: true,
         ),
         const SizedBox(width: 20),
+        const _DocumentNav(),
         const _WeekNav(),
         const SizedBox(width: Space.s12),
         const _ExportMenu(),
@@ -90,6 +94,7 @@ class ProjectBar extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: Space.s8),
+        const _DocumentNav(),
         const _WeekNav(expand: true),
       ],
     );
@@ -175,6 +180,46 @@ class _ProjectId extends ConsumerWidget {
 
 /// Week selector (`.week-nav`): arrows + central button with a "Go to
 /// week" popover.
+/// Which document of the project is open: its weeks, or one of its monthly
+/// rotas.
+///
+/// Absent for a project that carries only weeks, which is every project this
+/// build made before rotas existed — the control appears when there is a
+/// second thing to choose, not before.
+class _DocumentNav extends ConsumerWidget {
+  const _DocumentNav();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.t;
+    final rotas = ref.watch(editorRotasProvider);
+    if (rotas.isEmpty) return const SizedBox.shrink();
+    final selected = ref.watch(editorRotaIdProvider);
+    final notifier = ref.read(editorRotaIdProvider.notifier);
+
+    return Padding(
+      padding: const EdgeInsets.only(right: Space.s12),
+      child: Wrap(
+        spacing: Space.s6,
+        runSpacing: Space.s6,
+        children: [
+          FilterPill(
+            label: tr.rota.weeksTab,
+            active: selected == null,
+            onTap: () => notifier.select(null),
+          ),
+          for (final rota in rotas)
+            FilterPill(
+              label: rotaPeriodLabel(tr, rota.periodStart),
+              active: selected == rota.id,
+              onTap: () => notifier.select(rota.id),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _WeekNav extends ConsumerStatefulWidget {
   const _WeekNav({this.expand = false});
 
@@ -189,6 +234,9 @@ class _WeekNavState extends ConsumerState<_WeekNav> {
 
   @override
   Widget build(BuildContext context) {
+    // The arrows step through weeks; a rota has none, and its own header says
+    // which month it is.
+    if (ref.watch(editorRotaIdProvider) != null) return const SizedBox.shrink();
     final t = context.tokens;
     final weeks = ref.watch(weeksProvider).asData?.value ?? const [];
     final idx = ref.watch(formProvider.select((f) => f.weekIndex));

@@ -644,7 +644,11 @@
     "daySaturday": "SAT",
     "daySunday": "SUN",
     "dayColumn": "DAY",
-    "revision": "REV. {n}"
+    "revision": "REV. {n}",
+    "weeksTab": "Weeks",
+    "emptyTitle": "This sheet cannot be built yet.",
+    "emptyMessage": "Its month or the congregation's meeting days are missing.",
+    "noPosts": "This congregation's catalogue has no active posts for this program."
   },
   "programTypes": {
     "mwbS140": "Midweek meeting",

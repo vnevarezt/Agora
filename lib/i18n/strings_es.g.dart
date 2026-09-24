@@ -20,21 +20,20 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	Translations({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  _meta = meta ?? TranslationMetadata(
+		  $meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.es,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ) {
-		_meta.setFlatMapFunction(_flatMapFunction);
+		$meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <es>.
-	final TranslationMetadata<AppLocale, Translations> _meta;
-	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
+	@override final TranslationMetadata<AppLocale, Translations> $meta;
 
 	/// Access flat map
-	dynamic operator[](String key) => _meta.getTranslation(key);
+	dynamic operator[](String key) => $meta.getTranslation(key);
 
 	late final Translations _root = this; // ignore: unused_field
 
@@ -1781,6 +1780,18 @@ class Translations$rota$es {
 
 	/// es: 'REV. {n}'
 	String revision({required Object n}) => 'REV. ${n}';
+
+	/// es: 'Semanas'
+	String get weeksTab => 'Semanas';
+
+	/// es: 'Esta hoja todavía no se puede armar.'
+	String get emptyTitle => 'Esta hoja todavía no se puede armar.';
+
+	/// es: 'Falta el mes que cubre o los días de reunión de la congregación.'
+	String get emptyMessage => 'Falta el mes que cubre o los días de reunión de la congregación.';
+
+	/// es: 'El catálogo de esta congregación no tiene puestos activos para este programa.'
+	String get noPosts => 'El catálogo de esta congregación no tiene puestos activos para este programa.';
 }
 
 // Path: programTypes
@@ -2984,6 +2995,10 @@ extension on Translations {
 			'rota.daySunday' => 'DOM',
 			'rota.dayColumn' => 'DÍA',
 			'rota.revision' => ({required Object n}) => 'REV. ${n}',
+			'rota.weeksTab' => 'Semanas',
+			'rota.emptyTitle' => 'Esta hoja todavía no se puede armar.',
+			'rota.emptyMessage' => 'Falta el mes que cubre o los días de reunión de la congregación.',
+			'rota.noPosts' => 'El catálogo de esta congregación no tiene puestos activos para este programa.',
 			'programTypes.mwbS140' => 'Reunión de entre semana',
 			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
 			'programTypes.include' => 'Programas del proyecto',

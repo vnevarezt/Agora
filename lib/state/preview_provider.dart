@@ -8,11 +8,15 @@ import '../data/files/file_saver.dart';
 import '../domain/meeting_language.dart';
 import '../i18n/strings.g.dart';
 import '../pdf/pdf_rasterizer.dart';
+import '../domain/rota_labels.dart';
+import '../models/program_row.dart';
 import '../pdf/program_document.dart';
+import '../pdf/rota_document.dart';
 import 'app_settings.dart';
 import 'dashboard_provider.dart';
 import 'editor_session.dart';
 import 'program_form.dart';
+import 'rota_form.dart';
 import 'weeks_provider.dart';
 
 /// Output file kind the user picked in the export menu.
@@ -47,6 +51,44 @@ final programLocaleProvider = Provider<AppLocale>((ref) {
   return programLocaleFor('spanish');
 });
 
+/// Everything the rota sheet needs, or null when the editor is on the weeks.
+///
+/// Built here rather than in the document because the header strings come
+/// from the congregation's settings, which the PDF layer does not read — the
+/// same boundary the meetings and the catalogue already cross.
+typedef RotaSheet = ({
+  RotaEntry entry,
+  String congregation,
+  String period,
+  String schedule,
+  int revision,
+});
+
+final rotaSheetProvider = Provider<RotaSheet?>((ref) {
+  final program = ref.watch(editorRotaProvider);
+  final layout = ref.watch(rotaLayoutProvider);
+  if (program == null || layout == null) return null;
+  final assignments =
+      ref.watch(rotaAssignmentsProvider).value ?? Assignments.empty;
+  // The MEETING language, like the S-140: the sheet is pinned on a board for
+  // a congregation, not read in whatever language the app happens to be in.
+  final tr = ref.watch(programLocaleProvider).buildSync();
+  final congregationId = ref.watch(editorCongregationIdProvider);
+  final congregation = ref
+      .watch(congregationsProvider)
+      .where((c) => c.id == congregationId)
+      .firstOrNull;
+  return (
+    entry: (layout: layout, assignments: assignments),
+    congregation: congregation?.name ?? '',
+    period: rotaPeriodLabel(tr, program.periodStart),
+    schedule: congregation == null
+        ? ''
+        : rotaScheduleLabel(tr, congregation.settings),
+    revision: program.revision,
+  );
+});
+
 /// Live preview: rasterizes the page (pdfium) when the data changes, with a
 /// debounce so typing feels real-time.
 final previewProvider =
@@ -77,6 +119,9 @@ class PreviewController extends Notifier<AsyncValue<ui.Image>> {
     // The sheet is rendered in the congregation's MEETING language, so it is
     // that — not the app language — that invalidates it.
     ref.listen(programLocaleProvider, (_, _) => _scheduleRender());
+    // The rota is a different document with its own data; switching to it, or
+    // writing a name into it, invalidates the same preview.
+    ref.listen(rotaSheetProvider, (_, _) => _scheduleRender());
     _scheduleRender();
     return const AsyncValue.loading();
   }
@@ -86,20 +131,37 @@ class PreviewController extends Notifier<AsyncValue<ui.Image>> {
     _debounce = Timer(const Duration(milliseconds: 150), _render);
   }
 
-  Future<void> _render() async {
-    final entries = ref.read(sheetEntriesProvider);
-    if (entries.isEmpty) return;
-    final seq = ++_seq;
-    final f = ref.read(formProvider);
-    final twoUp = ref.read(twoPerSheetProvider);
-    try {
-      final pdf = await buildProgramSheetPdf(
+  /// The document the editor currently has open, as PDF bytes. Null when
+  /// there is nothing to draw — no weeks picked, and no rota selected.
+  Future<Uint8List?> _currentPdf() async {
+    final rota = ref.read(rotaSheetProvider);
+    if (rota != null) {
+      return buildRotaPdf(
         locale: ref.read(programLocaleProvider),
-        congregation: f.congregationId,
-        entries: entries,
-        auxRoom: f.auxRoom,
-        twoPerSheet: twoUp,
+        congregation: rota.congregation,
+        period: rota.period,
+        schedule: rota.schedule,
+        revision: rota.revision,
+        entry: rota.entry,
       );
+    }
+    final entries = ref.read(sheetEntriesProvider);
+    if (entries.isEmpty) return null;
+    final f = ref.read(formProvider);
+    return buildProgramSheetPdf(
+      locale: ref.read(programLocaleProvider),
+      congregation: f.congregationId,
+      entries: entries,
+      auxRoom: f.auxRoom,
+      twoPerSheet: ref.read(twoPerSheetProvider),
+    );
+  }
+
+  Future<void> _render() async {
+    final seq = ++_seq;
+    try {
+      final pdf = await _currentPdf();
+      if (pdf == null) return;
       final img = await rasterizePage(pdf, scale: _scale);
       if (seq != _seq) {
         img.dispose();
@@ -130,21 +192,12 @@ class PreviewController extends Notifier<AsyncValue<ui.Image>> {
     required ExportAction action,
     ui.Rect? shareOrigin,
   }) async {
-    final entries = ref.read(sheetEntriesProvider);
-    if (entries.isEmpty) {
+    final pdf = await _currentPdf();
+    if (pdf == null) {
       // Surfaced to the user by `ui/widgets/export_actions.dart`, so it has
       // to be localized. Global `t`: no BuildContext in a provider.
       throw Exception(t.export.noWeeks);
     }
-    final f = ref.read(formProvider);
-    final twoUp = ref.read(twoPerSheetProvider);
-    final pdf = await buildProgramSheetPdf(
-      locale: ref.read(programLocaleProvider),
-      congregation: f.congregationId,
-      entries: entries,
-      auxRoom: f.auxRoom,
-      twoPerSheet: twoUp,
-    );
 
     final Uint8List bytes;
     final String extension;
@@ -160,7 +213,7 @@ class PreviewController extends Notifier<AsyncValue<ui.Image>> {
         mimeType = 'image/png';
     }
 
-    final name = _suggestedName(f, twoUp, extension);
+    final name = _suggestedName(extension);
     final saver = ref.read(fileSaverProvider);
     return switch (action) {
       ExportAction.saveAs => saver.saveAs(
@@ -181,9 +234,21 @@ class PreviewController extends Notifier<AsyncValue<ui.Image>> {
 
   /// e.g. `programa-202605-s3.pdf` (one week) or `programa-202605-s3-s4.png`
   /// (two-per-sheet). The suffix lists every week printed on the sheet.
-  String _suggestedName(FormModel f, bool twoUp, String extension) {
+  String _suggestedName(String extension) {
+    final rota = ref.read(rotaSheetProvider);
+    if (rota != null) {
+      // The month, not a week range: a file called `programa-202608-s1` for a
+      // whole month is a file nobody finds again.
+      final month = ref.read(editorRotaProvider)?.date ?? '';
+      return 'tareas-$month.$extension';
+    }
+    final f = ref.read(formProvider);
     final weeks = ref.read(weeksProvider).asData?.value ?? const [];
-    final indices = sheetWeekIndices(f.weekIndex, weeks.length, twoUp);
+    final indices = sheetWeekIndices(
+      f.weekIndex,
+      weeks.length,
+      ref.read(twoPerSheetProvider),
+    );
     final label = indices.map((i) => 's${i + 1}').join('-');
     return 'programa-${f.issue}-$label.$extension';
   }

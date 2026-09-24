@@ -644,7 +644,11 @@
     "daySaturday": "SÁB",
     "daySunday": "DOM",
     "dayColumn": "DÍA",
-    "revision": "REV. {n}"
+    "revision": "REV. {n}",
+    "weeksTab": "Semanas",
+    "emptyTitle": "Esta hoja todavía no se puede armar.",
+    "emptyMessage": "Falta el mes que cubre o los días de reunión de la congregación.",
+    "noPosts": "El catálogo de esta congregación no tiene puestos activos para este programa."
   },
   "programTypes": {
     "mwbS140": "Reunión de entre semana",

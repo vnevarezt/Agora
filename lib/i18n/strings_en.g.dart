@@ -16,22 +16,22 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsEn({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  _meta = meta ?? TranslationMetadata(
+		  $meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.en,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ),
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
-		_meta.setFlatMapFunction(_flatMapFunction);
+		super.$meta.setFlatMapFunction($meta.getTranslation); // copy base translations to super.$meta
+		$meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <en>.
-	final TranslationMetadata<AppLocale, Translations> _meta;
-	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
+	@override final TranslationMetadata<AppLocale, Translations> $meta;
 
 	/// Access flat map
-	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
+	@override dynamic operator[](String key) => $meta.getTranslation(key) ?? super.$meta.getTranslation(key);
 
 	late final TranslationsEn _root = this; // ignore: unused_field
 
@@ -858,6 +858,10 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get daySunday => 'SUN';
 	@override String get dayColumn => 'DAY';
 	@override String revision({required Object n}) => 'REV. ${n}';
+	@override String get weeksTab => 'Weeks';
+	@override String get emptyTitle => 'This sheet cannot be built yet.';
+	@override String get emptyMessage => 'Its month or the congregation\'s meeting days are missing.';
+	@override String get noPosts => 'This congregation\'s catalogue has no active posts for this program.';
 }
 
 // Path: programTypes
@@ -1707,6 +1711,10 @@ extension on TranslationsEn {
 			'rota.daySunday' => 'SUN',
 			'rota.dayColumn' => 'DAY',
 			'rota.revision' => ({required Object n}) => 'REV. ${n}',
+			'rota.weeksTab' => 'Weeks',
+			'rota.emptyTitle' => 'This sheet cannot be built yet.',
+			'rota.emptyMessage' => 'Its month or the congregation\'s meeting days are missing.',
+			'rota.noPosts' => 'This congregation\'s catalogue has no active posts for this program.',
 			'programTypes.mwbS140' => 'Midweek meeting',
 			'programTypes.attendantsAv' => 'Attendants and audio/video',
 			'programTypes.include' => 'Programs in this project',

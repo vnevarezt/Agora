@@ -8,6 +8,7 @@ import '../../models/program_row.dart';
 import '../../models/week.dart';
 import '../../state/assignment_ops.dart';
 import '../../state/program_form.dart';
+import '../../state/rota_form.dart';
 import '../../state/weeks_provider.dart';
 import '../responsive.dart';
 import '../theme/dimens.dart';
@@ -15,6 +16,7 @@ import '../widgets/app_button.dart';
 import '../widgets/notebook_import.dart';
 import '../widgets/section_header.dart';
 import 'part_card.dart';
+import 'rota_panel.dart';
 import 'part_presentation.dart';
 
 /// Assignments column: chairman card + the program's four sections. Empty
@@ -24,6 +26,10 @@ class WorkspacePanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A rota is not a week and this panel is indexed by week, so it hands over
+    // rather than trying to render one. Selecting it is the only way here.
+    if (ref.watch(editorRotaIdProvider) != null) return const RotaPanel();
+
     final sched = ref.watch(scheduleProvider);
     if (sched == null) {
       // Weeks still loading (project snapshots / manual download): skeleton
