@@ -164,6 +164,7 @@ AutofillProposal autofill({
           twoWeeksBefore: _isoDay(_dayOf(meetingKey).subtract(_twoWeeks)),
           week: _weekOf(meetingKey),
           positionKey: slot.positionKey,
+          rotation: post.rotation,
           state: state,
           rosterIndex: rosterIndex,
         );
@@ -249,6 +250,7 @@ Person _pick({
   required String twoWeeksBefore,
   required String week,
   required String positionKey,
+  required PositionRotation rotation,
   required _State state,
   required Map<String, int> rosterIndex,
 }) {
@@ -267,6 +269,19 @@ Person _pick({
         return rosterIndex[a.id]!.compareTo(rosterIndex[b.id]!);
       });
     return sorted.first;
+  }
+
+  // `repeat` — "always the same two people" — before the six rules rather than
+  // among them, because it is the answer to a different question: the rules
+  // spread a post around and this post is one the congregation decided not to.
+  // Whoever holds it keeps it, this month and the next; when nobody does, the
+  // cascade below picks once and from then on there is a holder. No pinned
+  // list, no new state, and every cell still editable by hand.
+  if (rotation == PositionRotation.repeat) {
+    final byId = {for (final p in candidates) p.id: p};
+    for (final holder in state.holdersOf(positionKey)) {
+      if (byId[holder] case final person?) return person;
+    }
   }
 
   final neverServed = [
@@ -326,6 +341,8 @@ class _State {
   final _lastDay = <String, String>{};
   final _lastPosition = <String, String>{};
   final _weeksServed = <String, Set<String>>{};
+  final _holders =
+      <String, List<({int ordinal, bool inPeriod, String personId})>>{};
   final _busyAt = <String, Set<String>>{};
   final _heldAt = <String, int>{};
 
@@ -338,6 +355,12 @@ class _State {
     required int ordinal,
   }) {
     _servedEver.add(personId);
+    final inPeriod = _inPeriod(meetingKey);
+    _holders.putIfAbsent(positionKey, () => []).add((
+      ordinal: ordinal,
+      inPeriod: inPeriod,
+      personId: personId,
+    ));
     _busyAt.putIfAbsent(meetingKey, () => {}).add(personId);
     _heldAt.update('$meetingKey|$positionKey', (n) => n + 1, ifAbsent: () => 1);
     // Ordinals rise with the date, so a later turn wins and history handed over
@@ -351,6 +374,32 @@ class _State {
       _load.update(personId, (n) => n + 1, ifAbsent: () => 1);
       _weeksServed.putIfAbsent(personId, () => {}).add(_weekOf(meetingKey));
     }
+  }
+
+  /// Whoever holds [positionKey], the established holder first and each person
+  /// once.
+  ///
+  /// Last period's holder comes first, most recent period first, which is how a
+  /// repeating post survives the turn of the month. Then this period's, **oldest
+  /// turn first**: whoever the cascade picked when nobody held it is the holder,
+  /// and somebody who stood in for one meeting the holder was away does not
+  /// inherit the post because their turn was the more recent one.
+  List<String> holdersOf(String positionKey) {
+    final turns = _holders[positionKey];
+    if (turns == null) return const [];
+    final before = [
+      for (final turn in turns)
+        if (!turn.inPeriod) turn,
+    ]..sort((a, b) => b.ordinal.compareTo(a.ordinal));
+    final inside = [
+      for (final turn in turns)
+        if (turn.inPeriod) turn,
+    ]..sort((a, b) => a.ordinal.compareTo(b.ordinal));
+    final seen = <String>{};
+    return [
+      for (final turn in [...before, ...inside])
+        if (seen.add(turn.personId)) turn.personId,
+    ];
   }
 
   int loadOf(String personId) => _load[personId] ?? 0;
