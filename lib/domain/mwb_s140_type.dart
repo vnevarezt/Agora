@@ -58,6 +58,9 @@ final class MwbS140Type implements ProgramTypeDefinition {
   String get id => ProgramTypeIds.mwbS140;
 
   @override
+  String label(Translations tr) => tr.programTypes.mwbS140;
+
+  @override
   Cadence get cadence => Cadence.weekly;
 
   @override

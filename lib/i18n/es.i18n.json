@@ -646,6 +646,12 @@
     "dayColumn": "DÍA",
     "revision": "REV. {n}"
   },
+  "programTypes": {
+    "mwbS140": "Reunión de entre semana",
+    "attendantsAv": "Acomodadores y audio y video",
+    "include": "Programas del proyecto",
+    "includeDesc": "Además de las semanas, este proyecto puede llevar los programas del mes."
+  },
   "positions": {
     "deptMidweek": "Reunión de entre semana",
     "chairman": "Presidente",

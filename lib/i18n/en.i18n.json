@@ -646,6 +646,12 @@
     "dayColumn": "DAY",
     "revision": "REV. {n}"
   },
+  "programTypes": {
+    "mwbS140": "Midweek meeting",
+    "attendantsAv": "Attendants and audio/video",
+    "include": "Programs in this project",
+    "includeDesc": "Besides the weeks, this project can carry the month's programs."
+  },
   "positions": {
     "deptMidweek": "Midweek meeting",
     "chairman": "Chairman",

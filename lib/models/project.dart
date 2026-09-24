@@ -50,6 +50,11 @@ class Project {
   /// Per-week done/total, in week order (hero card chips).
   final List<WeekProgress> weekProgress;
 
+  /// Ids of the monthly program types this project carries, so the modal can
+  /// show them ticked. Derived from its programs, never a second flag that
+  /// could disagree with them.
+  final Set<String> monthlyTypes;
+
   const Project({
     required this.id,
     required this.name,
@@ -61,6 +66,7 @@ class Project {
     required this.editedLabel,
     required this.updatedAt,
     this.weekProgress = const [],
+    this.monthlyTypes = const {},
   });
 
   /// Progress fraction 0..1 for the progress bar.

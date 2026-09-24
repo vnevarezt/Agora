@@ -91,6 +91,9 @@ final class AttendantsAvType implements ProgramTypeDefinition {
   String get id => ProgramTypeIds.attendantsAv;
 
   @override
+  String label(Translations tr) => tr.programTypes.attendantsAv;
+
+  @override
   Cadence get cadence => Cadence.monthly;
 
   /// The whole calendar month [ProgramContext.anchorDate] falls in, so a

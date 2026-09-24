@@ -16,22 +16,22 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsEn({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.en,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ),
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
-		super.$meta.setFlatMapFunction($meta.getTranslation); // copy base translations to super.$meta
-		$meta.setFlatMapFunction(_flatMapFunction);
+		_meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <en>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	/// Access flat map
-	@override dynamic operator[](String key) => $meta.getTranslation(key) ?? super.$meta.getTranslation(key);
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
 
 	late final TranslationsEn _root = this; // ignore: unused_field
 
@@ -73,6 +73,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$relativeTime$en relativeTime = _Translations$relativeTime$en._(_root);
 	@override late final _Translations$program$en program = _Translations$program$en._(_root);
 	@override late final _Translations$rota$en rota = _Translations$rota$en._(_root);
+	@override late final _Translations$programTypes$en programTypes = _Translations$programTypes$en._(_root);
 	@override late final _Translations$positions$en positions = _Translations$positions$en._(_root);
 	@override late final _Translations$groups$en groups = _Translations$groups$en._(_root);
 }
@@ -857,6 +858,19 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get daySunday => 'SUN';
 	@override String get dayColumn => 'DAY';
 	@override String revision({required Object n}) => 'REV. ${n}';
+}
+
+// Path: programTypes
+class _Translations$programTypes$en extends Translations$programTypes$es {
+	_Translations$programTypes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mwbS140 => 'Midweek meeting';
+	@override String get attendantsAv => 'Attendants and audio/video';
+	@override String get include => 'Programs in this project';
+	@override String get includeDesc => 'Besides the weeks, this project can carry the month\'s programs.';
 }
 
 // Path: positions
@@ -1693,6 +1707,10 @@ extension on TranslationsEn {
 			'rota.daySunday' => 'SUN',
 			'rota.dayColumn' => 'DAY',
 			'rota.revision' => ({required Object n}) => 'REV. ${n}',
+			'programTypes.mwbS140' => 'Midweek meeting',
+			'programTypes.attendantsAv' => 'Attendants and audio/video',
+			'programTypes.include' => 'Programs in this project',
+			'programTypes.includeDesc' => 'Besides the weeks, this project can carry the month\'s programs.',
 			'positions.deptMidweek' => 'Midweek meeting',
 			'positions.chairman' => 'Chairman',
 			'positions.part' => 'Program part',

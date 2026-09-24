@@ -402,7 +402,9 @@ Project _toCard(
   Map<(String, String), List<Position>> catalogues,
 ) {
   final weeks = [
-    for (final p in d.programs) (start: p.weekStart ?? '', label: p.date),
+    for (final p in d.programs)
+      if (isWeekEditorProgramType(p.programTypeId))
+        (start: p.weekStart ?? '', label: p.date),
   ];
   final weekProgress = <WeekProgress>[];
   var done = 0;
@@ -446,6 +448,10 @@ Project _toCard(
     editedLabel: relativeEditedLabel(d.project.updatedAt),
     updatedAt: d.project.updatedAt,
     weekProgress: weekProgress,
+    monthlyTypes: {
+      for (final p in d.programs)
+        if (!isWeekEditorProgramType(p.programTypeId)) p.programTypeId,
+    },
   );
 }
 
@@ -502,18 +508,26 @@ class ProjectActions {
     required String name,
     required String congregationId,
     required List<WeekRef> weeks,
-  }) => _repo.create(name: name, congregationId: congregationId, weeks: weeks);
+    Set<String> monthlyTypes = const {},
+  }) => _repo.create(
+    name: name,
+    congregationId: congregationId,
+    weeks: weeks,
+    monthlyTypes: monthlyTypes,
+  );
 
   Future<void> update(
     String id, {
     required String name,
     required String congregationId,
     required List<WeekRef> weeks,
+    Set<String> monthlyTypes = const {},
   }) => _repo.update(
     id,
     name: name,
     congregationId: congregationId,
     weeks: weeks,
+    monthlyTypes: monthlyTypes,
   );
 
   Future<void> delete(String id) => _repo.delete(id);

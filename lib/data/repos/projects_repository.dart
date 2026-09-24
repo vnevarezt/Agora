@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../domain/program_type.dart';
 import '../../domain/program_types.dart';
 import '../../models/hall.dart';
 import '../../models/notebook.dart';
 import '../../models/program_type_ids.dart';
+import '../../models/week_type.dart';
 import '../db/app_database.dart';
 import '../sync/sync_scribe.dart';
 import 'congregations_repository.dart';
@@ -97,6 +99,7 @@ class ProjectsRepository {
     required String name,
     required String congregationId,
     required List<WeekRef> weeks,
+    Set<String> monthlyTypes = const {},
   }) async {
     final congId = congregationId.isEmpty
         ? await _congregations.ensureDefault()
@@ -119,6 +122,7 @@ class ProjectsRepository {
           );
       await _scribe.enqueue(SyncEntity.project, projectId, hlc);
       await _insertPrograms(projectId, weeks, now, hlc);
+      await _insertMonthlyPrograms(projectId, weeks, monthlyTypes, now, hlc);
     });
     await _seedCatalogues(projectId, congId);
     return projectId;
@@ -163,6 +167,7 @@ class ProjectsRepository {
     required String name,
     required String congregationId,
     required List<WeekRef> weeks,
+    Set<String> monthlyTypes = const {},
   }) async {
     final congId = congregationId.isEmpty
         ? await _congregations.ensureDefault()
@@ -272,7 +277,10 @@ class ProjectsRepository {
           await _scribe.enqueue(SyncEntity.program, current.id, hlc);
         }
       }
+
+      await _diffMonthlyPrograms(id, weeks, monthlyTypes, now, hlc);
     });
+    await _seedCatalogues(id, congId);
   }
 
   /// Soft delete, cascading to the project's alive programs.
@@ -359,6 +367,143 @@ class ProjectsRepository {
     });
   }
 
+  /// Calendar months the picked weeks belong to, in order, as ISO first days.
+  ///
+  /// Keyed on the week's own Monday, not on where the week ends: a project
+  /// whose first week is 27 July carries July, however much of that week
+  /// falls in August. One stated rule beats a majority that nobody can
+  /// predict from the chips they ticked.
+  static List<String> monthsOf(List<WeekRef> weeks) {
+    final months = <String>[];
+    for (final week in weeks) {
+      if (week.start.length < 7) continue;
+      final month = '${week.start.substring(0, 7)}-01';
+      if (!months.contains(month)) months.add(month);
+    }
+    months.sort();
+    return months;
+  }
+
+  /// One program per monthly type per month the project covers.
+  ///
+  /// `date` is the ISO month rather than a printed label: the label is
+  /// language-dependent, and that is exactly why the weeks stopped joining on
+  /// theirs. The screen formats the month from [Programs.periodStart].
+  Future<void> _insertMonthlyPrograms(
+    String projectId,
+    List<WeekRef> weeks,
+    Set<String> monthlyTypes,
+    DateTime now,
+    String hlc,
+  ) async {
+    if (monthlyTypes.isEmpty) return;
+    var sortIndex = weeks.length;
+    for (final month in monthsOf(weeks)) {
+      for (final typeId in monthlyTypes) {
+        if (!programTypes.knows(typeId)) continue;
+        await _insertMonthly(projectId, typeId, month, sortIndex++, now, hlc);
+      }
+    }
+  }
+
+  Future<void> _insertMonthly(
+    String projectId,
+    String typeId,
+    String month,
+    int sortIndex,
+    DateTime now,
+    String hlc,
+  ) async {
+    final programId = const Uuid().v4();
+    final period = programTypes
+        .resolve(typeId)!
+        .periodOf(
+          ProgramContext(
+            programId: programId,
+            anchorDate: month,
+            weekType: WeekType.normal,
+            content: null,
+            startMinutes: 0,
+            durationMinutes: 0,
+            auxRoom: false,
+          ),
+        );
+    await _db
+        .into(_db.programs)
+        .insert(
+          ProgramsCompanion.insert(
+            id: programId,
+            projectId: projectId,
+            programTypeId: typeId,
+            date: month.substring(0, 7),
+            periodStart: Value(period == null ? null : _iso(period.start)),
+            periodEnd: Value(period == null ? null : _iso(period.end)),
+            sortIndex: Value(sortIndex),
+            createdAt: now,
+            updatedAt: now,
+            hlc: Value(hlc),
+          ),
+        );
+    await _scribe.enqueue(SyncEntity.program, programId, hlc);
+  }
+
+  /// Adds the monthly programs the project now wants and tombstones the ones
+  /// it no longer does, matching on (type, month) so an untouched month keeps
+  /// its program id — and with it every assignment hanging off that id.
+  Future<void> _diffMonthlyPrograms(
+    String projectId,
+    List<WeekRef> weeks,
+    Set<String> monthlyTypes,
+    DateTime now,
+    String hlc,
+  ) async {
+    final existing = [
+      for (final p in await (_db.select(
+        _db.programs,
+      )..where((t) => t.projectId.equals(projectId))).get())
+        if (p.deletedAt == null &&
+            !isWeeklyProgramType(p.programTypeId) &&
+            programTypes.knows(p.programTypeId))
+          p,
+    ];
+    final wanted = <(String, String)>{
+      for (final month in monthsOf(weeks))
+        for (final typeId in monthlyTypes)
+          if (programTypes.knows(typeId)) (typeId, month),
+    };
+
+    final kept = <String>[];
+    for (final program in existing) {
+      final month = program.periodStart;
+      if (month != null && wanted.contains((program.programTypeId, month))) {
+        kept.add('${program.programTypeId}|$month');
+        continue;
+      }
+      await (_db.update(
+        _db.programs,
+      )..where((t) => t.id.equals(program.id))).write(
+        ProgramsCompanion(
+          deletedAt: Value(now),
+          updatedAt: Value(now),
+          hlc: Value(hlc),
+        ),
+      );
+      await _scribe.enqueue(SyncEntity.program, program.id, hlc);
+    }
+
+    var sortIndex = weeks.length;
+    for (final month in monthsOf(weeks)) {
+      for (final typeId in monthlyTypes) {
+        if (!programTypes.knows(typeId)) continue;
+        if (kept.contains('$typeId|$month')) {
+          sortIndex++;
+          continue;
+        }
+        await _insertMonthly(projectId, typeId, month, sortIndex++, now, hlc);
+      }
+    }
+  }
+
   Future<void> _insertPrograms(
     String projectId,
     List<WeekRef> weeks,
@@ -400,3 +545,8 @@ class ProjectsRepository {
     await _scribe.enqueue(SyncEntity.program, programId, hlc);
   }
 }
+
+String _iso(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';

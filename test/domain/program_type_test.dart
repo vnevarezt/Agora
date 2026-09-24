@@ -5,6 +5,7 @@
 // down for a row the user cannot even see.
 
 import 'package:agora/domain/program_type.dart';
+import 'package:agora/i18n/strings.g.dart';
 import 'package:agora/models/hall.dart';
 import 'package:agora/models/program_row.dart';
 import 'package:agora/models/week_type.dart';
@@ -15,6 +16,9 @@ class _FakeType implements ProgramTypeDefinition {
   final String id;
 
   _FakeType(this.id);
+
+  @override
+  String label(Translations tr) => id;
 
   @override
   Cadence get cadence => Cadence.weekly;

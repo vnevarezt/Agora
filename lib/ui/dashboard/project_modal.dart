@@ -4,6 +4,8 @@ import '../theme/dimens.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/mwb_calendar.dart';
+import '../../domain/program_type.dart';
+import '../../domain/program_types.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/congregation.dart';
 import '../../models/notebook.dart';
@@ -62,6 +64,18 @@ class _ProjectModalState extends ConsumerState<ProjectModal> {
   /// editing a project after its congregation changed language matches the
   /// existing programs instead of replacing them (and their assignments).
   late List<WeekRef> _weeks = List.of(widget.original?.weeks ?? const []);
+
+  /// Monthly programs this project carries. Off for a new project: a
+  /// congregation that does not print a rota should not be given one, and
+  /// ticking it here is what enables the type and seeds its catalogue.
+  late final Set<String> _monthlyTypes = {...?widget.original?.monthlyTypes};
+
+  /// The monthly types this build knows. Read from the registry rather than
+  /// listed here, so adding a type adds it in one place, as it was meant to.
+  static final _monthlyOptions = [
+    for (final d in programTypes.all)
+      if (d.cadence == Cadence.monthly) d,
+  ];
 
   bool get _isNew => widget.original == null;
 
@@ -142,6 +156,7 @@ class _ProjectModalState extends ConsumerState<ProjectModal> {
         name: name,
         congregationId: _congregationId,
         weeks: _weeks,
+        monthlyTypes: _monthlyTypes,
       );
     } else {
       projectId = widget.original!.id;
@@ -150,6 +165,7 @@ class _ProjectModalState extends ConsumerState<ProjectModal> {
         name: name,
         congregationId: _congregationId,
         weeks: _weeks,
+        monthlyTypes: _monthlyTypes,
       );
     }
     // Fire-and-forget: snapshots the picked weeks' content onto the
@@ -313,6 +329,41 @@ class _ProjectModalState extends ConsumerState<ProjectModal> {
             ],
           ),
         ),
+        if (_monthlyOptions.isNotEmpty) ...[
+          const SizedBox(height: Space.s14),
+          LabeledField(
+            label: tr.programTypes.include,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr.programTypes.includeDesc,
+                  style: TextStyle(
+                    fontSize: AppText.small,
+                    color: context.tokens.textMute,
+                  ),
+                ),
+                const SizedBox(height: Space.s10),
+                Wrap(
+                  spacing: Space.s6,
+                  runSpacing: Space.s6,
+                  children: [
+                    for (final definition in _monthlyOptions)
+                      _WeekToggle(
+                        label: definition.label(tr),
+                        active: _monthlyTypes.contains(definition.id),
+                        onTap: () => setState(
+                          () => _monthlyTypes.contains(definition.id)
+                              ? _monthlyTypes.remove(definition.id)
+                              : _monthlyTypes.add(definition.id),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: Space.s14),
         LabeledField(
           label: tr.projectModal.projectName,

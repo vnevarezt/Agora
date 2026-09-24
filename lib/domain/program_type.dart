@@ -386,6 +386,11 @@ abstract interface class ProgramTypeDefinition {
   /// Stable, stored in `programs.programTypeId`. See `ProgramTypeIds`.
   String get id;
 
+  /// What to call this program where a person has to choose one. Resolved
+  /// rather than stored, so it follows the interface language — the same
+  /// reason a seeded post's name stays null until somebody renames it.
+  String label(Translations tr);
+
   Cadence get cadence;
 
   /// The days this emission covers, for `programs.periodStart`/`periodEnd`,

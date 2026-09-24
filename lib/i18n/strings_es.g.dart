@@ -20,20 +20,21 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	Translations({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.es,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ) {
-		$meta.setFlatMapFunction(_flatMapFunction);
+		_meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <es>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	/// Access flat map
-	dynamic operator[](String key) => $meta.getTranslation(key);
+	dynamic operator[](String key) => _meta.getTranslation(key);
 
 	late final Translations _root = this; // ignore: unused_field
 
@@ -74,6 +75,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$relativeTime$es relativeTime = Translations$relativeTime$es.internal(_root);
 	late final Translations$program$es program = Translations$program$es.internal(_root);
 	late final Translations$rota$es rota = Translations$rota$es.internal(_root);
+	late final Translations$programTypes$es programTypes = Translations$programTypes$es.internal(_root);
 	late final Translations$positions$es positions = Translations$positions$es.internal(_root);
 	late final Translations$groups$es groups = Translations$groups$es.internal(_root);
 }
@@ -1781,6 +1783,27 @@ class Translations$rota$es {
 	String revision({required Object n}) => 'REV. ${n}';
 }
 
+// Path: programTypes
+class Translations$programTypes$es {
+	Translations$programTypes$es.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// es: 'Reunión de entre semana'
+	String get mwbS140 => 'Reunión de entre semana';
+
+	/// es: 'Acomodadores y audio y video'
+	String get attendantsAv => 'Acomodadores y audio y video';
+
+	/// es: 'Programas del proyecto'
+	String get include => 'Programas del proyecto';
+
+	/// es: 'Además de las semanas, este proyecto puede llevar los programas del mes.'
+	String get includeDesc => 'Además de las semanas, este proyecto puede llevar los programas del mes.';
+}
+
 // Path: positions
 class Translations$positions$es {
 	Translations$positions$es.internal(this._root);
@@ -2961,6 +2984,10 @@ extension on Translations {
 			'rota.daySunday' => 'DOM',
 			'rota.dayColumn' => 'DÍA',
 			'rota.revision' => ({required Object n}) => 'REV. ${n}',
+			'programTypes.mwbS140' => 'Reunión de entre semana',
+			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
+			'programTypes.include' => 'Programas del proyecto',
+			'programTypes.includeDesc' => 'Además de las semanas, este proyecto puede llevar los programas del mes.',
 			'positions.deptMidweek' => 'Reunión de entre semana',
 			'positions.chairman' => 'Presidente',
 			'positions.part' => 'Parte del programa',

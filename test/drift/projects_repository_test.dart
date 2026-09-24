@@ -368,6 +368,7 @@ void main() {
           (start: '2026-08-03', label: '3-9 DE AGOSTO'),
           (start: '2026-08-10', label: '10-16 DE AGOSTO'),
         ],
+        monthlyTypes: const {ProgramTypeIds.attendantsAv},
       );
 
       final after = await programsOf(projectId);
@@ -378,23 +379,27 @@ void main() {
       );
     });
 
-    test('removing every week still leaves the rota', () async {
+    test('a rota whose month left the project goes with it', () async {
       final cong = await congs().create(name: 'Norte', number: '101');
       final projectId = await projects().create(
         name: 'Agosto 2026',
         congregationId: cong.id,
         weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
       );
-      final rotaId = await addRota(projectId);
+      await addRota(projectId);
 
+      // A rota is the rota OF a month, and the months are the ones the
+      // project's weeks fall in. With no weeks there is no month to print,
+      // so there is nothing for the rota to be about.
       await projects().update(
         projectId,
         name: 'Agosto 2026',
         congregationId: cong.id,
         weeks: const [],
+        monthlyTypes: const {ProgramTypeIds.attendantsAv},
       );
 
-      expect((await programsOf(projectId)).map((p) => p.id), [rotaId]);
+      expect(await programsOf(projectId), isEmpty);
     });
 
     test(
@@ -428,5 +433,164 @@ void main() {
         );
       },
     );
+  });
+
+  group('the month\'s programs', () {
+    const rota = ProgramTypeIds.attendantsAv;
+
+    Future<List<ProgramRecord>> rotasOf(String projectId) async =>
+        (await (db.select(
+              db.programs,
+            )..where((t) => t.projectId.equals(projectId))).get())
+            .where((p) => p.deletedAt == null && p.programTypeId == rota)
+            .toList();
+
+    test('ticking the rota adds one program per month it covers', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [
+          (start: '2026-08-03', label: '3-9 DE AGOSTO'),
+          (start: '2026-08-10', label: '10-16 DE AGOSTO'),
+        ],
+        monthlyTypes: const {rota},
+      );
+
+      final rotas = await rotasOf(projectId);
+      expect(rotas, hasLength(1));
+      expect(rotas.single.periodStart, '2026-08-01');
+      expect(rotas.single.periodEnd, '2026-08-31');
+      // The label is the ISO month, not a printed one: a printed month is
+      // language-dependent, which is why the weeks stopped joining on theirs.
+      expect(rotas.single.date, '2026-08');
+      expect(rotas.single.weekStart, isNull);
+      // After the weeks, so the project reads in the order it prints.
+      expect(rotas.single.sortIndex, 2);
+    });
+
+    test('a project across two months gets two of them', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Julio y agosto',
+        congregationId: cong.id,
+        weeks: [
+          // The week's own Monday decides, so this one is July however much
+          // of it falls in August.
+          (start: '2026-07-27', label: '27 DE JULIO - 2 DE AGOSTO'),
+          (start: '2026-08-03', label: '3-9 DE AGOSTO'),
+        ],
+        monthlyTypes: const {rota},
+      );
+
+      expect((await rotasOf(projectId)).map((p) => p.periodStart), [
+        '2026-07-01',
+        '2026-08-01',
+      ]);
+    });
+
+    test('weeks with no identity yield no month', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Sin fechas',
+        congregationId: cong.id,
+        weeks: [(start: '', label: '3-9 DE AGOSTO')],
+        monthlyTypes: const {rota},
+      );
+
+      // A month nobody can name is not a month to print: better no rota than
+      // one anchored on a guess.
+      expect(await rotasOf(projectId), isEmpty);
+    });
+
+    test('ticking it seeds its catalogue, and only then', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final repo = container.read(positionsRepositoryProvider);
+      await projects().create(
+        name: 'Sin rota',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+      );
+      expect(await repo.byType(cong.id, rota), isEmpty);
+
+      await projects().create(
+        name: 'Con rota',
+        congregationId: cong.id,
+        weeks: [(start: '2026-09-07', label: '7-13 DE SEPTIEMBRE')],
+        monthlyTypes: const {rota},
+      );
+
+      expect(await repo.byType(cong.id, rota), isNotEmpty);
+    });
+
+    test('an untouched month keeps its program id across an edit', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+        monthlyTypes: const {rota},
+      );
+      final before = (await rotasOf(projectId)).single;
+
+      await projects().update(
+        projectId,
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [
+          (start: '2026-08-03', label: '3-9 DE AGOSTO'),
+          (start: '2026-08-10', label: '10-16 DE AGOSTO'),
+        ],
+        monthlyTypes: const {rota},
+      );
+
+      // Assignments hang off the program id, so a month that is still there
+      // must not be recreated.
+      expect((await rotasOf(projectId)).single.id, before.id);
+    });
+
+    test('unticking it tombstones the program', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+        monthlyTypes: const {rota},
+      );
+
+      await projects().update(
+        projectId,
+        name: 'Agosto 2026',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+      );
+
+      expect(await rotasOf(projectId), isEmpty);
+    });
+
+    test('dropping the last week of a month drops that month', () async {
+      final cong = await congs().create(name: 'Norte', number: '101');
+      final projectId = await projects().create(
+        name: 'Julio y agosto',
+        congregationId: cong.id,
+        weeks: [
+          (start: '2026-07-27', label: '27 DE JULIO - 2 DE AGOSTO'),
+          (start: '2026-08-03', label: '3-9 DE AGOSTO'),
+        ],
+        monthlyTypes: const {rota},
+      );
+
+      await projects().update(
+        projectId,
+        name: 'Agosto',
+        congregationId: cong.id,
+        weeks: [(start: '2026-08-03', label: '3-9 DE AGOSTO')],
+        monthlyTypes: const {rota},
+      );
+
+      expect((await rotasOf(projectId)).map((p) => p.periodStart), [
+        '2026-08-01',
+      ]);
+    });
   });
 }
