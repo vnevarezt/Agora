@@ -13,9 +13,11 @@ import '../models/person.dart';
 import '../models/position.dart';
 import '../models/week.dart';
 import 'dashboard_provider.dart';
+import 'editor_session.dart';
 import 'people_provider.dart';
 import 'positions_provider.dart';
 import 'program_reconciler.dart';
+import 'rota_form.dart';
 
 /// Every alive assignment on the device.
 final _everyAssignmentProvider = StreamProvider<List<AssignmentRecord>>(
@@ -79,6 +81,21 @@ final clashesProvider = Provider.family<List<MeetingClash>, String>(
   (ref, congregationId) =>
       clashesAmong(ref.watch(congregationAssignmentsProvider(congregationId))),
 );
+
+/// The clashes the open rota is part of: each has at least one row in it.
+///
+/// The other side of a clash can be any program of the congregation, in any
+/// project, so this is the congregation's list narrowed rather than one
+/// computed from the rota's rows alone.
+final rotaClashesProvider = Provider<List<MeetingClash>>((ref) {
+  final program = ref.watch(editorRotaProvider);
+  if (program == null) return const [];
+  final congregationId = ref.watch(editorCongregationIdProvider);
+  return [
+    for (final clash in ref.watch(clashesProvider(congregationId)))
+      if (clash.posts.any((post) => post.programId == program.id)) clash,
+  ];
+});
 
 /// One program's assignment rows, each resolved to the meeting and post its
 /// slot belongs to.

@@ -18,11 +18,14 @@ import 'package:agora/domain/program_types.dart';
 import 'package:agora/models/congregation_settings.dart';
 import 'package:agora/models/hall.dart';
 import 'package:agora/models/program_type_ids.dart';
+import 'package:agora/models/week_type.dart';
 import 'package:agora/models/week.dart';
 import 'package:agora/state/clash_provider.dart';
 import 'package:agora/state/dashboard_provider.dart';
 import 'package:agora/state/db_provider.dart';
+import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/program_reconciler.dart';
+import 'package:agora/state/rota_form.dart';
 
 /// Friday midweek, Sunday weekend.
 const _settings = CongregationSettings(midweekDay: 4, weekendDay: 6);
@@ -231,5 +234,53 @@ void main() {
         );
 
     expect(await settled(), isEmpty);
+  });
+
+  test('the open rota is shown only the clashes it is part of', () {
+    MeetingClash clashOf(String meetingKey, List<String> programIds) =>
+        MeetingClash(
+          meetingKey: meetingKey,
+          displayName: 'Bruno C.',
+          posts: [
+            for (final programId in programIds)
+              MeetingAssignment(
+                programId: programId,
+                meetingKey: meetingKey,
+                positionKey: positionMicrophone2,
+                slotKey: rotaSlotKey(meetingKey, positionMicrophone2),
+                hall: Hall.main,
+                displayName: 'Bruno C.',
+              ),
+          ],
+        );
+    final ours = clashOf(_friday, ['week', 'rota-august']);
+    // Between two other programs of the congregation: real, and not this
+    // sheet's to fix.
+    final theirs = clashOf(_sunday, ['week', 'rota-september']);
+
+    final scoped = ProviderContainer(
+      overrides: [
+        editorRotaProvider.overrideWithValue(
+          ProgramRecord(
+            id: 'rota-august',
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+            projectId: 'proj',
+            programTypeId: ProgramTypeIds.attendantsAv,
+            revision: 0,
+            weekType: WeekType.normal,
+            date: '2026-08',
+            sortIndex: 0,
+            label: '',
+            titleOverridesJson: '{}',
+          ),
+        ),
+        editorCongregationIdProvider.overrideWithValue('c1'),
+        clashesProvider.overrideWith((ref, id) => [ours, theirs]),
+      ],
+    );
+    addTearDown(scoped.dispose);
+
+    expect(scoped.read(rotaClashesProvider), [ours]);
   });
 }
