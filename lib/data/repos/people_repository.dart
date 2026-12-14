@@ -1,3 +1,4 @@
+import '../../domain/autofill/eligibility.dart';
 import '../../models/group.dart';
 import '../../models/person.dart';
 import '../db/app_database.dart';
@@ -15,6 +16,28 @@ class PeopleRepository {
   final SyncScribe _scribe;
 
   Stream<List<Person>> watchAll() => _db.peopleDao.watchAll();
+
+  /// Everybody's time away, reactive.
+  ///
+  /// **Nothing in the app writes this table yet.** It is declared, migrated,
+  /// indexed, synced and backed up, and its own doc comment has claimed since
+  /// phase 2 that the picker excludes people absent on the program date — which
+  /// never happened. The autofill engine is its first reader, so a period that
+  /// arrives from a peer or from a restored backup now keeps somebody out of a
+  /// meeting. A congregation still has no screen to record one.
+  Stream<List<AbsencePeriod>> watchAbsences() =>
+      (_db.select(
+        _db.personAbsences,
+      )..where((t) => t.deletedAt.isNull())).watch().map(
+        (rows) => [
+          for (final row in rows)
+            AbsencePeriod(
+              personId: row.personId,
+              startDate: row.startDate,
+              endDate: row.endDate,
+            ),
+        ],
+      );
 
   Future<List<Person>> all() => _db.peopleDao.all();
 
