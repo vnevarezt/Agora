@@ -132,6 +132,37 @@ Repeat §3.4 with:
     waiting for an animation that no longer runs. The PDF preview's loader
     should still turn — it is the state, not decoration.
 
+### 3.7 The month's rota
+
+Open a project that holds an attendants and audio/video rota, with the month
+partly filled and at least one person down for two posts at one meeting — a
+rota post plus the chairman of the S-140 that week is the case the clash check
+exists for.
+
+21. **Move from the top of the rota.** *Expect:* "¿Lo reparte Agora?", its
+    description, then the "Repartir el mes" button, in that order and before
+    the first meeting. Rotor → Headings finds each meeting's day.
+22. **Open the proposal.** *Expect:* the title is a **heading**, then the
+    count of names and the spread, then — if there are any — the posts nobody
+    can take, each read as post and meeting. Close, Cancel and the accept
+    button are each named. **Nothing is trapped:** Cancel, Close and, on a
+    desktop, Escape all return you to the card.
+23. **Open it on a month that is already full.** *Expect:* the message says
+    there is nothing to fill, and the accept button **says it is dimmed**
+    rather than reading as an ordinary button that does nothing.
+24. **Accept a proposal.** *Expect:* "Se escribieron N nombres." is read
+    without you moving to it, and the cells it filled now read their names.
+25. **Reach the flagged cell.** *Expect:* the name is read, and **the very
+    next element** is "… ya tiene otro puesto en esta reunión." The amber
+    border is not announced and must not be needed: if the line is skipped or
+    read before the cell, 1.3.1 and 1.4.1 are failing here.
+26. **Export the rota.** *Expect:* before anything is saved, a "Doble puesto"
+    dialog with a heading, the meeting and the line for each clash, then
+    "Exportar así" and "Cancelar". Cancel exports nothing and puts you back on
+    the export button.
+27. **Repeat 22 and 26 with text at 200%.** *Expect:* the two footer buttons
+    stay readable and reachable on a desktop window, where they share one row.
+
 ## 4. The record
 
 Fill this in and keep it. A dated result with a name on it is what turns
@@ -153,14 +184,15 @@ Fill this in and keep it. A dated result with a name on it is what turns
 | 3.4 | 10–15 the work | | |
 | 3.5 | 16–18 settings | | |
 | 3.6 | 19–20 stress | | |
+| 3.7 | 21–27 the rota | | |
 
 ### What each step settles
 
 | Criterion | Settled by |
 |---|---|
-| 1.3.2 Meaningful Sequence | steps 2, 6, 12 |
+| 1.3.2 Meaningful Sequence | steps 2, 6, 12, 21, 25 |
 | 1.3.3 Sensory Characteristics | the whole walk — anything read as "the button on the right" |
-| 2.1.2 No Keyboard Trap | step 13, and any modal |
+| 2.1.2 No Keyboard Trap | steps 13, 22, 26, and any modal |
 | 2.4.3 Focus Order | steps 3, 5, 12 |
 | 2.4.11 Focus Not Obscured | step 12 on a scrolled screen with a fixed bar |
 | 1.4.10 Reflow (web) | step 8 |
