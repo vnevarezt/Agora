@@ -144,4 +144,91 @@ void main() {
       (_sunday, 'Zoe'),
     ]);
   });
+
+  group('the cell a clash flags', () {
+    final clash = clashesAmong([
+      _at(_sunday, 'microphone-2', 'Bruno C.', programId: 'rota'),
+      _at(_sunday, 'weekend-chairman', 'Bruno C.', programId: 'weekend'),
+    ]).single;
+
+    test('is each of its rows, in its own program', () {
+      expect(
+        clash.covers(
+          programId: 'rota',
+          slotKey: '$_sunday|microphone-2',
+          displayName: 'Bruno C.',
+        ),
+        isTrue,
+      );
+      expect(
+        clash.covers(
+          programId: 'weekend',
+          slotKey: '$_sunday|weekend-chairman',
+          displayName: 'Bruno C.',
+        ),
+        isTrue,
+      );
+    });
+
+    test('ignores case and stray spaces, as the rule does', () {
+      expect(
+        clash.covers(
+          programId: 'rota',
+          slotKey: '$_sunday|microphone-2',
+          displayName: ' bruno c. ',
+        ),
+        isTrue,
+      );
+    });
+
+    test('is not the other names sharing the slot', () {
+      // Microphone 2 can hold more than one name; only his is flagged.
+      expect(
+        clash.covers(
+          programId: 'rota',
+          slotKey: '$_sunday|microphone-2',
+          displayName: 'Fabián G.',
+        ),
+        isFalse,
+      );
+    });
+
+    test('is not the same slot key in another program', () {
+      expect(
+        clash.covers(
+          programId: 'weekend',
+          slotKey: '$_sunday|microphone-2',
+          displayName: 'Bruno C.',
+        ),
+        isFalse,
+      );
+    });
+
+    test('never an empty cell', () {
+      expect(
+        clash.covers(
+          programId: 'rota',
+          slotKey: '$_sunday|microphone-2',
+          displayName: '  ',
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  test('a clash joined by id flags each spelling where it is written', () {
+    final clash = clashesAmong([
+      _at(_sunday, 'microphone-2', 'Bruno C.', personId: 'p1'),
+      _at(_sunday, 'platform', 'Bruno Castro', personId: 'p1'),
+    ]).single;
+
+    expect(
+      clash.covers(
+        programId: 'pg1',
+        slotKey: '$_sunday|platform',
+        displayName: 'Bruno Castro',
+      ),
+      isTrue,
+    );
+  });
 }

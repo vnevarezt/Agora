@@ -77,6 +77,27 @@ class MeetingClash {
     required this.displayName,
     required this.posts,
   });
+
+  /// Whether the name [displayName] written in [slotKey] of [programId] is one
+  /// of this clash's rows, which is how a cell knows to flag itself.
+  ///
+  /// By the row's own spelling and not by [MeetingClash.displayName]: a clash
+  /// found through the directory id can join two spellings of one person, and
+  /// each cell holds its own.
+  bool covers({
+    required String programId,
+    required String slotKey,
+    required String displayName,
+  }) {
+    final name = displayName.trim().toLowerCase();
+    if (name.isEmpty) return false;
+    return posts.any(
+      (post) =>
+          post.programId == programId &&
+          post.slotKey == slotKey &&
+          post.displayName.trim().toLowerCase() == name,
+    );
+  }
 }
 
 /// Every clash among [assignments], in meeting order and then by name.
