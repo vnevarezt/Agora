@@ -21,7 +21,18 @@ Future<void> runExport(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final tr = context.t;
-  if (!await confirmClashFreeExport(context, ref) || !context.mounted) return;
+  final bool go;
+  try {
+    go = await confirmClashFreeExport(context, ref);
+  } catch (e) {
+    showAppSnack(
+      messenger,
+      message: tr.export.error(error: e),
+      kind: AppSnackKind.failure,
+    );
+    return;
+  }
+  if (!go || !context.mounted) return;
   ref.read(exportBusyProvider.notifier).set(true);
   try {
     final outcome = await ref

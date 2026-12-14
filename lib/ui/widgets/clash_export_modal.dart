@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/autofill/clash.dart';
-import '../../domain/program_type.dart';
 import '../../domain/rota_labels.dart';
 import '../../i18n/strings.g.dart';
 import '../../state/clash_provider.dart';
-import '../../state/preview_provider.dart';
-import '../../state/rota_form.dart';
 import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
 import '../theme/tokens.dart';
@@ -16,13 +13,22 @@ import 'modal_shell.dart';
 
 /// Whether the export about to run may go ahead.
 ///
-/// A rota with a clash is asked about first and every other export passes: the
-/// spec wants the warning before the printer, not after, and the flagged cells
-/// are on a screen the person may not be looking at when they press export.
+/// Any sheet that would print a clash is asked about first — the rota or the
+/// weeks on the page. The spec wants the warning before the printer, not
+/// after, and the flagged cells are on a screen the person may not be looking
+/// at when they press export.
 Future<bool> confirmClashFreeExport(BuildContext context, WidgetRef ref) async {
-  if (ref.read(rotaSheetProvider) == null) return true;
-  final clashes = ref.read(rotaClashesProvider);
+  // Listened for the length of the wait: a provider nobody listens to is
+  // paused, and the streams it waits on with it, so the read never completes.
+  final subscription = ref.listenManual(exportClashesProvider, (_, _) {});
+  final List<MeetingClash> clashes;
+  try {
+    clashes = await ref.read(exportClashesProvider.future);
+  } finally {
+    subscription.close();
+  }
   if (clashes.isEmpty) return true;
+  if (!context.mounted) return false;
   final go = await showAppModal<bool>(
     context,
     builder: (ctx, sheet, close) =>
@@ -32,7 +38,7 @@ Future<bool> confirmClashFreeExport(BuildContext context, WidgetRef ref) async {
 }
 
 /// The clashes a sheet would print, each under the meeting it happens at.
-class ClashExportModal extends ConsumerWidget {
+class ClashExportModal extends StatelessWidget {
   const ClashExportModal({
     super.key,
     required this.sheet,
@@ -45,10 +51,9 @@ class ClashExportModal extends ConsumerWidget {
   final List<MeetingClash> clashes;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tr = context.t;
     final t = context.tokens;
-    final meetings = ref.watch(rotaLayoutProvider)?.meetings ?? const [];
 
     return ModalShell(
       sheet: sheet,
@@ -67,7 +72,7 @@ class ClashExportModal extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _meetingLabel(tr, meetings, clash.meetingKey),
+                    meetingKeyLabel(tr, clash.meetingKey),
                     style: TextStyle(
                       fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
@@ -85,16 +90,5 @@ class ClashExportModal extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  String _meetingLabel(
-    Translations tr,
-    List<RotaMeeting> meetings,
-    String meetingKey,
-  ) {
-    for (final meeting in meetings) {
-      if (meeting.key == meetingKey) return rotaMeetingLabel(tr, meeting);
-    }
-    return meetingKey;
   }
 }

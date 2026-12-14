@@ -48,6 +48,13 @@ String rotaDayLabel(Translations tr, DateTime date) => switch (date.weekday) {
 String rotaMeetingLabel(Translations tr, RotaMeeting meeting) =>
     '${rotaDayLabel(tr, meeting.date)} ${meeting.date.day}';
 
+/// [rotaMeetingLabel] from a bare meeting key, for a meeting known only by
+/// the key a clash carries. The key itself when its date cannot be read.
+String meetingKeyLabel(Translations tr, String meetingKey) {
+  final date = DateTime.tryParse(meetingKey.split('|').first);
+  return date == null ? meetingKey : '${rotaDayLabel(tr, date)} ${date.day}';
+}
+
 /// The month a rota covers, as its header prints it ("AGOSTO 2026"), from the
 /// ISO first day stored on the program. Empty when the date is unusable — a
 /// header saying nothing beats one naming the wrong month.

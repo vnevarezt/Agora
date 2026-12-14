@@ -1,4 +1,4 @@
-// A rota with a clash is not exported silently.
+// A sheet with a clash is not exported silently, rota or weeks.
 //
 // The spec's line: in an app whose product is the PDF, the warning belongs
 // before the printer. The flagged cell is on a screen the person may not be
@@ -6,50 +6,22 @@
 
 import 'package:agora/domain/attendants_av_type.dart';
 import 'package:agora/domain/autofill/clash.dart';
-import 'package:agora/domain/meeting_calendar.dart';
-import 'package:agora/domain/program_type.dart';
 import 'package:agora/i18n/strings.g.dart';
 import 'package:agora/models/hall.dart';
-import 'package:agora/models/program_row.dart';
-import 'package:agora/models/week_type.dart';
 import 'package:agora/state/clash_provider.dart';
+import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/preview_provider.dart';
-import 'package:agora/state/rota_form.dart';
 import 'package:agora/ui/theme/app_theme.dart';
 import 'package:agora/ui/theme/tokens.dart';
 import 'package:agora/ui/widgets/app_button.dart';
 import 'package:agora/ui/widgets/clash_export_modal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// Override is not on flutter_riverpod's main entrypoint.
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _friday = '2026-08-07|midweek';
-
-final _layout =
-    const AttendantsAvType().buildLayout(
-          ProgramContext(
-            programId: 'pg1',
-            anchorDate: '2026-08-01',
-            weekType: WeekType.normal,
-            content: null,
-            startMinutes: 0,
-            durationMinutes: 0,
-            auxRoom: false,
-            meetings: [
-              MeetingOccurrence(DateTime.utc(2026, 8, 7), MeetingKind.midweek),
-            ],
-            positions: const [],
-          ),
-        )
-        as RotaLayout;
-
-final RotaSheet _sheet = (
-  entry: (layout: _layout, assignments: Assignments.empty),
-  congregation: 'Valle Verde',
-  period: 'AGOSTO 2026',
-  schedule: '',
-  revision: 0,
-);
 
 final _clash = MeetingClash(
   meetingKey: _friday,
@@ -78,8 +50,8 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    required RotaSheet? sheet,
-    List<MeetingClash> clashes = const [],
+    Future<List<MeetingClash>> Function()? clashes,
+    List<Override>? overrides,
   }) async {
     answer = null;
     tester.view.physicalSize = const Size(900, 1200);
@@ -89,11 +61,13 @@ void main() {
     await tester.pumpWidget(
       TranslationProvider(
         child: ProviderScope(
-          overrides: [
-            rotaSheetProvider.overrideWithValue(sheet),
-            rotaClashesProvider.overrideWithValue(clashes),
-            rotaLayoutProvider.overrideWithValue(_layout),
-          ],
+          overrides:
+              overrides ??
+              [
+                exportClashesProvider.overrideWith(
+                  (ref) => (clashes ?? () async => const <MeetingClash>[])(),
+                ),
+              ],
           child: MaterialApp(
             theme: buildAppTheme(pizarra.light, Brightness.light),
             home: Scaffold(
@@ -113,24 +87,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the weeks export without asking', (tester) async {
-    await pump(tester, sheet: null, clashes: [_clash]);
+  testWidgets('a sheet with no clash exports without asking', (tester) async {
+    await pump(tester);
 
     expect(find.text(es.rota.clashTitle), findsNothing);
     expect(answer, isTrue);
   });
 
-  testWidgets('a rota with no clash exports without asking', (tester) async {
-    await pump(tester, sheet: _sheet);
-
-    expect(find.text(es.rota.clashTitle), findsNothing);
-    expect(answer, isTrue);
-  });
-
-  testWidgets('a rota with a clash names it, under its meeting', (
+  testWidgets('a sheet with a clash names it, under its meeting', (
     tester,
   ) async {
-    await pump(tester, sheet: _sheet, clashes: [_clash]);
+    await pump(tester, clashes: () async => [_clash]);
 
     expect(find.text(es.rota.clashTitle), findsOneWidget);
     expect(find.text(es.rota.clashExportDesc), findsOneWidget);
@@ -139,8 +106,26 @@ void main() {
     expect(answer, isNull);
   });
 
+  testWidgets('it waits for the rows rather than answering "none" early', (
+    tester,
+  ) async {
+    // The rows arrive after the tap, as on a cold start.
+    await pump(
+      tester,
+      clashes: () =>
+          Future.delayed(const Duration(milliseconds: 300), () => [_clash]),
+    );
+    expect(answer, isNull);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text(es.rota.clashTitle), findsOneWidget);
+    expect(answer, isNull);
+  });
+
   testWidgets('it exports anyway only when told to', (tester) async {
-    await pump(tester, sheet: _sheet, clashes: [_clash]);
+    await pump(tester, clashes: () async => [_clash]);
 
     await tester.tap(find.widgetWithText(AppButton, es.rota.clashExportAnyway));
     await tester.pumpAndSettle();
@@ -149,11 +134,37 @@ void main() {
   });
 
   testWidgets('cancelling stops the export', (tester) async {
-    await pump(tester, sheet: _sheet, clashes: [_clash]);
+    await pump(tester, clashes: () async => [_clash]);
 
     await tester.tap(find.widgetWithText(AppButton, es.common.cancel));
     await tester.pumpAndSettle();
 
     expect(answer, isFalse);
+  });
+
+  testWidgets('it keeps the check alive while it waits for the rows', (
+    tester,
+  ) async {
+    // The real chain down to a stream: nothing else in this tree listens to
+    // it, and a paused stream never delivers.
+    final rows = StreamProvider<List<MeetingClash>>(
+      (ref) => Stream.fromFuture(
+        Future.delayed(const Duration(milliseconds: 100), () => [_clash]),
+      ),
+    );
+    await pump(
+      tester,
+      overrides: [
+        sheetProgramIdsProvider.overrideWithValue({'pg1'}),
+        editorCongregationIdProvider.overrideWithValue('c1'),
+        settledClashesProvider.overrideWith(
+          (ref, id) => ref.watch(rows.future),
+        ),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
+
+    expect(find.text(es.rota.clashTitle), findsOneWidget);
   });
 }
