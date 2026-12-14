@@ -1844,8 +1844,17 @@ class Translations$rota$es {
 	/// es: 'Se escribieron {n} nombres.'
 	String autofillDone({required Object n}) => 'Se escribieron ${n} nombres.';
 
+	/// es: 'Doble puesto'
+	String get clashTitle => 'Doble puesto';
+
 	/// es: '{name} ya tiene otro puesto en esta reunión.'
 	String clash({required Object name}) => '${name} ya tiene otro puesto en esta reunión.';
+
+	/// es: 'Hay personas con dos puestos en una misma reunión. Corrígelo antes de imprimir o exporta la hoja tal como está.'
+	String get clashExportDesc => 'Hay personas con dos puestos en una misma reunión. Corrígelo antes de imprimir o exporta la hoja tal como está.';
+
+	/// es: 'Exportar así'
+	String get clashExportAnyway => 'Exportar así';
 }
 
 // Path: programTypes
@@ -3070,7 +3079,10 @@ extension on Translations {
 			'rota.proposalUnfilledHint' => 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.',
 			'rota.proposalAccept' => 'Aceptar y escribir',
 			'rota.autofillDone' => ({required Object n}) => 'Se escribieron ${n} nombres.',
+			'rota.clashTitle' => 'Doble puesto',
 			'rota.clash' => ({required Object name}) => '${name} ya tiene otro puesto en esta reunión.',
+			'rota.clashExportDesc' => 'Hay personas con dos puestos en una misma reunión. Corrígelo antes de imprimir o exporta la hoja tal como está.',
+			'rota.clashExportAnyway' => 'Exportar así',
 			'programTypes.mwbS140' => 'Reunión de entre semana',
 			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
 			'programTypes.include' => 'Programas del proyecto',

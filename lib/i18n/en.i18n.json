@@ -666,7 +666,10 @@
     "proposalUnfilledHint": "These stay empty. Fill them by hand, or enable somebody else for the post.",
     "proposalAccept": "Accept and write",
     "autofillDone": "{n} names written.",
-    "clash": "{name} already has another post at this meeting."
+    "clashTitle": "Two posts",
+    "clash": "{name} already has another post at this meeting.",
+    "clashExportDesc": "Some people are down for two posts at one meeting. Fix it before printing, or export the sheet as it is.",
+    "clashExportAnyway": "Export anyway"
   },
   "programTypes": {
     "mwbS140": "Midweek meeting",

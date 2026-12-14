@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app_snack_bar.dart';
+import 'clash_export_modal.dart';
 import '../../data/files/file_saver.dart';
 import '../../i18n/strings.g.dart';
 import '../../state/preview_provider.dart';
@@ -20,6 +21,7 @@ Future<void> runExport(
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final tr = context.t;
+  if (!await confirmClashFreeExport(context, ref) || !context.mounted) return;
   ref.read(exportBusyProvider.notifier).set(true);
   try {
     final outcome = await ref

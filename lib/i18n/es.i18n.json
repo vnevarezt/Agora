@@ -666,7 +666,10 @@
     "proposalUnfilledHint": "Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.",
     "proposalAccept": "Aceptar y escribir",
     "autofillDone": "Se escribieron {n} nombres.",
-    "clash": "{name} ya tiene otro puesto en esta reunión."
+    "clashTitle": "Doble puesto",
+    "clash": "{name} ya tiene otro puesto en esta reunión.",
+    "clashExportDesc": "Hay personas con dos puestos en una misma reunión. Corrígelo antes de imprimir o exporta la hoja tal como está.",
+    "clashExportAnyway": "Exportar así"
   },
   "programTypes": {
     "mwbS140": "Reunión de entre semana",
