@@ -24,6 +24,7 @@ import 'package:agora/state/clash_provider.dart';
 import 'package:agora/state/dashboard_provider.dart';
 import 'package:agora/state/db_provider.dart';
 import 'package:agora/state/editor_session.dart';
+import 'package:agora/state/preview_provider.dart';
 import 'package:agora/state/program_reconciler.dart';
 import 'package:agora/state/rota_form.dart';
 
@@ -45,6 +46,23 @@ Week _week() => Week(
     ),
   ],
 );
+
+MeetingClash _clashOf(String meetingKey, List<String> programIds) =>
+    MeetingClash(
+      meetingKey: meetingKey,
+      displayName: 'Bruno C.',
+      posts: [
+        for (final programId in programIds)
+          MeetingAssignment(
+            programId: programId,
+            meetingKey: meetingKey,
+            positionKey: positionMicrophone2,
+            slotKey: rotaSlotKey(meetingKey, positionMicrophone2),
+            hall: Hall.main,
+            displayName: 'Bruno C.',
+          ),
+      ],
+    );
 
 void main() {
   late AppDatabase db;
@@ -237,26 +255,10 @@ void main() {
   });
 
   test('the open rota is shown only the clashes it is part of', () {
-    MeetingClash clashOf(String meetingKey, List<String> programIds) =>
-        MeetingClash(
-          meetingKey: meetingKey,
-          displayName: 'Bruno C.',
-          posts: [
-            for (final programId in programIds)
-              MeetingAssignment(
-                programId: programId,
-                meetingKey: meetingKey,
-                positionKey: positionMicrophone2,
-                slotKey: rotaSlotKey(meetingKey, positionMicrophone2),
-                hall: Hall.main,
-                displayName: 'Bruno C.',
-              ),
-          ],
-        );
-    final ours = clashOf(_friday, ['week', 'rota-august']);
+    final ours = _clashOf(_friday, ['week', 'rota-august']);
     // Between two other programs of the congregation: real, and not this
     // sheet's to fix.
-    final theirs = clashOf(_sunday, ['week', 'rota-september']);
+    final theirs = _clashOf(_sunday, ['week', 'rota-september']);
 
     final scoped = ProviderContainer(
       overrides: [
@@ -282,5 +284,51 @@ void main() {
     addTearDown(scoped.dispose);
 
     expect(scoped.read(rotaClashesProvider), [ours]);
+  });
+
+  test('a gate asked on a cold start still sees the clash', () async {
+    final week = await weekProgram();
+    final rota = await rotaProgram();
+    await assign(week, chairmanSlotKey, ['Bruno C.']);
+    await assign(rota, rotaSlotKey(_friday, positionMicrophone2), ['Bruno C.']);
+
+    // Nothing has listened yet, so the synchronous list answers before the
+    // rows arrive — which is the export that would have gone through unasked.
+    expect(container.read(clashesProvider(congregationId)), isEmpty);
+    final settled = settledClashesProvider(congregationId);
+    final sub = container.listen(settled, (_, _) {});
+    addTearDown(sub.close);
+    expect(await container.read(settled.future), hasLength(1));
+  });
+
+  test('an export is asked only about the clashes its sheet prints', () async {
+    final ours = _clashOf(_friday, ['week-31', 'rota-august']);
+    final theirs = _clashOf(_sunday, ['week-40', 'rota-september']);
+    final scoped = ProviderContainer(
+      overrides: [
+        sheetProgramIdsProvider.overrideWithValue({'week-31', 'week-32'}),
+        editorCongregationIdProvider.overrideWithValue('c1'),
+        settledClashesProvider.overrideWith((ref, id) async => [ours, theirs]),
+      ],
+    );
+    addTearDown(scoped.dispose);
+
+    expect(await scoped.read(exportClashesProvider.future), [ours]);
+  });
+
+  test('nothing on the sheet, nothing to ask about', () async {
+    final scoped = ProviderContainer(
+      overrides: [
+        sheetProgramIdsProvider.overrideWithValue(const {}),
+        settledClashesProvider.overrideWith(
+          (ref, id) async => [
+            _clashOf(_friday, ['week-31', 'rota-august']),
+          ],
+        ),
+      ],
+    );
+    addTearDown(scoped.dispose);
+
+    expect(await scoped.read(exportClashesProvider.future), isEmpty);
   });
 }

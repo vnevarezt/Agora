@@ -16,6 +16,7 @@ import 'dashboard_provider.dart';
 import 'editor_session.dart';
 import 'people_provider.dart';
 import 'positions_provider.dart';
+import 'preview_provider.dart';
 import 'program_reconciler.dart';
 import 'rota_form.dart';
 
@@ -81,6 +82,41 @@ final clashesProvider = Provider.family<List<MeetingClash>, String>(
   (ref, congregationId) =>
       clashesAmong(ref.watch(congregationAssignmentsProvider(congregationId))),
 );
+
+/// [clashesProvider] once every stream it reads has delivered.
+///
+/// The synchronous list says "none" while a stream is still loading. A cell
+/// redraws when the rows land, so it can live with that; a gate asked once
+/// cannot, or an export pressed early goes through unasked.
+final settledClashesProvider =
+    FutureProvider.family<List<MeetingClash>, String>((
+      ref,
+      congregationId,
+    ) async {
+      await Future.wait<Object?>([
+        ref.watch(projectsStreamProvider.future),
+        ref.watch(congregationsStreamProvider.future),
+        ref.watch(congregationCatalogueProvider(congregationId).future),
+        ref.watch(_everyAssignmentProvider.future),
+        ref.watch(peopleStreamProvider.future),
+      ]);
+      // A stream that moved on while we waited has already started a newer run.
+      if (!ref.mounted) return const [];
+      return ref.read(clashesProvider(congregationId));
+    });
+
+/// The clashes the sheet about to be exported would print.
+final exportClashesProvider = FutureProvider<List<MeetingClash>>((ref) async {
+  final programIds = ref.watch(sheetProgramIdsProvider);
+  if (programIds.isEmpty) return const [];
+  final settled = ref.watch(
+    settledClashesProvider(ref.watch(editorCongregationIdProvider)).future,
+  );
+  return [
+    for (final clash in await settled)
+      if (clash.posts.any((post) => programIds.contains(post.programId))) clash,
+  ];
+});
 
 /// The clashes [programId] is part of: each has at least one row in it.
 ///

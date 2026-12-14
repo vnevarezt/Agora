@@ -89,6 +89,24 @@ final rotaSheetProvider = Provider<RotaSheet?>((ref) {
   );
 });
 
+/// The programs the sheet would print if it were exported now: the open rota,
+/// or the weeks on the page — two of them when two weeks share a sheet.
+final sheetProgramIdsProvider = Provider<Set<String>>((ref) {
+  if (ref.watch(rotaSheetProvider) != null) {
+    final rota = ref.watch(editorRotaProvider);
+    return rota == null ? const {} : {rota.id};
+  }
+  final programs = ref.watch(weekProgramsProvider);
+  return {
+    for (final i in sheetWeekIndices(
+      ref.watch(formProvider.select((f) => f.weekIndex)),
+      programs.length,
+      ref.watch(twoPerSheetProvider),
+    ))
+      programs[i].id,
+  };
+});
+
 /// Live preview: rasterizes the page (pdfium) when the data changes, with a
 /// debounce so typing feels real-time.
 final previewProvider =
