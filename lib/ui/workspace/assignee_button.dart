@@ -19,6 +19,7 @@ class AssigneeButton extends StatelessWidget {
     this.onTap,
     this.onClear,
     this.alwaysShowClear = false,
+    this.flagged = false,
   });
 
   final String? name;
@@ -28,6 +29,11 @@ class AssigneeButton extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onClear;
   final bool alwaysShowClear;
+
+  /// Marks a name that breaks a rule the caller checks, such as one person on
+  /// two posts at one meeting. Only the border: the reason is the caller's to
+  /// print beside it, so it is not carried by colour alone.
+  final bool flagged;
 
   bool get _filled => name != null && name!.trim().isNotEmpty;
 
@@ -46,7 +52,12 @@ class AssigneeButton extends StatelessWidget {
             color: _filled ? t.surface : t.surface2,
             borderRadius: BorderRadius.circular(Dimens.rAssignee),
             border: _filled
-                ? Border.all(color: hovered ? t.accent : t.border, width: 1.5)
+                ? Border.all(
+                    color: hovered
+                        ? t.accent
+                        : (flagged ? t.warningStrong : t.border),
+                    width: 1.5,
+                  )
                 : null,
           ),
           child: Row(

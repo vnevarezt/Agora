@@ -665,7 +665,8 @@
     "proposalUnfilled": "{post}, {meeting}",
     "proposalUnfilledHint": "Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.",
     "proposalAccept": "Aceptar y escribir",
-    "autofillDone": "Se escribieron {n} nombres."
+    "autofillDone": "Se escribieron {n} nombres.",
+    "clash": "{name} ya tiene otro puesto en esta reunión."
   },
   "programTypes": {
     "mwbS140": "Reunión de entre semana",

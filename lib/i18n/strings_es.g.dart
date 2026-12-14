@@ -1843,6 +1843,9 @@ class Translations$rota$es {
 
 	/// es: 'Se escribieron {n} nombres.'
 	String autofillDone({required Object n}) => 'Se escribieron ${n} nombres.';
+
+	/// es: '{name} ya tiene otro puesto en esta reunión.'
+	String clash({required Object name}) => '${name} ya tiene otro puesto en esta reunión.';
 }
 
 // Path: programTypes
@@ -3067,6 +3070,7 @@ extension on Translations {
 			'rota.proposalUnfilledHint' => 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.',
 			'rota.proposalAccept' => 'Aceptar y escribir',
 			'rota.autofillDone' => ({required Object n}) => 'Se escribieron ${n} nombres.',
+			'rota.clash' => ({required Object name}) => '${name} ya tiene otro puesto en esta reunión.',
 			'programTypes.mwbS140' => 'Reunión de entre semana',
 			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
 			'programTypes.include' => 'Programas del proyecto',

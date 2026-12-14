@@ -665,7 +665,8 @@
     "proposalUnfilled": "{post}, {meeting}",
     "proposalUnfilledHint": "These stay empty. Fill them by hand, or enable somebody else for the post.",
     "proposalAccept": "Accept and write",
-    "autofillDone": "{n} names written."
+    "autofillDone": "{n} names written.",
+    "clash": "{name} already has another post at this meeting."
   },
   "programTypes": {
     "mwbS140": "Midweek meeting",

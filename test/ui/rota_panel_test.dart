@@ -5,16 +5,20 @@
 // meeting at a time, and "one person, one post per meeting" is only checkable
 // while a meeting is in front of you.
 
+import 'package:agora/data/db/app_database.dart';
 import 'package:agora/domain/attendants_av_type.dart';
+import 'package:agora/domain/autofill/clash.dart';
 import 'package:agora/domain/meeting_calendar.dart';
 import 'package:agora/domain/program_type.dart';
 import 'package:agora/i18n/strings.g.dart';
 import 'package:agora/models/congregation_settings.dart';
+import 'package:agora/models/hall.dart';
 import 'package:agora/models/position.dart';
 import 'package:agora/models/program_row.dart';
 import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week_type.dart';
 import 'package:agora/models/member_capabilities.dart';
+import 'package:agora/state/clash_provider.dart';
 import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/rota_form.dart';
 import 'package:agora/state/sync_provider.dart';
@@ -88,6 +92,30 @@ RotaLayout _august() =>
         )
         as RotaLayout;
 
+final _rota = ProgramRecord(
+  id: 'pg1',
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  projectId: 'proj',
+  programTypeId: ProgramTypeIds.attendantsAv,
+  revision: 0,
+  weekType: WeekType.normal,
+  date: '2026-08',
+  sortIndex: 0,
+  label: '',
+  titleOverridesJson: '{}',
+);
+
+MeetingAssignment _row(String programId, String positionKey, String name) =>
+    MeetingAssignment(
+      programId: programId,
+      meetingKey: '2026-08-07|midweek',
+      positionKey: positionKey,
+      slotKey: rotaSlotKey('2026-08-07|midweek', positionKey),
+      hall: Hall.main,
+      displayName: name,
+    );
+
 void main() {
   final es = AppLocale.es.buildSync();
 
@@ -99,6 +127,7 @@ void main() {
     bool canEdit = true,
     RotaLayout? layout,
     MemberCapabilities rights = MemberCapabilities.founder,
+    List<MeetingClash> clashes = const [],
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -113,6 +142,8 @@ void main() {
         canEditOpenProgramProvider.overrideWithValue(canEdit),
         editorCongregationIdProvider.overrideWithValue('c1'),
         rightsProvider.overrideWith((ref, id) => rights),
+        editorRotaProvider.overrideWithValue(_rota),
+        rotaClashesProvider.overrideWithValue(clashes),
       ],
     );
     addTearDown(container.dispose);
@@ -295,5 +326,71 @@ void main() {
     // They would only reach a read-only card: the catalogue screen is gated
     // by the same capability, per program type.
     expect(find.widgetWithText(AppButton, es.rota.configure), findsNothing);
+  });
+
+  testWidgets('a name on two posts at one meeting is flagged where written', (
+    tester,
+  ) async {
+    // The other post is the midweek chairman's, in a program this screen
+    // never shows: the cell is all there is to see it by.
+    await pump(
+      tester,
+      layout: _oneMeeting(MeetingKind.midweek),
+      assignments: Assignments({
+        rotaSlotKey('2026-08-07|midweek', positionEntranceAttendant): [
+          'Samuel S.',
+          'Tomás U.',
+        ],
+      }, const {}),
+      clashes: [
+        MeetingClash(
+          meetingKey: '2026-08-07|midweek',
+          displayName: 'Samuel S.',
+          posts: [
+            _row('pg1', positionEntranceAttendant, 'Samuel S.'),
+            _row('week-31', 'chairman', 'Samuel S.'),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text(es.rota.clash(name: 'Samuel S.')), findsOneWidget);
+    AssigneeButton cell(String name) => tester.widget<AssigneeButton>(
+      find.ancestor(of: find.text(name), matching: find.byType(AssigneeButton)),
+    );
+    expect(cell('Samuel S.').flagged, isTrue);
+    expect(cell('Tomás U.').flagged, isFalse);
+  });
+
+  testWidgets('a clash elsewhere in the congregation flags nothing here', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      layout: _oneMeeting(MeetingKind.midweek),
+      assignments: Assignments({
+        rotaSlotKey('2026-08-07|midweek', positionEntranceAttendant): [
+          'Samuel S.',
+        ],
+      }, const {}),
+      clashes: [
+        MeetingClash(
+          meetingKey: '2026-08-07|midweek',
+          displayName: 'Samuel S.',
+          posts: [
+            _row('other-rota', positionEntranceAttendant, 'Samuel S.'),
+            _row('week-31', 'chairman', 'Samuel S.'),
+          ],
+        ),
+      ],
+    );
+
+    expect(find.text(es.rota.clash(name: 'Samuel S.')), findsNothing);
+    expect(
+      tester
+          .widgetList<AssigneeButton>(find.byType(AssigneeButton))
+          .any((b) => b.flagged),
+      isFalse,
+    );
   });
 }

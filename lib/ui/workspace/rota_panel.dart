@@ -10,6 +10,7 @@ import '../../domain/rota_labels.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/program_row.dart';
 import '../../state/autofill_provider.dart';
+import '../../state/clash_provider.dart';
 import '../../state/editor_session.dart';
 import '../../state/people_provider.dart';
 import '../../state/rota_form.dart';
@@ -435,10 +436,20 @@ class _PostSlots extends ConsumerWidget {
     final canEdit = ref.watch(canEditOpenProgramProvider);
     final assignments =
         ref.watch(rotaAssignmentsProvider).value ?? Assignments.empty;
-    final names = assignments.at(
-      rotaSlotKey(meeting.key, column.positionKey),
-      column.capacityMax,
-    );
+    final slotKey = rotaSlotKey(meeting.key, column.positionKey);
+    final names = assignments.at(slotKey, column.capacityMax);
+    final programId = ref.watch(editorRotaProvider)?.id;
+    final clashes = ref.watch(rotaClashesProvider);
+    bool clashed(int i) =>
+        programId != null &&
+        i < names.length &&
+        clashes.any(
+          (clash) => clash.covers(
+            programId: programId,
+            slotKey: slotKey,
+            displayName: names[i],
+          ),
+        );
     final used = names.where((n) => n.trim().isNotEmpty).length;
     final shown = [
       column.capacityMin,
@@ -472,8 +483,10 @@ class _PostSlots extends ConsumerWidget {
                 onClear: !canEdit || i >= names.length || names[i].isEmpty
                     ? null
                     : () => _write(ref, i, ''),
+                flagged: clashed(i),
               ),
             ),
+            if (clashed(i)) _ClashNote(name: names[i].trim()),
           ],
         ],
       ),
@@ -519,5 +532,50 @@ class _PostSlots extends ConsumerWidget {
           capacity: column.capacityMax,
           name: name,
         );
+  }
+}
+
+/// Why a cell is flagged, under it: the border alone would say something is
+/// wrong without saying what, and a screen reader would get nothing at all.
+class _ClashNote extends StatelessWidget {
+  const _ClashNote({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      margin: const EdgeInsets.only(top: Space.s4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.s10,
+        vertical: Space.s6,
+      ),
+      decoration: BoxDecoration(
+        color: t.warningSoft,
+        borderRadius: BorderRadius.circular(Dimens.rControl),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            size: AppIcon.inline,
+            color: t.warning,
+          ),
+          const SizedBox(width: Space.s6),
+          Expanded(
+            child: Text(
+              context.t.rota.clash(name: name),
+              style: TextStyle(
+                fontSize: AppText.caption,
+                fontWeight: FontWeight.w700,
+                color: t.warning,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

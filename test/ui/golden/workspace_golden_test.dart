@@ -1,6 +1,9 @@
+import 'package:agora/data/db/app_database.dart';
 import 'package:agora/domain/attendants_av_type.dart';
+import 'package:agora/domain/autofill/clash.dart';
 import 'package:agora/domain/meeting_calendar.dart';
 import 'package:agora/domain/program_type.dart';
+import 'package:agora/models/hall.dart';
 import 'package:agora/models/member_capabilities.dart';
 import 'package:agora/models/person.dart';
 import 'package:agora/models/position.dart';
@@ -8,6 +11,7 @@ import 'package:agora/models/program_row.dart';
 import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week_type.dart';
 import 'package:agora/state/assignment_ops.dart';
+import 'package:agora/state/clash_provider.dart';
 import 'package:agora/state/editor_session.dart';
 import 'package:agora/state/groups_provider.dart';
 import 'package:agora/state/people_provider.dart';
@@ -141,6 +145,40 @@ void main() {
     ],
   }, const {});
 
+  // Bruno is also down for a post in another program that Sunday, so his
+  // entrance cell carries the clash: the border and the line under it.
+  final rotaClash = MeetingClash(
+    meetingKey: '2026-08-02|weekend',
+    displayName: 'Bruno Silva',
+    posts: [
+      for (final (programId, positionKey) in [
+        ('pg1', positionEntranceAttendant),
+        ('weekend-31', 'weekend-chairman'),
+      ])
+        MeetingAssignment(
+          programId: programId,
+          meetingKey: '2026-08-02|weekend',
+          positionKey: positionKey,
+          slotKey: rotaSlotKey('2026-08-02|weekend', positionKey),
+          hall: Hall.main,
+          displayName: 'Bruno Silva',
+        ),
+    ],
+  );
+  final rotaProgram = ProgramRecord(
+    id: 'pg1',
+    createdAt: now,
+    updatedAt: now,
+    projectId: 'proj',
+    programTypeId: ProgramTypeIds.attendantsAv,
+    revision: 0,
+    weekType: WeekType.normal,
+    date: '2026-08',
+    sortIndex: 0,
+    label: '',
+    titleOverridesJson: '{}',
+  );
+
   for (final mode in [
     (name: 'light', brightness: Brightness.light),
     (name: 'dark', brightness: Brightness.dark),
@@ -180,9 +218,11 @@ void main() {
             rightsProvider.overrideWith(
               (ref, id) => MemberCapabilities.founder,
             ),
+            editorRotaProvider.overrideWithValue(rotaProgram),
+            rotaClashesProvider.overrideWithValue([rotaClash]),
           ],
           children: [
-            goldenRow('RotaPanel · one meeting, partly filled', [
+            goldenRow('RotaPanel · one meeting, partly filled, one clash', [
               const SizedBox(width: 520, height: 900, child: RotaPanel()),
             ]),
           ],

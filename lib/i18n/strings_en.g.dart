@@ -879,6 +879,7 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get proposalUnfilledHint => 'These stay empty. Fill them by hand, or enable somebody else for the post.';
 	@override String get proposalAccept => 'Accept and write';
 	@override String autofillDone({required Object n}) => '${n} names written.';
+	@override String clash({required Object name}) => '${name} already has another post at this meeting.';
 }
 
 // Path: programTypes
@@ -1749,6 +1750,7 @@ extension on TranslationsEn {
 			'rota.proposalUnfilledHint' => 'These stay empty. Fill them by hand, or enable somebody else for the post.',
 			'rota.proposalAccept' => 'Accept and write',
 			'rota.autofillDone' => ({required Object n}) => '${n} names written.',
+			'rota.clash' => ({required Object name}) => '${name} already has another post at this meeting.',
 			'programTypes.mwbS140' => 'Midweek meeting',
 			'programTypes.attendantsAv' => 'Attendants and audio/video',
 			'programTypes.include' => 'Programs in this project',
