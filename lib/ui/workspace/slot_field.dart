@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/assignment_ops.dart';
+import '../../state/clash_provider.dart';
 import '../../state/editor_session.dart';
 import '../../state/people_provider.dart';
 import '../../state/program_form.dart';
@@ -14,6 +15,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../picker/person_picker.dart';
 import 'assignee_button.dart';
+import 'clash_note.dart';
 import 'part_presentation.dart';
 
 /// An assignment slot: uppercase label + [AssigneeButton]. Opens the picker
@@ -56,6 +58,18 @@ class SlotField extends ConsumerWidget {
     final t = context.tokens;
     final name = ref.watch(formProvider.select((f) => slotName(f, spec.ref)));
     final canEdit = ref.watch(canEditOpenProgramProvider);
+    final programId = ref.watch(currentWeekProgramIdProvider);
+    final flagged =
+        programId != null &&
+        ref
+            .watch(programClashesProvider(programId))
+            .any(
+              (clash) => clash.covers(
+                programId: programId,
+                slotKey: spec.ref.slotKey,
+                displayName: name,
+              ),
+            );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,8 +92,10 @@ class SlotField extends ConsumerWidget {
             onClear: (name.isEmpty || !canEdit)
                 ? null
                 : () => writeAssignment(ref, spec.ref, ''),
+            flagged: flagged,
           ),
         ),
+        if (flagged) ClashNote(name: name.trim()),
       ],
     );
   }

@@ -28,6 +28,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/modal_shell.dart';
 import '../widgets/section_header.dart';
 import 'assignee_button.dart';
+import 'clash_note.dart';
 
 /// The monthly rota, as it is filled in.
 ///
@@ -496,7 +497,7 @@ class _PostSlots extends ConsumerWidget {
                 flagged: clashed(i),
               ),
             ),
-            if (clashed(i)) _ClashNote(name: names[i].trim()),
+            if (clashed(i)) ClashNote(name: names[i].trim()),
           ],
         ],
       ),
@@ -542,50 +543,5 @@ class _PostSlots extends ConsumerWidget {
           capacity: column.capacityMax,
           name: name,
         );
-  }
-}
-
-/// Why a cell is flagged, under it: the border alone would say something is
-/// wrong without saying what, and a screen reader would get nothing at all.
-class _ClashNote extends StatelessWidget {
-  const _ClashNote({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    return Container(
-      margin: const EdgeInsets.only(top: Space.s4),
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.s10,
-        vertical: Space.s6,
-      ),
-      decoration: BoxDecoration(
-        color: t.warningSoft,
-        borderRadius: BorderRadius.circular(Dimens.rControl),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            size: AppIcon.inline,
-            color: t.warning,
-          ),
-          const SizedBox(width: Space.s6),
-          Expanded(
-            child: Text(
-              context.t.rota.clash(name: name),
-              style: TextStyle(
-                fontSize: AppText.caption,
-                fontWeight: FontWeight.w700,
-                color: t.warning,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
