@@ -203,7 +203,17 @@ class _AutofillCard extends ConsumerWidget {
           _ProposalModal(sheet: sheet, onClose: close, proposal: proposal),
     );
     if (accepted != true || !context.mounted) return;
-    await ref.read(autofillActionsProvider).apply(proposal);
+    try {
+      await ref.read(autofillActionsProvider).apply(proposal);
+    } catch (_) {
+      // The write is one transaction, so "nothing changed" is the truth.
+      showAppSnack(
+        messenger,
+        message: tr.rota.autofillFailed,
+        kind: AppSnackKind.failure,
+      );
+      return;
+    }
     showAppSnack(
       messenger,
       message: tr.rota.autofillDone(n: proposal.filled.length),

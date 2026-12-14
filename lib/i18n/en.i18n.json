@@ -666,6 +666,7 @@
     "proposalUnfilledHint": "These stay empty. Fill them by hand, or enable somebody else for the post.",
     "proposalAccept": "Accept and write",
     "autofillDone": "{n} names written.",
+    "autofillFailed": "The proposal could not be written. The month is as it was.",
     "clashTitle": "Two posts",
     "clash": "{name} already has another post at this meeting.",
     "clashExportDesc": "Some people are down for two posts at one meeting. Fix it before printing, or export the sheet as it is.",

@@ -1844,6 +1844,9 @@ class Translations$rota$es {
 	/// es: 'Se escribieron {n} nombres.'
 	String autofillDone({required Object n}) => 'Se escribieron ${n} nombres.';
 
+	/// es: 'No se pudo escribir la propuesta. El mes quedó como estaba.'
+	String get autofillFailed => 'No se pudo escribir la propuesta. El mes quedó como estaba.';
+
 	/// es: 'Doble puesto'
 	String get clashTitle => 'Doble puesto';
 
@@ -3079,6 +3082,7 @@ extension on Translations {
 			'rota.proposalUnfilledHint' => 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.',
 			'rota.proposalAccept' => 'Aceptar y escribir',
 			'rota.autofillDone' => ({required Object n}) => 'Se escribieron ${n} nombres.',
+			'rota.autofillFailed' => 'No se pudo escribir la propuesta. El mes quedó como estaba.',
 			'rota.clashTitle' => 'Doble puesto',
 			'rota.clash' => ({required Object name}) => '${name} ya tiene otro puesto en esta reunión.',
 			'rota.clashExportDesc' => 'Hay personas con dos puestos en una misma reunión. Corrígelo antes de imprimir o exporta la hoja tal como está.',

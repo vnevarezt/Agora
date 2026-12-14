@@ -98,6 +98,14 @@ class _RecordingActions extends AutofillActions {
   Future<void> apply(AutofillProposal proposal) async => applied.add(proposal);
 }
 
+class _FailingActions extends AutofillActions {
+  _FailingActions(super.ref);
+
+  @override
+  Future<void> apply(AutofillProposal proposal) =>
+      Future.error(StateError('disk full'));
+}
+
 void main() {
   final es = AppLocale.es.buildSync();
 
@@ -118,6 +126,7 @@ void main() {
     WidgetTester tester, {
     required AutofillProposal? proposal,
     bool canEdit = true,
+    AutofillActions Function(Ref ref) actions = _RecordingActions.new,
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -133,7 +142,7 @@ void main() {
         editorCongregationIdProvider.overrideWithValue('c1'),
         rightsProvider.overrideWith((ref, id) => MemberCapabilities.founder),
         rotaAutofillProvider.overrideWithValue(proposal),
-        autofillActionsProvider.overrideWith(_RecordingActions.new),
+        autofillActionsProvider.overrideWith(actions),
       ],
     );
     addTearDown(container.dispose);
@@ -303,5 +312,18 @@ void main() {
       findsOneWidget,
     );
     expect(enabled(tester, es.rota.proposalAccept), isTrue);
+  });
+
+  testWidgets('a write that fails says so, and nothing claims success', (
+    tester,
+  ) async {
+    await pump(tester, proposal: _withNames, actions: _FailingActions.new);
+    await openProposal(tester);
+
+    await tester.tap(button(es.rota.proposalAccept));
+    await tester.pumpAndSettle();
+
+    expect(find.text(es.rota.autofillFailed), findsOneWidget);
+    expect(find.text(es.rota.autofillDone(n: 3)), findsNothing);
   });
 }

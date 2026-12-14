@@ -879,6 +879,7 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get proposalUnfilledHint => 'These stay empty. Fill them by hand, or enable somebody else for the post.';
 	@override String get proposalAccept => 'Accept and write';
 	@override String autofillDone({required Object n}) => '${n} names written.';
+	@override String get autofillFailed => 'The proposal could not be written. The month is as it was.';
 	@override String get clashTitle => 'Two posts';
 	@override String clash({required Object name}) => '${name} already has another post at this meeting.';
 	@override String get clashExportDesc => 'Some people are down for two posts at one meeting. Fix it before printing, or export the sheet as it is.';
@@ -1753,6 +1754,7 @@ extension on TranslationsEn {
 			'rota.proposalUnfilledHint' => 'These stay empty. Fill them by hand, or enable somebody else for the post.',
 			'rota.proposalAccept' => 'Accept and write',
 			'rota.autofillDone' => ({required Object n}) => '${n} names written.',
+			'rota.autofillFailed' => 'The proposal could not be written. The month is as it was.',
 			'rota.clashTitle' => 'Two posts',
 			'rota.clash' => ({required Object name}) => '${name} already has another post at this meeting.',
 			'rota.clashExportDesc' => 'Some people are down for two posts at one meeting. Fix it before printing, or export the sheet as it is.',
