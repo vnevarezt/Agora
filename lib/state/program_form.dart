@@ -293,6 +293,14 @@ final currentWeekProvider = Provider<Week?>((ref) {
   return weeks[idx.clamp(0, weeks.length - 1)];
 });
 
+/// The program behind [currentWeekProvider], or null with no weeks.
+final currentWeekProgramIdProvider = Provider<String?>((ref) {
+  final programs = ref.watch(weekProgramsProvider);
+  if (programs.isEmpty) return null;
+  final idx = ref.watch(formProvider.select((f) => f.weekIndex));
+  return programs[idx.clamp(0, programs.length - 1)].id;
+});
+
 /// Week [i]'s layout, built by the program type its program carries rather
 /// than by calling the schedule rules directly.
 ///

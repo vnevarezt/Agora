@@ -35,6 +35,12 @@ void main() {
       expect(const RowSlot(fila, 1, aux: true).key, 'se1:aux:1');
     });
 
+    test('every index and both halls of a row are stored under the row', () {
+      expect(const ChairmanSlot().slotKey, 'chairman');
+      expect(const RowSlot(fila, 0).slotKey, 'se1');
+      expect(const RowSlot(fila, 1, aux: true).slotKey, 'se1');
+    });
+
     test('igualdad por clave (instancias recreadas en cada build)', () {
       expect(const RowSlot(fila, 0), const RowSlot(fila, 0));
       expect(

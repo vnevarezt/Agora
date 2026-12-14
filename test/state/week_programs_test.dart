@@ -10,6 +10,7 @@ import 'package:agora/data/db/app_database.dart';
 import 'package:agora/models/program_type_ids.dart';
 import 'package:agora/models/week_type.dart';
 import 'package:agora/state/editor_session.dart';
+import 'package:agora/state/program_form.dart';
 import 'package:agora/state/weeks_provider.dart';
 
 import '../helpers/editor_programs.dart';
@@ -78,5 +79,25 @@ void main() {
     for (var i = 0; i < weeks.length; i++) {
       expect(weeks[i].date, programs[i].date);
     }
+  });
+
+  test('the open week names its own program, never the rota', () async {
+    final container = _containerWith([_rota(), ...fakePrograms(3)]);
+    await container.read(editorProgramsProvider.future);
+
+    container.read(formProvider.notifier).selectWeek(1);
+    expect(container.read(currentWeekProgramIdProvider), 'p1');
+
+    // Past the end, as a stale index after a week is removed: the last week,
+    // the same clamp the editor shows it with.
+    container.read(formProvider.notifier).selectWeek(7);
+    expect(container.read(currentWeekProgramIdProvider), 'p2');
+  });
+
+  test('no weeks, no program', () async {
+    final container = _containerWith([_rota()]);
+    await container.read(editorProgramsProvider.future);
+
+    expect(container.read(currentWeekProgramIdProvider), isNull);
   });
 }

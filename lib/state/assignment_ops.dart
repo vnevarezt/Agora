@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/mwb_s140_type.dart' show chairmanSlotKey;
 import '../models/program_row.dart';
 import 'program_form.dart';
 
@@ -11,6 +12,10 @@ sealed class SlotRef {
 
   /// Stable key (e.g. "chairman", "te0:0", "se1:aux:1").
   String get key;
+
+  /// The `assignments.slotKey` its names are stored under, which every index
+  /// and both halls of one row share.
+  String get slotKey;
 
   @override
   bool operator ==(Object other) => other is SlotRef && other.key == key;
@@ -25,6 +30,9 @@ class ChairmanSlot extends SlotRef {
 
   @override
   String get key => 'chairman';
+
+  @override
+  String get slotKey => chairmanSlotKey;
 }
 
 /// Position [index] within a row's name list (main hall or auxiliary room,
@@ -38,6 +46,9 @@ class RowSlot extends SlotRef {
 
   @override
   String get key => aux ? '${row.id}:aux:$index' : '${row.id}:$index';
+
+  @override
+  String get slotKey => row.id;
 }
 
 /// List of [slots] entries with [name] placed at [index], keeping the other

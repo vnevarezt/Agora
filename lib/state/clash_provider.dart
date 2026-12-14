@@ -82,19 +82,27 @@ final clashesProvider = Provider.family<List<MeetingClash>, String>(
       clashesAmong(ref.watch(congregationAssignmentsProvider(congregationId))),
 );
 
-/// The clashes the open rota is part of: each has at least one row in it.
+/// The clashes [programId] is part of: each has at least one row in it.
 ///
 /// The other side of a clash can be any program of the congregation, in any
 /// project, so this is the congregation's list narrowed rather than one
-/// computed from the rota's rows alone.
-final rotaClashesProvider = Provider<List<MeetingClash>>((ref) {
-  final program = ref.watch(editorRotaProvider);
-  if (program == null) return const [];
+/// computed from the program's rows alone.
+final programClashesProvider = Provider.family<List<MeetingClash>, String>((
+  ref,
+  programId,
+) {
   final congregationId = ref.watch(editorCongregationIdProvider);
   return [
     for (final clash in ref.watch(clashesProvider(congregationId)))
-      if (clash.posts.any((post) => post.programId == program.id)) clash,
+      if (clash.posts.any((post) => post.programId == programId)) clash,
   ];
+});
+
+/// The clashes the open rota is part of.
+final rotaClashesProvider = Provider<List<MeetingClash>>((ref) {
+  final program = ref.watch(editorRotaProvider);
+  if (program == null) return const [];
+  return ref.watch(programClashesProvider(program.id));
 });
 
 /// One program's assignment rows, each resolved to the meeting and post its
