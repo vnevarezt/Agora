@@ -111,11 +111,11 @@ class AutofillActions {
 
   final Ref _ref;
 
-  /// Writes [proposal] into the open rota's assignments.
+  /// Writes [proposal] into the open rota's assignments, all of it or none.
   ///
-  /// One write per slot rather than per name, because that is what the one
-  /// writer takes — `saveSlotNames` owns a slot's whole list, and two writes to
-  /// one slot would have the second overwrite the first.
+  /// Grouped by slot rather than by name, because that is what the one writer
+  /// takes — `saveSlotNames` owns a slot's whole list, and two writes to one
+  /// slot would have the second overwrite the first.
   ///
   /// It writes display names and no `personId`, which is what the picker has
   /// always written and all `saveSlotNames` accepts. The clash check resolves a
@@ -137,15 +137,9 @@ class AutofillActions {
           ), () => _current(filled.slot))
           .add(person.displayName);
     }
-    final repository = _ref.read(programsRepositoryProvider);
-    for (final entry in bySlot.entries) {
-      await repository.saveSlotNames(
-        programId: program.id,
-        slotKey: entry.key.$1,
-        hall: entry.key.$2,
-        names: entry.value,
-      );
-    }
+    await _ref
+        .read(programsRepositoryProvider)
+        .saveManySlotNames(programId: program.id, slots: bySlot);
   }
 
   /// The names a slot already holds, which the proposal adds to rather than

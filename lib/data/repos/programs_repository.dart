@@ -312,4 +312,22 @@ class ProgramsRepository {
       }
     });
   }
+
+  /// [saveSlotNames] for several slots of one program, all of them or none.
+  ///
+  /// For a write the person approved as one thing — an accepted autofill
+  /// proposal — where half of it landing would leave a month nobody chose.
+  Future<void> saveManySlotNames({
+    required String programId,
+    required Map<(String, Hall), List<String>> slots,
+  }) => _db.transaction(() async {
+    for (final entry in slots.entries) {
+      await saveSlotNames(
+        programId: programId,
+        slotKey: entry.key.$1,
+        hall: entry.key.$2,
+        names: entry.value,
+      );
+    }
+  });
 }
