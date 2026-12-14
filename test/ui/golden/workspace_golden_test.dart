@@ -183,12 +183,12 @@ void main() {
           ],
           children: [
             goldenRow('RotaPanel · one meeting, partly filled', [
-              const SizedBox(width: 520, height: 700, child: RotaPanel()),
+              const SizedBox(width: 520, height: 900, child: RotaPanel()),
             ]),
           ],
         ),
         'rota_${mode.name}',
-        size: const Size(600, 820),
+        size: const Size(600, 1020),
       );
     });
 

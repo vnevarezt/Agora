@@ -651,7 +651,21 @@
     "noPosts": "El catálogo de esta congregación no tiene puestos activos para este programa.",
     "configureTitle": "¿Falta un puesto o sobra uno?",
     "configureDesc": "El catálogo de la congregación decide qué columnas lleva esta hoja.",
-    "configure": "Configurar el catálogo"
+    "configure": "Configurar el catálogo",
+    "autofillTitle": "¿Lo reparte Agora?",
+    "autofillDesc": "Propone un nombre por puesto, repartiendo la carga. Nada se guarda hasta que lo aceptes.",
+    "autofill": "Repartir el mes",
+    "proposalTitle": "Propuesta del mes",
+    "proposalDesc": "Revísala antes de que sea papel.",
+    "proposalNames": "{n} nombres entre {people} personas.",
+    "proposalSpread": "Entre {min} y {max} turnos por persona.",
+    "proposalFull": "Ya está todo repartido: no queda ningún puesto que rellenar.",
+    "proposalNobody": "Nadie puede tomar estos puestos todavía.",
+    "proposalUnfilledTitle": "Sin nadie disponible",
+    "proposalUnfilled": "{post}, {meeting}",
+    "proposalUnfilledHint": "Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.",
+    "proposalAccept": "Aceptar y escribir",
+    "autofillDone": "Se escribieron {n} nombres."
   },
   "programTypes": {
     "mwbS140": "Reunión de entre semana",

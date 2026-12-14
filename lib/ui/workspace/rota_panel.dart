@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/attendants_av_type.dart';
+import '../../domain/autofill/cascade.dart';
 import '../../domain/program_type.dart';
 import '../../domain/rota_labels.dart';
 import '../../i18n/strings.g.dart';
 import '../../models/program_row.dart';
+import '../../state/autofill_provider.dart';
 import '../../state/editor_session.dart';
 import '../../state/people_provider.dart';
 import '../../state/rota_form.dart';
@@ -19,7 +21,10 @@ import '../theme/app_theme.dart';
 import '../theme/dimens.dart';
 import '../theme/tokens.dart';
 import '../widgets/app_button.dart';
+import '../widgets/app_snack_bar.dart';
+import '../widgets/app_modal.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/modal_shell.dart';
 import '../widgets/section_header.dart';
 import 'assignee_button.dart';
 
@@ -55,17 +60,22 @@ class RotaPanel extends ConsumerWidget {
     final side = context.isMobile ? 14.0 : 18.0;
     return ListView.builder(
       padding: EdgeInsets.fromLTRB(side, side, side, Space.s24),
-      // One past the meetings: the catalogue link sits under the last of
-      // them, where somebody has just found the post they wanted and did not
-      // have.
-      itemCount: layout.meetings.length + 1,
-      itemBuilder: (context, i) => i == layout.meetings.length
-          ? _CatalogueLink(programTypeId: layout.programTypeId)
-          : _MeetingBlock(
-              layout: layout,
-              meeting: layout.meetings[i],
-              first: i == 0,
-            ),
+      // Autofill first and the catalogue link last, which is the order the two
+      // decisions are taken in: whether Agora spreads the month out comes
+      // before working through it, and a post the congregation does not have is
+      // found on the way down.
+      itemCount: layout.meetings.length + 2,
+      itemBuilder: (context, i) => switch (i) {
+        0 => const _AutofillCard(),
+        _ when i == layout.meetings.length + 1 => _CatalogueLink(
+          programTypeId: layout.programTypeId,
+        ),
+        _ => _MeetingBlock(
+          layout: layout,
+          meeting: layout.meetings[i - 1],
+          first: false,
+        ),
+      },
     );
   }
 }
@@ -127,6 +137,179 @@ class _CatalogueLink extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// The way into autofill, over the month the panel is showing.
+///
+/// At the top because it is a decision about the whole month and taken before
+/// working through it. **It proposes and does not write:** the spread and the
+/// posts nobody can take are seen first, which is the difference between a rota
+/// that prints and one corrected by hand.
+class _AutofillCard extends ConsumerWidget {
+  const _AutofillCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.t;
+    final t = context.tokens;
+    // Read-only projects do not offer it: the same gate the cells are behind.
+    if (!ref.watch(canEditOpenProgramProvider)) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.s24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr.rota.autofillTitle,
+            style: TextStyle(
+              fontSize: AppText.body,
+              fontWeight: FontWeight.w700,
+              color: t.text,
+            ),
+          ),
+          const SizedBox(height: Space.s4),
+          Text(
+            tr.rota.autofillDesc,
+            style: TextStyle(fontSize: AppText.small, color: t.textMute),
+          ),
+          const SizedBox(height: Space.s10),
+          AppButton(
+            label: tr.rota.autofill,
+            icon: Icons.auto_awesome_outlined,
+            variant: AppButtonVariant.ghost,
+            onPressed: () => _propose(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Computed on the tap rather than watched.
+  ///
+  /// The engine is pure and fast, but the alternative is deriving a proposal
+  /// for a month on every keystroke somewhere else in the app just to decide
+  /// whether to draw a button — and the button's answer does not depend on it.
+  Future<void> _propose(BuildContext context, WidgetRef ref) async {
+    final proposal = ref.read(rotaAutofillProvider);
+    if (proposal == null) return;
+    final tr = context.t;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final accepted = await showAppModal<bool>(
+      context,
+      builder: (ctx, sheet, close) =>
+          _ProposalModal(sheet: sheet, onClose: close, proposal: proposal),
+    );
+    if (accepted != true || !context.mounted) return;
+    await ref.read(autofillActionsProvider).apply(proposal);
+    showAppSnack(
+      messenger,
+      message: tr.rota.autofillDone(n: proposal.filled.length),
+      kind: AppSnackKind.success,
+    );
+  }
+}
+
+/// What one run would do, before it is anybody's paper.
+class _ProposalModal extends ConsumerWidget {
+  const _ProposalModal({
+    required this.sheet,
+    required this.onClose,
+    required this.proposal,
+  });
+
+  final bool sheet;
+  final VoidCallback onClose;
+  final AutofillProposal proposal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tr = context.t;
+    final t = context.tokens;
+    final layout = ref.watch(rotaLayoutProvider);
+    final summary = summarize(proposal);
+    final nothing = proposal.filled.isEmpty;
+
+    return ModalShell(
+      sheet: sheet,
+      onClose: onClose,
+      title: tr.rota.proposalTitle,
+      desc: tr.rota.proposalDesc,
+      // Nothing to write is not an action: the button says so by being absent.
+      primaryLabel: tr.rota.proposalAccept,
+      onPrimary: nothing ? null : () => Navigator.of(context).pop(true),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            nothing
+                ? (proposal.unfilled.isEmpty
+                      ? tr.rota.proposalFull
+                      : tr.rota.proposalNobody)
+                : tr.rota.proposalNames(
+                    n: summary.names,
+                    people: summary.people,
+                  ),
+            style: TextStyle(fontSize: AppText.body, color: t.text),
+          ),
+          if (!nothing) ...[
+            const SizedBox(height: Space.s4),
+            // The spread is the number the whole cascade exists for, so it is
+            // printed rather than implied.
+            Text(
+              tr.rota.proposalSpread(min: summary.min, max: summary.max),
+              style: TextStyle(fontSize: AppText.small, color: t.textMute),
+            ),
+          ],
+          // A slot the engine could not fill is named here and left empty,
+          // never silently skipped: somebody has to know which post to enable
+          // another person for.
+          if (proposal.unfilled.isNotEmpty) ...[
+            const SizedBox(height: Space.s14),
+            Text(
+              tr.rota.proposalUnfilledTitle.toUpperCase(),
+              style: AppText.label(color: t.warning),
+            ),
+            const SizedBox(height: Space.s6),
+            for (final slot in proposal.unfilled)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.s2),
+                child: Text(
+                  tr.rota.proposalUnfilled(
+                    post: _postLabel(tr, layout, slot),
+                    meeting: _meetingLabel(tr, layout, slot),
+                  ),
+                  style: TextStyle(fontSize: AppText.small, color: t.text),
+                ),
+              ),
+            const SizedBox(height: Space.s6),
+            Text(
+              tr.rota.proposalUnfilledHint,
+              style: TextStyle(fontSize: AppText.small, color: t.textMute),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _postLabel(Translations tr, RotaLayout? layout, ProgramSlot slot) {
+    for (final band in layout?.bands ?? const <RotaBand>[]) {
+      for (final column in band.columns) {
+        if (column.positionKey == slot.positionKey) {
+          return rotaColumnLabel(tr, layout!.programTypeId, column);
+        }
+      }
+    }
+    return slot.positionKey;
+  }
+
+  String _meetingLabel(Translations tr, RotaLayout? layout, ProgramSlot slot) {
+    for (final meeting in layout?.meetings ?? const <RotaMeeting>[]) {
+      if (meeting.key == slot.meetingKey) return rotaMeetingLabel(tr, meeting);
+    }
+    return slot.meetingKey ?? '';
   }
 }
 

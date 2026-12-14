@@ -1801,6 +1801,48 @@ class Translations$rota$es {
 
 	/// es: 'Configurar el catálogo'
 	String get configure => 'Configurar el catálogo';
+
+	/// es: '¿Lo reparte Agora?'
+	String get autofillTitle => '¿Lo reparte Agora?';
+
+	/// es: 'Propone un nombre por puesto, repartiendo la carga. Nada se guarda hasta que lo aceptes.'
+	String get autofillDesc => 'Propone un nombre por puesto, repartiendo la carga. Nada se guarda hasta que lo aceptes.';
+
+	/// es: 'Repartir el mes'
+	String get autofill => 'Repartir el mes';
+
+	/// es: 'Propuesta del mes'
+	String get proposalTitle => 'Propuesta del mes';
+
+	/// es: 'Revísala antes de que sea papel.'
+	String get proposalDesc => 'Revísala antes de que sea papel.';
+
+	/// es: '{n} nombres entre {people} personas.'
+	String proposalNames({required Object n, required Object people}) => '${n} nombres entre ${people} personas.';
+
+	/// es: 'Entre {min} y {max} turnos por persona.'
+	String proposalSpread({required Object min, required Object max}) => 'Entre ${min} y ${max} turnos por persona.';
+
+	/// es: 'Ya está todo repartido: no queda ningún puesto que rellenar.'
+	String get proposalFull => 'Ya está todo repartido: no queda ningún puesto que rellenar.';
+
+	/// es: 'Nadie puede tomar estos puestos todavía.'
+	String get proposalNobody => 'Nadie puede tomar estos puestos todavía.';
+
+	/// es: 'Sin nadie disponible'
+	String get proposalUnfilledTitle => 'Sin nadie disponible';
+
+	/// es: '{post}, {meeting}'
+	String proposalUnfilled({required Object post, required Object meeting}) => '${post}, ${meeting}';
+
+	/// es: 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.'
+	String get proposalUnfilledHint => 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.';
+
+	/// es: 'Aceptar y escribir'
+	String get proposalAccept => 'Aceptar y escribir';
+
+	/// es: 'Se escribieron {n} nombres.'
+	String autofillDone({required Object n}) => 'Se escribieron ${n} nombres.';
 }
 
 // Path: programTypes
@@ -3011,6 +3053,20 @@ extension on Translations {
 			'rota.configureTitle' => '¿Falta un puesto o sobra uno?',
 			'rota.configureDesc' => 'El catálogo de la congregación decide qué columnas lleva esta hoja.',
 			'rota.configure' => 'Configurar el catálogo',
+			'rota.autofillTitle' => '¿Lo reparte Agora?',
+			'rota.autofillDesc' => 'Propone un nombre por puesto, repartiendo la carga. Nada se guarda hasta que lo aceptes.',
+			'rota.autofill' => 'Repartir el mes',
+			'rota.proposalTitle' => 'Propuesta del mes',
+			'rota.proposalDesc' => 'Revísala antes de que sea papel.',
+			'rota.proposalNames' => ({required Object n, required Object people}) => '${n} nombres entre ${people} personas.',
+			'rota.proposalSpread' => ({required Object min, required Object max}) => 'Entre ${min} y ${max} turnos por persona.',
+			'rota.proposalFull' => 'Ya está todo repartido: no queda ningún puesto que rellenar.',
+			'rota.proposalNobody' => 'Nadie puede tomar estos puestos todavía.',
+			'rota.proposalUnfilledTitle' => 'Sin nadie disponible',
+			'rota.proposalUnfilled' => ({required Object post, required Object meeting}) => '${post}, ${meeting}',
+			'rota.proposalUnfilledHint' => 'Quedan vacíos. Ponlos a mano o habilita a alguien más para el puesto.',
+			'rota.proposalAccept' => 'Aceptar y escribir',
+			'rota.autofillDone' => ({required Object n}) => 'Se escribieron ${n} nombres.',
 			'programTypes.mwbS140' => 'Reunión de entre semana',
 			'programTypes.attendantsAv' => 'Acomodadores y audio y video',
 			'programTypes.include' => 'Programas del proyecto',

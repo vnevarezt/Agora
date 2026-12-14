@@ -865,6 +865,20 @@ class _Translations$rota$en extends Translations$rota$es {
 	@override String get configureTitle => 'A post missing, or one too many?';
 	@override String get configureDesc => 'The congregation\'s catalogue decides which columns this sheet carries.';
 	@override String get configure => 'Configure the catalogue';
+	@override String get autofillTitle => 'Let Agora spread it out?';
+	@override String get autofillDesc => 'It proposes one name per post, sharing the load. Nothing is saved until you accept it.';
+	@override String get autofill => 'Fill the month';
+	@override String get proposalTitle => 'The month\'s proposal';
+	@override String get proposalDesc => 'Look it over before it becomes paper.';
+	@override String proposalNames({required Object n, required Object people}) => '${n} names over ${people} people.';
+	@override String proposalSpread({required Object min, required Object max}) => 'Between ${min} and ${max} turns each.';
+	@override String get proposalFull => 'Everything is already assigned: there is no post left to fill.';
+	@override String get proposalNobody => 'Nobody can take these posts yet.';
+	@override String get proposalUnfilledTitle => 'Nobody available';
+	@override String proposalUnfilled({required Object post, required Object meeting}) => '${post}, ${meeting}';
+	@override String get proposalUnfilledHint => 'These stay empty. Fill them by hand, or enable somebody else for the post.';
+	@override String get proposalAccept => 'Accept and write';
+	@override String autofillDone({required Object n}) => '${n} names written.';
 }
 
 // Path: programTypes
@@ -1721,6 +1735,20 @@ extension on TranslationsEn {
 			'rota.configureTitle' => 'A post missing, or one too many?',
 			'rota.configureDesc' => 'The congregation\'s catalogue decides which columns this sheet carries.',
 			'rota.configure' => 'Configure the catalogue',
+			'rota.autofillTitle' => 'Let Agora spread it out?',
+			'rota.autofillDesc' => 'It proposes one name per post, sharing the load. Nothing is saved until you accept it.',
+			'rota.autofill' => 'Fill the month',
+			'rota.proposalTitle' => 'The month\'s proposal',
+			'rota.proposalDesc' => 'Look it over before it becomes paper.',
+			'rota.proposalNames' => ({required Object n, required Object people}) => '${n} names over ${people} people.',
+			'rota.proposalSpread' => ({required Object min, required Object max}) => 'Between ${min} and ${max} turns each.',
+			'rota.proposalFull' => 'Everything is already assigned: there is no post left to fill.',
+			'rota.proposalNobody' => 'Nobody can take these posts yet.',
+			'rota.proposalUnfilledTitle' => 'Nobody available',
+			'rota.proposalUnfilled' => ({required Object post, required Object meeting}) => '${post}, ${meeting}',
+			'rota.proposalUnfilledHint' => 'These stay empty. Fill them by hand, or enable somebody else for the post.',
+			'rota.proposalAccept' => 'Accept and write',
+			'rota.autofillDone' => ({required Object n}) => '${n} names written.',
 			'programTypes.mwbS140' => 'Midweek meeting',
 			'programTypes.attendantsAv' => 'Attendants and audio/video',
 			'programTypes.include' => 'Programs in this project',

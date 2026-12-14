@@ -651,7 +651,21 @@
     "noPosts": "This congregation's catalogue has no active posts for this program.",
     "configureTitle": "A post missing, or one too many?",
     "configureDesc": "The congregation's catalogue decides which columns this sheet carries.",
-    "configure": "Configure the catalogue"
+    "configure": "Configure the catalogue",
+    "autofillTitle": "Let Agora spread it out?",
+    "autofillDesc": "It proposes one name per post, sharing the load. Nothing is saved until you accept it.",
+    "autofill": "Fill the month",
+    "proposalTitle": "The month's proposal",
+    "proposalDesc": "Look it over before it becomes paper.",
+    "proposalNames": "{n} names over {people} people.",
+    "proposalSpread": "Between {min} and {max} turns each.",
+    "proposalFull": "Everything is already assigned: there is no post left to fill.",
+    "proposalNobody": "Nobody can take these posts yet.",
+    "proposalUnfilledTitle": "Nobody available",
+    "proposalUnfilled": "{post}, {meeting}",
+    "proposalUnfilledHint": "These stay empty. Fill them by hand, or enable somebody else for the post.",
+    "proposalAccept": "Accept and write",
+    "autofillDone": "{n} names written."
   },
   "programTypes": {
     "mwbS140": "Midweek meeting",
