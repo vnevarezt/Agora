@@ -22,48 +22,63 @@ final _everyAssignmentProvider = StreamProvider<List<AssignmentRecord>>(
   (ref) => ref.watch(programsRepositoryProvider).watchEveryAssignment(),
 );
 
-/// One congregation's clashes, across every project and every program type.
+/// Every name one congregation has on a post, resolved to the meeting its slot
+/// belongs to — across every project and every program type.
 ///
 /// Congregation-scoped because a meeting key is a congregation's own calendar:
 /// two congregations meeting on the same Friday would otherwise look like one
 /// hall with two rotas.
-final clashesProvider = Provider.family<List<MeetingClash>, String>((
-  ref,
-  congregationId,
-) {
-  final projects = ref.watch(projectsStreamProvider).asData?.value ?? const [];
-  final settings = ref
-      .watch(congregationsProvider)
-      .where((c) => c.id == congregationId)
-      .map((c) => c.settings)
-      .firstOrNull;
-  if (settings == null) return const [];
-  final catalogue =
-      ref.watch(congregationCatalogueProvider(congregationId)).asData?.value ??
-      const <Position>[];
-  final rows = ref.watch(_everyAssignmentProvider).asData?.value ?? const [];
-  final byProgram = <String, List<AssignmentRecord>>{};
-  for (final row in rows) {
-    byProgram.putIfAbsent(row.programId, () => []).add(row);
-  }
+///
+/// Read by both things that need to know who is already busy: the clash check
+/// below, and the autofill engine, whose load and "longest since" both count
+/// turns the congregation has already given out.
+final congregationAssignmentsProvider =
+    Provider.family<List<MeetingAssignment>, String>((ref, congregationId) {
+      final projects =
+          ref.watch(projectsStreamProvider).asData?.value ?? const [];
+      final settings = ref
+          .watch(congregationsProvider)
+          .where((c) => c.id == congregationId)
+          .map((c) => c.settings)
+          .firstOrNull;
+      if (settings == null) return const [];
+      final catalogue =
+          ref
+              .watch(congregationCatalogueProvider(congregationId))
+              .asData
+              ?.value ??
+          const <Position>[];
+      final rows =
+          ref.watch(_everyAssignmentProvider).asData?.value ?? const [];
+      final byProgram = <String, List<AssignmentRecord>>{};
+      for (final row in rows) {
+        byProgram.putIfAbsent(row.programId, () => []).add(row);
+      }
+      final resolver = _resolver(ref.watch(peopleProvider), congregationId);
 
-  final assignments = <MeetingAssignment>[];
-  for (final data in projects) {
-    if (data.project.congregationId != congregationId) continue;
-    for (final program in data.programs) {
-      assignments.addAll(
-        meetingAssignmentsOf(
-          program: program,
-          rows: byProgram[program.id] ?? const [],
-          settings: settings,
-          catalogue: catalogue,
-          personIdOfName: _resolver(ref.watch(peopleProvider), congregationId),
-        ),
-      );
-    }
-  }
-  return clashesAmong(assignments);
-});
+      final assignments = <MeetingAssignment>[];
+      for (final data in projects) {
+        if (data.project.congregationId != congregationId) continue;
+        for (final program in data.programs) {
+          assignments.addAll(
+            meetingAssignmentsOf(
+              program: program,
+              rows: byProgram[program.id] ?? const [],
+              settings: settings,
+              catalogue: catalogue,
+              personIdOfName: resolver,
+            ),
+          );
+        }
+      }
+      return assignments;
+    });
+
+/// One congregation's clashes: one person on two posts at one meeting.
+final clashesProvider = Provider.family<List<MeetingClash>, String>(
+  (ref, congregationId) =>
+      clashesAmong(ref.watch(congregationAssignmentsProvider(congregationId))),
+);
 
 /// One program's assignment rows, each resolved to the meeting and post its
 /// slot belongs to.
