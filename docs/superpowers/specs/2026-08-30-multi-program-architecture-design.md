@@ -506,6 +506,14 @@ reviewed one by one, the screen-reader walk in `A11Y_MANUAL_PASS.md`, and — fr
 phase 3 on — **the sheet printed and used for a real month** before the next
 phase opens.
 
+**Where it stands (2026-12-13).** Phases 0–3 are done in code, and so is phase 4:
+autofill proposes and writes only on acceptance, a clash is flagged on both
+sides and asked about before any export. The real-month trial was not met for
+phase 3 — the September to November sheets were made by hand, outside Agora —
+so it runs for phases 3 and 4 together on **January 2027**, the first whole
+month still ahead. Phase 5 does not open until that month and the
+screen-reader walk are done.
+
 ## 12. Out of scope
 
 - **Language groups.** A person belongs to one field service group here. A

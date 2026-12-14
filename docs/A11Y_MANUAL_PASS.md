@@ -155,11 +155,12 @@ exists for.
 25. **Reach the flagged cell.** *Expect:* the name is read, and **the very
     next element** is "… ya tiene otro puesto en esta reunión." The amber
     border is not announced and must not be needed: if the line is skipped or
-    read before the cell, 1.3.1 and 1.4.1 are failing here.
-26. **Export the rota.** *Expect:* before anything is saved, a "Doble puesto"
-    dialog with a heading, the meeting and the line for each clash, then
-    "Exportar así" and "Cancelar". Cancel exports nothing and puts you back on
-    the export button.
+    read before the cell, 1.3.1 and 1.4.1 are failing here. Then open the
+    week on the other side of the clash: its slot carries the same line.
+26. **Export the rota, then that week.** *Expect:* before anything is saved,
+    a "Doble puesto" dialog with a heading, the meeting and the line for each
+    clash, then "Exportar así" and "Cancelar". Cancel exports nothing and puts
+    you back on the export button.
 27. **Repeat 22 and 26 with text at 200%.** *Expect:* the two footer buttons
     stay readable and reachable on a desktop window, where they share one row.
 
